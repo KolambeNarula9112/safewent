@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 const Color black = Color(0xFF000000);
 const Color white = Color(0xFFFFFFFF);
 const Color background = Color(0xFFF7F9FA);
+const Color transparent = Color(0x00FFFFFF);
 
 const Color primary1 = Color(0xFF2B6334);
 const Color primary2 = Color(0xFF54825D);
@@ -26,6 +27,8 @@ const Color gray8 = Color(0xFFD1D1D2);
 const Color gray9 = Color(0xFFE8E8E8);
 const Color gray10 = Color(0xFFF3F3F4);
 
+const Color grayt = Color(0xFF727272);
+
 const Color success1 = Color(0xFF1C8D54);
 const Color success2 = Color(0xFF60AF88);
 const Color success3 = Color(0xFFA4D2BB);
@@ -47,7 +50,7 @@ const Color cancel5 = Color(0xFFFBEBE9);
 //Heading
 const TextStyle heading1 = TextStyle(
     fontSize: 48,
-    height: 62,
+    // height: 62,
     letterSpacing: -2,
     fontWeight: FontWeight.w700,
     color: Color(0xFF17191C),
@@ -56,7 +59,7 @@ const TextStyle heading1 = TextStyle(
 
 const TextStyle heading2 = TextStyle(
     fontSize: 40,
-    height: 52,
+    // height: 52,
     letterSpacing: -0.5,
     fontWeight: FontWeight.w700,
     color: Color(0xFF17191C),
@@ -65,16 +68,16 @@ const TextStyle heading2 = TextStyle(
 
 const TextStyle heading3 = TextStyle(
     fontSize: 32,
-    height: 42,
+    // height: 42,
     letterSpacing: 0,
     fontWeight: FontWeight.w700,
     color: Color(0xFF17191C),
-    fontFamily: 'Manrope'
+    // fontFamily: 'Manrope'
 );
 
 const TextStyle heading4 = TextStyle(
     fontSize: 24,
-    height: 32,
+    // height: 32,
     letterSpacing: 0,
     fontWeight: FontWeight.w700,
     color: Color(0xFF17191C),
@@ -83,7 +86,7 @@ const TextStyle heading4 = TextStyle(
 
 const TextStyle heading5 = TextStyle(
     fontSize: 20,
-    height: 26,
+    // height: 26,
     letterSpacing: 0,
     fontWeight: FontWeight.w700,
     color: Color(0xFF17191C),
@@ -93,7 +96,7 @@ const TextStyle heading5 = TextStyle(
 //largeText
 const TextStyle largeTextBold = TextStyle(
     fontSize: 20,
-    height: 26,
+    // height: 26,
     letterSpacing: 0,
     fontWeight: FontWeight.w700,
     color: Color(0xFF17191C),
@@ -102,7 +105,7 @@ const TextStyle largeTextBold = TextStyle(
 
 const TextStyle largeTextSemiBold = TextStyle(
     fontSize: 20,
-    height: 26,
+    // height: 26,
     letterSpacing: 0,
     fontWeight: FontWeight.w600,
     color: Color(0xFF17191C),
@@ -111,7 +114,7 @@ const TextStyle largeTextSemiBold = TextStyle(
 
 const TextStyle largeTextMedium = TextStyle(
     fontSize: 20,
-    height: 26,
+    // height: 26,
     letterSpacing: 0,
     fontWeight: FontWeight.w500,
     color: Color(0xFF17191C),
@@ -120,7 +123,7 @@ const TextStyle largeTextMedium = TextStyle(
 
 const TextStyle largeTextRegular = TextStyle(
     fontSize: 20,
-    height: 26,
+    // height: 26,
     letterSpacing: 0,
     fontWeight: FontWeight.w400,
     color: Color(0xFF17191C),
@@ -129,7 +132,7 @@ const TextStyle largeTextRegular = TextStyle(
 
 const TextStyle mediumTextBold = TextStyle(
     fontSize: 18,
-    height: 24,
+    // height: 24,
     letterSpacing: 0,
     fontWeight: FontWeight.w700,
     color: Color(0xFF17191C),
@@ -140,7 +143,7 @@ const TextStyle mediumTextBold = TextStyle(
 //mediumText
 const TextStyle mediumTextSemiBold = TextStyle(
     fontSize: 18,
-    height: 24,
+    // height: 24,
     letterSpacing: 0,
     fontWeight: FontWeight.w600,
     color: Color(0xFF17191C),
@@ -149,7 +152,7 @@ const TextStyle mediumTextSemiBold = TextStyle(
 
 const TextStyle mediumTextMedium = TextStyle(
     fontSize: 18,
-    height: 24,
+    // height: 24,
     letterSpacing: 0,
     fontWeight: FontWeight.w500,
     color: Color(0xFF17191C),
@@ -158,7 +161,7 @@ const TextStyle mediumTextMedium = TextStyle(
 
 const TextStyle mediumTextRegular = TextStyle(
     fontSize: 18,
-    height: 24,
+    // height: 24,
     letterSpacing: 0,
     fontWeight: FontWeight.w400,
     color: Color(0xFF17191C),
@@ -167,7 +170,7 @@ const TextStyle mediumTextRegular = TextStyle(
 
 const TextStyle normalTextBold = TextStyle(
     fontSize: 16,
-    height: 20,
+    // height: 20,
     letterSpacing: 0,
     fontWeight: FontWeight.w700,
     color: Color(0xFF17191C),
@@ -176,7 +179,7 @@ const TextStyle normalTextBold = TextStyle(
 
 const TextStyle normalTextSemiBold = TextStyle(
     fontSize: 16,
-    height: 20,
+    // height: 20,
     letterSpacing: 0,
     fontWeight: FontWeight.w600,
     color: Color(0xFF17191C),
@@ -185,7 +188,7 @@ const TextStyle normalTextSemiBold = TextStyle(
 
 const TextStyle normalTextMedium = TextStyle(
     fontSize: 16,
-    height: 20,
+    // height: 20,
     letterSpacing: 0,
     fontWeight: FontWeight.w500,
     color: Color(0xFF17191C),
@@ -194,7 +197,7 @@ const TextStyle normalTextMedium = TextStyle(
 
 const TextStyle normalTextRegular = TextStyle(
     fontSize: 16,
-    height: 20,
+    // height: 20,
     letterSpacing: 0,
     fontWeight: FontWeight.w400,
     color: Color(0xFF17191C),
@@ -204,7 +207,7 @@ const TextStyle normalTextRegular = TextStyle(
 //smallText
 const TextStyle smallTextBold = TextStyle(
     fontSize: 14,
-    height: 18,
+    // height: 18,
     letterSpacing: 0,
     fontWeight: FontWeight.w700,
     color: Color(0xFF17191C),
@@ -213,7 +216,7 @@ const TextStyle smallTextBold = TextStyle(
 
 const TextStyle smallTextSemiBold = TextStyle(
     fontSize: 14,
-    height: 18,
+    // height: 18,
     letterSpacing: 0,
     fontWeight: FontWeight.w600,
     color: Color(0xFF17191C),
@@ -222,7 +225,7 @@ const TextStyle smallTextSemiBold = TextStyle(
 
 const TextStyle smallTextMedium = TextStyle(
     fontSize: 14,
-    height: 18,
+    // height: 18,
     letterSpacing: 0,
     fontWeight: FontWeight.w500,
     color: Color(0xFF17191C),
@@ -231,7 +234,7 @@ const TextStyle smallTextMedium = TextStyle(
 
 const TextStyle smallTextRegular = TextStyle(
     fontSize: 14,
-    height: 18,
+    // height: 18,
     letterSpacing: 0,
     fontWeight: FontWeight.w400,
     color: Color(0xFF17191C),
@@ -241,7 +244,7 @@ const TextStyle smallTextRegular = TextStyle(
 //extraSmallText
 const TextStyle extraSmallTextBold = TextStyle(
     fontSize: 12,
-    height: 16,
+    // height: 16,
     letterSpacing: 0,
     fontWeight: FontWeight.w700,
     color: Color(0xFF17191C),
@@ -250,7 +253,7 @@ const TextStyle extraSmallTextBold = TextStyle(
 
 const TextStyle extraSmallTextSemiBold = TextStyle(
     fontSize: 12,
-    height: 16,
+    // height: 16,
     letterSpacing: 0,
     fontWeight: FontWeight.w600,
     color: Color(0xFF17191C),
@@ -259,7 +262,7 @@ const TextStyle extraSmallTextSemiBold = TextStyle(
 
 const TextStyle extraSmallTextMedium = TextStyle(
     fontSize: 12,
-    height: 16,
+    // height: 16,
     letterSpacing: 0,
     fontWeight: FontWeight.w500,
     color: Color(0xFF17191C),
@@ -268,7 +271,7 @@ const TextStyle extraSmallTextMedium = TextStyle(
 
 const TextStyle extraSmallTextRegular = TextStyle(
     fontSize: 12,
-    height: 16,
+    // height: 16,
     letterSpacing: 0,
     fontWeight: FontWeight.w400,
     color: Color(0xFF17191C),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:softwent/auth/login.dart';
 import 'package:softwent/styles/styles.dart';
 
 import 'auth/get_started.dart';
@@ -17,9 +18,9 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ResponsiveSizer(
       builder: (context, orientation, screenType) => MaterialApp(
-        title: 'Flutter Demo',
+        title: 'SAFEWENT',
         theme: ThemeData(
-          primarySwatch: Colors.blue,
+          primarySwatch: Colors.green,
           fontFamily: 'ManropeRegular'
         ),
         home: const Splash()
@@ -34,7 +35,7 @@ class Splash extends StatelessWidget {
 
   void nextPage(BuildContext context){
     Timer(const Duration(seconds: 3),(){
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const GetStarted()));
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => LoginPage()));
     });
   }
 
