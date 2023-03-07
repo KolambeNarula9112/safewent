@@ -2,11 +2,9 @@ import 'package:circle_bottom_navigation_bar/circle_bottom_navigation_bar.dart';
 import 'package:circle_bottom_navigation_bar/widgets/tab_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:softwent/home/blood/blood.dart';
 import 'package:softwent/home/groups/groups.dart';
 import 'package:softwent/home/scan/scan.dart';
-import 'package:softwent/home/store/product_details.dart';
 import 'package:softwent/home/store/store.dart';
 import 'package:softwent/home/vehicle/vehicle.dart';
 
@@ -22,7 +20,7 @@ class Home extends StatefulWidget {
 class _HomeState extends State<Home> {
   TextEditingController searchFor = TextEditingController();
 
-  int homeIndex = 4;
+  int homeIndex = 0;
 
   @override
   void dispose() {
@@ -33,8 +31,7 @@ class _HomeState extends State<Home> {
 
   @override
   Widget build(BuildContext context) {
-    return
-      Scaffold(
+    return Scaffold(
       backgroundColor: white,
       // appBar: AppBar(
       //   automaticallyImplyLeading: false,
@@ -151,11 +148,12 @@ class _HomeState extends State<Home> {
       // ),
       bottomNavigationBar: CircleBottomNavigationBar(
         initialSelection: homeIndex,
+        barHeight: 100,
         // barHeight: MediaQuery.of(context).viewPadding.bottom > 0 ? 67 : 10.h,
         // arcHeight: MediaQuery.of(context).viewPadding.bottom > 0 ? 67 : 10.h,
-        itemTextOff: MediaQuery.of(context).viewPadding.bottom > 0 ? 0 : 1,
-        itemTextOn: MediaQuery.of(context).viewPadding.bottom > 0 ? 0 : 1,
-        circleSize: 50.0,
+        // itemTextOff: MediaQuery.of(context).viewPadding.bottom > 0 ? 0 : 1,
+        // itemTextOn: MediaQuery.of(context).viewPadding.bottom > 0 ? 0 : 1,
+        circleSize: 75.0,
         circleOutline: 0,
         arcWidth: 50,
         blurShadowRadius: 50.0,

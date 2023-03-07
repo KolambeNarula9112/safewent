@@ -1,15 +1,29 @@
-enum Blood {all, aPositive, aNegative, bPositive, bNegative, oPositive, oNegative, abPositive, abNegative}
+enum Blood {
+  all,
+  aPositive,
+  aNegative,
+  bPositive,
+  bNegative,
+  oPositive,
+  oNegative,
+  abPositive,
+  abNegative
+}
 
-class Constants{
-
-  static const String baseURL = 'http://13.232.228.20:8000/';
-  // static const String baseURl = 'safewent.com';
-
-  // static const String baseURL = 'http://192.168.1.12:8000/';
-
+class Constants {
   static const String imgBaseURL = 'api/fetchmedia/';
 
-  static const List<String> bloodTypes = ['ALL','A+','A-','B+','B-','O+','O-','AB+','AB-'];
+  static const List<String> bloodTypes = [
+    'ALL',
+    'A+',
+    'A-',
+    'B+',
+    'B-',
+    'O+',
+    'O-',
+    'AB+',
+    'AB-'
+  ];
 
   static String phone = '0000000000';
 
@@ -27,7 +41,7 @@ class Constants{
 
   static String userID = '';
 
-  static void show(){
+  static void show() {
     print('name: $name');
     print('email: $email');
     print('profilePic : $profilePic');
@@ -36,5 +50,4 @@ class Constants{
     print('countryCode: $countryCode');
     print('bloodGroup : $bloodGroup');
   }
-
 }

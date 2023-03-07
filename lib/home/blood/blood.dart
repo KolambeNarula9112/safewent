@@ -9,6 +9,7 @@ import '../../api/api_calls.dart';
 import '../../api/api_urls.dart';
 
 import '../../constants/constants.dart';
+import '../profile/profile.dart';
 
 class BloodScreen extends StatefulWidget {
   const BloodScreen({Key? key}) : super(key: key);
@@ -38,194 +39,228 @@ class _BloodScreenState extends State<BloodScreen> {
         automaticallyImplyLeading: false,
         backgroundColor: white,
         elevation: 0,
-        title: Text('BLOOD REQUIREMENTS', style: heading4.copyWith(color: primary1)),
+        title: Text('BLOOD REQUIREMENTS',
+            style: heading5.copyWith(color: primary1)),
         actions: [
           IconButton(
-            onPressed: (){
+            onPressed: () {},
+            icon: const Icon(
+              Icons.notifications_none,
+              color: black,
+              size: 20,
+            ),
+          ),
+          IconButton(
+            onPressed: () {},
+            icon: const Icon(Icons.shopping_cart, color: black, size: 20),
+          ),
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => const ProfileScreen()));
             },
-            icon: const Icon(Icons.notifications_none, color: black,size: 20,),
-          ),
-          IconButton(
-            onPressed: (){},
-            icon: const Icon(Icons.shopping_cart, color: black,size: 20),
-          ),
-          IconButton(
-            onPressed: (){},
-            icon: const Icon(Icons.person, color: black, size: 20,),
+            icon: const Icon(
+              Icons.person,
+              color: black,
+              size: 20,
+            ),
           ),
         ],
       ),
       body: dataFetched
-          ?
-      Column(
-        children: [
-          SizedBox(
-            width: 100.w,
-            height: 7.h,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.all(1.h),
-              shrinkWrap: true,
-              children: List.generate(Blood.values.length, (index) {
-                return GestureDetector(
-                  onTap: (){
-                      requiredBloodType = Blood.values.elementAt(index);
-                    int bloodReqCount = 0;
-                    for (int i = 0; i < bloodRequests.data.length; i++){
-                      if (requiredBloodType == Blood.all){
-                        bloodReqCount = bloodRequests.data.length;
-                        break;
-                      }
-                      if(bloodRequests.data[i].bloodGroup == Constants.bloodTypes[requiredBloodType.index]){
-                        bloodReqCount++;
-                      }
-                    }
-                    setState(() {
-                      isBloodRequestsAvaialableForSelectedBloodGroup = bloodReqCount > 0;
-                    });
-                  },
-                  child: Container(
-                    height: 3.h,
-                    margin: EdgeInsets.symmetric(horizontal: 2.w),
-                    padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 5),
-                    decoration: ShapeDecoration(
-                      color: requiredBloodType.index == index ? gray1 : gray10,
-                      shape: const StadiumBorder(
-                        side: BorderSide(color: gray9, width: 1)
-                      ),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      Constants.bloodTypes[index],
-                      style: requiredBloodType.index == index
-                          ?
-                      smallTextSemiBold.copyWith(color: white)
-                          :
-                      smallTextSemiBold
-                      ,
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          ? Column(
               children: [
-                ElevatedButton.icon(
-                  onPressed: (){
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => CreateBloodRequestScreen()));
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primary9,
-                    shape: const StadiumBorder(),
-                    side: const BorderSide(color: primary5, width: 1),
-                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
-                    elevation: 0,
+                SizedBox(
+                  width: 100.w,
+                  height: 7.h,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: EdgeInsets.all(1.h),
+                    shrinkWrap: true,
+                    children: List.generate(Blood.values.length, (index) {
+                      return GestureDetector(
+                        onTap: () {
+                          requiredBloodType = Blood.values.elementAt(index);
+                          int bloodReqCount = 0;
+                          for (int i = 0; i < bloodRequests.data.length; i++) {
+                            if (requiredBloodType == Blood.all) {
+                              bloodReqCount = bloodRequests.data.length;
+                              break;
+                            }
+                            if (bloodRequests.data[i].bloodGroup ==
+                                Constants.bloodTypes[requiredBloodType.index]) {
+                              bloodReqCount++;
+                            }
+                          }
+                          setState(() {
+                            isBloodRequestsAvaialableForSelectedBloodGroup =
+                                bloodReqCount > 0;
+                          });
+                        },
+                        child: Container(
+                          height: 3.h,
+                          margin: EdgeInsets.symmetric(horizontal: 2.w),
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 5.w, vertical: 5),
+                          decoration: ShapeDecoration(
+                            color: requiredBloodType.index == index
+                                ? gray1
+                                : gray10,
+                            shape: const StadiumBorder(
+                                side: BorderSide(color: gray9, width: 1)),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            Constants.bloodTypes[index],
+                            style: requiredBloodType.index == index
+                                ? smallTextSemiBold.copyWith(color: white)
+                                : smallTextSemiBold,
+                          ),
+                        ),
+                      );
+                    }),
                   ),
-                  icon: const Icon(Icons.add, color: primary1,),
-                  label: Text('Request Blood', style: normalTextMedium.copyWith(color: primary1)),
+                ),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) =>
+                                      CreateBloodRequestScreen()));
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: primary9,
+                          shape: const StadiumBorder(),
+                          side: const BorderSide(color: primary5, width: 1),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 10, horizontal: 20),
+                          elevation: 0,
+                        ),
+                        icon: const Icon(
+                          Icons.add,
+                          color: primary1,
+                        ),
+                        label: Text('Request Blood',
+                            style: normalTextMedium.copyWith(color: primary1)),
+                      ),
+                    ],
+                  ),
+                ),
+                Flexible(
+                  child: isBloodRequestsAvaialableForSelectedBloodGroup
+                      ? ListView.builder(
+                          itemCount: bloodRequests.data.length,
+                          shrinkWrap: true,
+                          padding: EdgeInsets.all(5.w),
+                          itemBuilder: (context, index) {
+                            if (requiredBloodType == Blood.all ||
+                                bloodRequests.data[index].bloodGroup ==
+                                    Constants
+                                        .bloodTypes[requiredBloodType.index]) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text.rich(
+                                    TextSpan(
+                                      text: 'Required ',
+                                      style: normalTextSemiBold,
+                                      children: [
+                                        TextSpan(
+                                          text: bloodRequests
+                                              .data[index].bloodGroup,
+                                          style: mediumTextSemiBold.copyWith(
+                                              color: primary1),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  ListTile(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    leading: CircleAvatar(
+                                      radius: 8.w,
+                                      backgroundColor: cancel3,
+                                    ),
+                                    title: Text(
+                                      bloodRequests.data[index].user.name,
+                                      style: smallTextSemiBold,
+                                    ),
+                                    subtitle: Text(
+                                      '${bloodRequests.data[index].user.countryCode}  ${bloodRequests.data[index].user.phone}',
+                                      style: extraSmallTextSemiBold.copyWith(
+                                          color: gray3),
+                                    ),
+                                    trailing: ElevatedButton(
+                                      onPressed: () {},
+                                      style: ElevatedButton.styleFrom(
+                                          backgroundColor: cancel5,
+                                          elevation: 0),
+                                      child: Text('Urgent',
+                                          style: extraSmallTextMedium.copyWith(
+                                              color: cancel1)),
+                                    ),
+                                  ),
+                                  const Divider(),
+                                  Text(
+                                    bloodRequests.data[index].message,
+                                    style:
+                                        smallTextRegular.copyWith(color: gray3),
+                                  ),
+                                  Container(
+                                    height: 20.h,
+                                    margin: EdgeInsets.symmetric(vertical: 2.h),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(15),
+                                      color: Colors.brown[(index + 1) * 100],
+                                    ),
+                                  ),
+                                  const Divider(),
+                                  SizedBox(height: 3.h),
+                                ],
+                              );
+                            } else {
+                              return const SizedBox.shrink();
+                            }
+                          },
+                        )
+                      : Center(
+                          child: SizedBox(
+                            height: 35.h,
+                            width: 70.w,
+                            child: Column(
+                              children: [
+                                SvgPicture.asset(
+                                  'assets/svg/noGroups.svg',
+                                  height: 30.h,
+                                ),
+                                const Text(
+                                  'No Blood Requests Found',
+                                  style: normalTextMedium,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                 ),
               ],
-            ),
-          ),
-          Flexible(
-            child: isBloodRequestsAvaialableForSelectedBloodGroup
-                ?
-            ListView.builder(
-              itemCount: bloodRequests.data.length,
-              shrinkWrap: true,
-              padding: EdgeInsets.all(5.w),
-              itemBuilder: (context, index){
-                if (requiredBloodType == Blood.all ||
-                    bloodRequests.data[index].bloodGroup == Constants.bloodTypes[requiredBloodType.index])
-                {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text.rich(
-                        TextSpan(
-                          text: 'Required ',
-                          style: normalTextSemiBold,
-                          children: [
-                            TextSpan(
-                              text: bloodRequests.data[index].bloodGroup,
-                              style: mediumTextSemiBold.copyWith(color: primary1),
-                            ),
-                          ],
-                        ),
-                      ),
-                      ListTile(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        leading: CircleAvatar(radius: 8.w, backgroundColor: cancel3,),
-                        title: Text(bloodRequests.data[index].user.name, style: smallTextSemiBold,),
-                        subtitle: Text('${bloodRequests.data[index].user.countryCode}  ${bloodRequests.data[index].user.phone}',style: extraSmallTextSemiBold.copyWith(color: gray3),),
-                        trailing: ElevatedButton(
-                          onPressed: (){},
-                          style: ElevatedButton.styleFrom(
-                              backgroundColor: cancel5,
-                              elevation: 0
-                          ),
-                          child: Text('Urgent', style: extraSmallTextMedium.copyWith(color: cancel1)),
-                        ),
-                      ),
-                      const Divider(),
-                      Text(
-                        bloodRequests.data[index].message,
-                        style: smallTextRegular.copyWith(color: gray3),
-                      ),
-                      Container(
-                        height: 20.h,
-                        margin: EdgeInsets.symmetric(vertical: 2.h),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15),
-                          color: Colors.brown[(index+1)*100],
-                        ),
-                      ),
-                      const Divider(),
-                      SizedBox(height: 3.h),
-                    ],
-                  );
-                } else {
-                  return const SizedBox.shrink();
-                }
-              },
             )
-                :
-            Center(
-              child: SizedBox(
-              height: 35.h,
-                width: 70.w,
-                child: Column(
-                  children: [
-                    SvgPicture.asset(
-                      'assets/svg/noGroups.svg',
-                      height: 30.h,
-                    ),
-                    const Text('No Blood Requests Found', style: normalTextMedium,),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      )
-          :
-      const Center(child: CircularProgressIndicator()),
+          : const Center(child: CircularProgressIndicator()),
     );
   }
 
-  Future<bool> getBloodRequests ()async {
-    APICalls apiCalls = APICalls(
-      path: bloodRequestsURL,
-      body: {}
-    );
+  Future<bool> getBloodRequests() async {
+    APICalls apiCalls = APICalls(path: bloodRequestsURL, body: {});
 
-    try{
+    try {
       var response = await apiCalls.getData();
       // print('token ${Constants.token}');
       // print('getBloodRequestsResponse:  $response');
@@ -237,7 +272,7 @@ class _BloodScreenState extends State<BloodScreen> {
         setState(() {
           dataFetched = true;
         });
-        if(bloodRequests.data.isEmpty){
+        if (bloodRequests.data.isEmpty) {
           setState(() {
             isBloodRequestsAvaialableForSelectedBloodGroup = false;
           });
@@ -245,7 +280,7 @@ class _BloodScreenState extends State<BloodScreen> {
         return bloodRequests.status;
       }
       return false;
-    } catch (e){
+    } catch (e) {
       print('Exception while calling GET BLOOD REQUESTS API: $e');
       return false;
     }

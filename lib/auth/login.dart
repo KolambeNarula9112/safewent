@@ -1,4 +1,3 @@
-
 import 'package:country_pickers/country.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -51,17 +50,21 @@ class _LoginPageState extends State<LoginPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              SizedBox(height: 10.h,),
+              SizedBox(
+                height: 10.h,
+              ),
               const Text(
                 'Enter your Mobile Number',
                 style: heading3,
               ),
-              SizedBox(height: 5.w,),
-              const Text(
-                "We will send you a confirmation code",
-                style: smallTextSemiBold
+              SizedBox(
+                height: 5.w,
               ),
-              SizedBox(height: 5.h,),
+              const Text("We will send you a confirmation code",
+                  style: smallTextSemiBold),
+              SizedBox(
+                height: 5.h,
+              ),
               Container(
                 padding: const EdgeInsets.all(5),
                 height: 10.h,
@@ -73,37 +76,43 @@ class _LoginPageState extends State<LoginPage> {
                 child: Row(
                   children: [
                     GestureDetector(
-                      onTap: (){
+                      onTap: () {
                         showDialog(
                             context: context,
                             builder: (context) {
                               return CountryPickerDialog(
                                   isSearchable: true,
-                                  onValuePicked: (Country country) =>
-                                      setState(() => _selectedCountry = country),
+                                  onValuePicked: (Country country) => setState(
+                                      () => _selectedCountry = country),
                                   title: const Text('Select your Country code'),
-                                  itemBuilder: (country){
+                                  itemBuilder: (country) {
                                     return Row(
                                       children: [
-                                        CountryPickerUtils.getDefaultFlagImage(country),
+                                        CountryPickerUtils.getDefaultFlagImage(
+                                            country),
                                         Flexible(
-                                          child: Text('  +${country.phoneCode} |  ${country.name} ', style: normalTextRegular,),
+                                          child: Text(
+                                            '  +${country.phoneCode} |  ${country.name} ',
+                                            style: normalTextRegular,
+                                          ),
                                         ),
                                       ],
                                     );
-                                  }
-                              );
-                            }
-                        );
+                                  });
+                            });
                       },
                       child: CircleAvatar(
-                        backgroundColor: Colors.transparent,
-                        // radius: 10,
-                        child: CountryPickerUtils.getDefaultFlagImage(_selectedCountry)),
+                          backgroundColor: Colors.transparent,
+                          // radius: 10,
+                          child: CountryPickerUtils.getDefaultFlagImage(
+                              _selectedCountry)),
                     ),
                     Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 2.w),
-                        child: Text('|', style: heading2.copyWith(fontWeight: FontWeight.w300),),
+                      padding: EdgeInsets.symmetric(horizontal: 2.w),
+                      child: Text(
+                        '|',
+                        style: heading2.copyWith(fontWeight: FontWeight.w300),
+                      ),
                     ),
                     SizedBox(
                       width: 60.w,
@@ -111,34 +120,40 @@ class _LoginPageState extends State<LoginPage> {
                         controller: _phoneController,
                         style: largeTextMedium,
                         decoration: const InputDecoration(
-                          border: InputBorder.none,
-                          hintStyle: largeTextRegular,
-                          hintText: 'Phone No.',
-                        ),
+                            border: InputBorder.none,
+                            hintStyle: normalTextRegular,
+                            hintText: 'Phone No.',
+                            counterText: ''),
                         maxLength: 10,
                         keyboardType: TextInputType.number,
                         onSubmitted: (s) {
                           _phoneController.text = s;
-                          print(_selectedCountry.phoneCode + _phoneController.text);
+                          print(_selectedCountry.phoneCode +
+                              _phoneController.text);
                         },
                       ),
                     ),
                   ],
                 ),
               ),
-              Text(errorText, style: smallTextSemiBold.copyWith(color: cancel1),),
-              const Spacer(),
+              Text(
+                errorText,
+                style: smallTextSemiBold.copyWith(color: cancel1),
+              ),
+              Container(
+                height: 10,
+              ),
+              // const Spacer(),
               ElevatedButton(
                   onPressed: () async {
-
-                    if (_phoneController.text.length == 10){
+                    if (_phoneController.text.length == 10) {
                       await sendOTP().then((otpsent) {
-                        if (otpsent == null || !otpsent){
+                        if (otpsent == null || !otpsent) {
                           setState(() {
                             errorText = 'Something went wrong';
                           });
                         }
-                        if (otpsent){
+                        if (otpsent) {
                           setState(() {
                             errorText = '';
                           });
@@ -146,15 +161,14 @@ class _LoginPageState extends State<LoginPage> {
                             context,
                             MaterialPageRoute(
                               builder: (context) => LoginOTP(
-                                phone: _phoneController.text??"",
+                                phone: _phoneController.text ?? "",
                                 countryCode: _selectedCountry.phoneCode,
                               ),
                             ),
                           );
                         }
                       });
-                    }
-                    else{
+                    } else {
                       setState(() {
                         errorText = 'Invalid Phone Number!!!';
                       });
@@ -167,8 +181,8 @@ class _LoginPageState extends State<LoginPage> {
                     textStyle: normalTextBold.copyWith(color: white),
                     maximumSize: const Size.fromHeight(60),
                   ),
-                  child: const Text('Send OTP')
-              ),
+                  child: const Text('Send OTP')),
+              const Spacer()
             ],
           ),
         ),
@@ -176,20 +190,17 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Future<bool> sendOTP ()async {
-    APICalls apiCalls = APICalls(
-      path: otpGenerateURL,
-      body: {
-        "countryCode" : _selectedCountry.phoneCode,
-        "phone" : _phoneController.text
-      }
-    );
-    try{
+  Future<bool> sendOTP() async {
+    APICalls apiCalls = APICalls(path: otpGenerateURL, body: {
+      "countryCode": _selectedCountry.phoneCode,
+      "phone": _phoneController.text
+    });
+    try {
       var response = await apiCalls.postData(withHeader: false);
       otpData = GenerateOTPModel.fromJSON(json: response!);
       // print(response?.body);
       return otpData.status == 'Success';
-    } catch (e){
+    } catch (e) {
       print('Exception while calling GENERATE OTP API: $e');
       return false;
     }

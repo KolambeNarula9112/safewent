@@ -14,7 +14,8 @@ import '../models/auth/generate_otp_model.dart';
 import '../styles/styles.dart';
 
 class LoginOTP extends StatefulWidget {
-  const LoginOTP({Key? key,required this.countryCode, required this.phone}) : super(key: key);
+  const LoginOTP({Key? key, required this.countryCode, required this.phone})
+      : super(key: key);
 
   final String phone;
   final String countryCode;
@@ -30,7 +31,8 @@ class _LoginOTPState extends State<LoginOTP> {
 
   bool isOTPincorrect = false;
 
-  final ValueNotifier resendCodeRemainingTime = ValueNotifier<Duration>(const Duration(seconds: 60));
+  final ValueNotifier resendCodeRemainingTime =
+      ValueNotifier<Duration>(const Duration(seconds: 60));
 
   late Timer resendCodeTimer;
 
@@ -38,17 +40,16 @@ class _LoginOTPState extends State<LoginOTP> {
 
   late GenerateOTPModel otpData;
 
-
-  runResendCodeTimer(){
-    if (resendCodeRemainingTime.value  < const Duration(seconds: 1)){
+  runResendCodeTimer() {
+    if (resendCodeRemainingTime.value < const Duration(seconds: 1)) {
       resendCodeRemainingTime.value = const Duration(seconds: 60);
     }
-    resendCodeTimer = Timer.periodic(const Duration(seconds: 1), (t){
-      if (resendCodeRemainingTime.value == Duration.zero){
+    resendCodeTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (resendCodeRemainingTime.value == Duration.zero) {
         resendCodeTimer.cancel();
-      }
-      else {
-        resendCodeRemainingTime.value = resendCodeRemainingTime.value - const Duration(seconds: 1);
+      } else {
+        resendCodeRemainingTime.value =
+            resendCodeRemainingTime.value - const Duration(seconds: 1);
       }
     });
   }
@@ -56,7 +57,7 @@ class _LoginOTPState extends State<LoginOTP> {
   @override
   void dispose() {
     // TODO: implement dispose
-    if(resendCodeTimer.isActive){
+    if (resendCodeTimer.isActive) {
       resendCodeTimer.cancel();
     }
     super.dispose();
@@ -90,57 +91,68 @@ class _LoginOTPState extends State<LoginOTP> {
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              SizedBox(height: 10.h,),
+              SizedBox(
+                height: 10.h,
+              ),
               const Text(
                 'Enter code sent to your number',
                 style: heading3,
               ),
-              SizedBox(height: 5.w,),
+              SizedBox(
+                height: 5.w,
+              ),
               Row(
                 children: [
                   Flexible(
                     child: Text(
-                      "We sent it to the number +${widget.countryCode}${widget.phone}",
-                      style: smallTextSemiBold
-                    ),
+                        "We sent it to the number +${widget.countryCode}${widget.phone}",
+                        style: smallTextSemiBold),
                   ),
                   MaterialButton(
                     color: success1,
                     padding: EdgeInsets.zero,
                     minWidth: 30,
                     shape: const CircleBorder(),
-                    onPressed: (){
+                    onPressed: () {
                       Navigator.pop(context);
                     },
-                    child: const Icon(Icons.edit, color: white, size: 15,),
+                    child: const Icon(
+                      Icons.edit,
+                      color: white,
+                      size: 15,
+                    ),
                   ),
                 ],
               ),
-              SizedBox(height: 5.h,),
-              OTPTextField(
-                controller: otpController,
-                length: 4,
-                width: MediaQuery.of(context).size.width,
-                textFieldAlignment: MainAxisAlignment.spaceAround,
-                fieldWidth: 12.w,
-                hasError: isOTPincorrect,
-                otpFieldStyle: OtpFieldStyle(
-                  backgroundColor: isOTPincorrect ? cancel5 : transparent,
-                ),
-                fieldStyle: FieldStyle.box,
-                outlineBorderRadius: 15,
-                style: heading4,
-                onChanged: (pin) {
-                  otp = pin;
-                  // print("Changed: " + pin);
-                },
-                onCompleted: (pin) {
-                  otp = pin;
-                  // print("Completed: " + pin);
-                }
+              SizedBox(
+                height: 5.h,
               ),
-              SizedBox(height: 3.h,),
-              if(isOTPincorrect)
+              OTPTextField(
+                  controller: otpController,
+                  length: 4,
+                  width: MediaQuery.of(context).size.width,
+                  textFieldAlignment: MainAxisAlignment.spaceAround,
+                  fieldWidth: 12.w,
+                  height: 12.w,
+                  hasError: isOTPincorrect,
+                  otpFieldStyle: OtpFieldStyle(
+                    backgroundColor: isOTPincorrect ? cancel5 : transparent,
+                  ),
+                  fieldStyle: FieldStyle.box,
+                  outlineBorderRadius: 15,
+                  style: heading4,
+                  onChanged: (pin) {
+                    otp = pin;
+                    // print("Changed: " + pin);
+                  },
+                  onCompleted: (pin) {
+                    otp = pin;
+                    // print("Completed: " + pin);
+                  }),
+              SizedBox(
+                height: 3.h,
+              ),
+              if (isOTPincorrect)
                 const Align(
                   alignment: Alignment.center,
                   child: Text(
@@ -148,59 +160,56 @@ class _LoginOTPState extends State<LoginOTP> {
                     style: smallTextSemiBold,
                   ),
                 ),
-
-
               const Spacer(),
-
-
               ValueListenableBuilder(
-                valueListenable: resendCodeRemainingTime,
-                builder: (context, value, child){
-                  return Align(
-                    alignment: Alignment.center,
-                    child: resendCodeRemainingTime.value > const Duration(seconds: 0)
-                      ?
-                    Text.rich(
-                      TextSpan(
-                        text: 'Resend code in ',
-                        style: smallTextSemiBold,
-                        children: [
-                          TextSpan(
-                            text: value.toString().substring(2,7),
-                            style: smallTextBold.copyWith(color: primary1),
-                          ),
-                        ]
-                      ),
-                    )
-                        :
-                    TextButton(
-                      onPressed: () async {
-                        runResendCodeTimer();
-                        await sendOTP();
-                      },
-                      child: Text(
-                        'Resend OTP',
-                        style: smallTextBold.copyWith(color: primary1, decoration: TextDecoration.underline),
-                      ),
-                    ),
-                  );
-                }
+                  valueListenable: resendCodeRemainingTime,
+                  builder: (context, value, child) {
+                    return Align(
+                      alignment: Alignment.center,
+                      child: resendCodeRemainingTime.value >
+                              const Duration(seconds: 0)
+                          ? Text.rich(
+                              TextSpan(
+                                  text: 'Resend code in ',
+                                  style: smallTextSemiBold,
+                                  children: [
+                                    TextSpan(
+                                      text: value.toString().substring(2, 7),
+                                      style: smallTextBold.copyWith(
+                                          color: primary1),
+                                    ),
+                                  ]),
+                            )
+                          : TextButton(
+                              onPressed: () async {
+                                runResendCodeTimer();
+                                await sendOTP();
+                              },
+                              child: Text(
+                                'Resend OTP',
+                                style: smallTextBold.copyWith(
+                                    color: primary1,
+                                    decoration: TextDecoration.underline),
+                              ),
+                            ),
+                    );
+                  }),
+              SizedBox(
+                height: 2.h,
               ),
-              SizedBox(height: 2.h,),
               ElevatedButton(
                   onPressed: () async {
-                    if (otp.length == 4){
+                    if (otp.length == 4) {
                       await verifyOTP().then((verified) {
-                        if (verified){
-                          Navigator.
-                          push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => LoggedInScreen(isNewUser: Constants.name == 'Guest',)
-                            )
-                          );
-                        }
-                        else{
+                        if (verified) {
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => LoggedInScreen(
+                                        isNewUser: Constants.name == 'Guest' ||
+                                            Constants.name == '',
+                                      )));
+                        } else {
                           setState(() {
                             isOTPincorrect = true;
                           });
@@ -215,8 +224,7 @@ class _LoginOTPState extends State<LoginOTP> {
                     textStyle: normalTextBold.copyWith(color: white),
                     minimumSize: const Size.fromHeight(60),
                   ),
-                  child: const Text('Verify')
-              ),
+                  child: const Text('Verify')),
             ],
           ),
         ),
@@ -224,16 +232,13 @@ class _LoginOTPState extends State<LoginOTP> {
     );
   }
 
-  Future<bool> verifyOTP ()async {
-    APICalls apiCalls = APICalls(
-        path: otpVerifyURL,
-        body: {
-          "countryCode" : widget.countryCode,
-          "phone" : widget.phone,
-          "otp" : otp
-        }
-    );
-    try{
+  Future<bool> verifyOTP() async {
+    APICalls apiCalls = APICalls(path: otpVerifyURL, body: {
+      "countryCode": widget.countryCode,
+      "phone": widget.phone,
+      "otp": otp
+    });
+    try {
       var response = await apiCalls.postData(withHeader: false);
       // print(response);
       otpVerify = OTPVerifyModel.fromJSON(json: response!);
@@ -247,24 +252,21 @@ class _LoginOTPState extends State<LoginOTP> {
 
       // print(response?.body);
       return otpVerify.status == 'Success';
-    } catch (e){
+    } catch (e) {
       print("Exception while calling VERIFY OTP API: $e");
       return false;
     }
   }
 
-  sendOTP ()async {
-    APICalls apiCalls = APICalls(
-        path: otpGenerateURL,
-        body: {
-          "countryCode" : widget.countryCode,
-          "phone" : widget.phone,
-        }
-    );
-    try{
+  sendOTP() async {
+    APICalls apiCalls = APICalls(path: otpGenerateURL, body: {
+      "countryCode": widget.countryCode,
+      "phone": widget.phone,
+    });
+    try {
       var response = await apiCalls.postData(withHeader: false);
       otpData = GenerateOTPModel.fromJSON(json: response!);
-    } catch (e){
+    } catch (e) {
       print("Exception while calling (re)SEND OTP API: $e");
     }
   }

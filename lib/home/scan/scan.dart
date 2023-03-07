@@ -21,41 +21,41 @@ class _ScanScreenState extends State<ScanScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          ElevatedButton(
-            onPressed: (){
-              Navigator.push(context, MaterialPageRoute(builder: (context) => ScanDetailsScreen()));
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: primary1),
-            child: const Text('Scan Details'),
-          ),
-          ElevatedButton(
-            onPressed: (){
-              Navigator.push(context, MaterialPageRoute(builder: (context) => const NotificationsScreen()));
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: primary1),
-            child: const Text('Notification'),
-          ),
-          ElevatedButton(
-            onPressed: (){
-              Navigator.push(context, MaterialPageRoute(builder: (context) => const ProfileScreen()));
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: primary1),
-            child: const Text('My Profile'),
-          ),
-          ElevatedButton(
-            onPressed: (){
-              Navigator.push(context, MaterialPageRoute(builder: (context) => SOSDetailsScreen()));
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: primary1),
-            child: const Text('SOS Details'),
-          ),
-          ElevatedButton(
-            onPressed: (){
-              Navigator.push(context, MaterialPageRoute(builder: (context) => FAQScreen()));
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: primary1),
-            child: const Text('FAQs'),
-          ),
+          // ElevatedButton(
+          //   onPressed: (){
+          //     Navigator.push(context, MaterialPageRoute(builder: (context) => ScanDetailsScreen()));
+          //   },
+          //   style: ElevatedButton.styleFrom(backgroundColor: primary1),
+          //   child: const Text('Scan Details'),
+          // ),
+          // ElevatedButton(
+          //   onPressed: (){
+          //     Navigator.push(context, MaterialPageRoute(builder: (context) => const NotificationsScreen()));
+          //   },
+          //   style: ElevatedButton.styleFrom(backgroundColor: primary1),
+          //   child: const Text('Notification'),
+          // ),
+          // ElevatedButton(
+          //   onPressed: (){
+          //     Navigator.push(context, MaterialPageRoute(builder: (context) => const ProfileScreen()));
+          //   },
+          //   style: ElevatedButton.styleFrom(backgroundColor: primary1),
+          //   child: const Text('My Profile'),
+          // ),
+          // ElevatedButton(
+          //   onPressed: (){
+          //     Navigator.push(context, MaterialPageRoute(builder: (context) => SOSDetailsScreen()));
+          //   },
+          //   style: ElevatedButton.styleFrom(backgroundColor: primary1),
+          //   child: const Text('SOS Details'),
+          // ),
+          // ElevatedButton(
+          //   onPressed: (){
+          //     Navigator.push(context, MaterialPageRoute(builder: (context) => FAQScreen()));
+          //   },
+          //   style: ElevatedButton.styleFrom(backgroundColor: primary1),
+          //   child: const Text('FAQs'),
+          // ),
         ],
       ),
     );
