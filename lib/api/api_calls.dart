@@ -36,6 +36,7 @@ class APICalls {
 
   Future<Map<String, dynamic>?> postData({bool withHeader = true}) async {
     try {
+      print(Uri.parse(baseURL + path));
       // print("request body: $body");
       if (withHeader) {
         response = await http.post(
@@ -44,7 +45,6 @@ class APICalls {
           headers: {'Authorization': 'Bearer ${Constants.token}'},
         );
       } else {
-        print(Uri.parse(baseURL + path));
         response = await http.post(
           Uri.parse(baseURL + path),
           body: body,

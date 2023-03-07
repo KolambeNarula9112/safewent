@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -14,7 +13,6 @@ import '../constants/constants.dart';
 import '../styles/styles.dart';
 import 'account_created.dart';
 
-
 class CreateAccountScreen extends StatefulWidget {
   const CreateAccountScreen({Key? key}) : super(key: key);
 
@@ -23,7 +21,6 @@ class CreateAccountScreen extends StatefulWidget {
 }
 
 class _CreateAccountScreenState extends State<CreateAccountScreen> {
-
   final TextEditingController name = TextEditingController();
   final TextEditingController email = TextEditingController();
 
@@ -51,17 +48,21 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: 10.h,),
+              SizedBox(
+                height: 10.h,
+              ),
               const Text(
                 'Create a New Account',
                 style: heading3,
               ),
-              SizedBox(height: 2.h,),
-              Text(
-                "Give information to create new account",
-                style: smallTextSemiBold.copyWith(color: grayt)
+              SizedBox(
+                height: 2.h,
               ),
-              SizedBox(height: 2.h,),
+              Text("Give information to create new account",
+                  style: smallTextSemiBold.copyWith(color: grayt)),
+              SizedBox(
+                height: 2.h,
+              ),
               GestureDetector(
                 onTap: pickImage,
                 child: Container(
@@ -75,19 +76,20 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     shape: BoxShape.circle,
                   ),
                   child: img == null
-                      ?
-                  Icon(Icons.cloud_upload_outlined, size: 5.h,)
-                      :
-                  CircleAvatar(
-                    radius: 15.h,
-                      child: Image.file(File(img!.path), fit: BoxFit.cover,))
-                  ,
+                      ? Icon(
+                          Icons.cloud_upload_outlined,
+                          size: 5.h,
+                        )
+                      : CircleAvatar(
+                          radius: 15.h,
+                          child: Image.file(
+                            File(img!.path),
+                            fit: BoxFit.cover,
+                          )),
                 ),
               ),
-              Text(
-                "Upload Profile Photo",
-                style: smallTextSemiBold.copyWith(color: grayt)
-              ),
+              Text("Upload Profile Photo",
+                  style: smallTextSemiBold.copyWith(color: grayt)),
               Container(
                 width: 80.w,
                 height: 7.h,
@@ -150,7 +152,15 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     value: bloodGroup,
                     style: smallTextRegular.copyWith(color: gray3),
                     items: [
-                      'Select Blood Group' , 'A+', 'A-', 'B+','B-','O+','O-','AB+','AB-'
+                      'Select Blood Group',
+                      'A+',
+                      'A-',
+                      'B+',
+                      'B-',
+                      'O+',
+                      'O-',
+                      'AB+',
+                      'AB-'
                     ].map<DropdownMenuItem<String>>((String value) {
                       return DropdownMenuItem<String>(
                         value: value,
@@ -158,7 +168,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       );
                     }).toList(),
                     onChanged: (value) {
-                      if (value != null){
+                      if (value != null) {
                         setState(() {
                           bloodGroup = value;
                         });
@@ -167,23 +177,24 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                   ),
                 ),
               ),
-              SizedBox(height: 10.h,),
+              SizedBox(
+                height: 10.h,
+              ),
               ElevatedButton(
                   onPressed: () async {
                     await checkCreateProfile().then((profileUpdated) {
-                      if (profileUpdated){
+                      if (profileUpdated) {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (context) => const AccountCreatedScreen()
-                          ),
+                              builder: (context) =>
+                                  const AccountCreatedScreen()),
                         );
-                      } else{
-                        ScaffoldMessenger.of(context).
-                        showSnackBar(
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                              content: Text('Something Went Wrong, Profile was not updated!')
-                          ),
+                              content: Text(
+                                  'Something Went Wrong, Profile was not updated!')),
                         );
                       }
                     });
@@ -195,8 +206,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     textStyle: normalTextBold.copyWith(color: white),
                     minimumSize: const Size.fromHeight(60),
                   ),
-                  child: const Text('Create Account')
-              ),
+                  child: const Text('Create Account')),
             ],
           ),
         ),
@@ -205,10 +215,9 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   }
 
   pickImage() async {
-
     showModalBottomSheet<void>(
         context: context,
-        builder: (context){
+        builder: (context) {
           return Container(
             height: 20.h,
             color: gray2,
@@ -223,21 +232,32 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     IconButton(
                       onPressed: () async {
                         Navigator.pop(context);
-                        try{
-                          XFile? i = await _imagePicker.pickImage(source: ImageSource.gallery);
-                          if (i != null){
+                        try {
+                          XFile? i = await _imagePicker.pickImage(
+                              source: ImageSource.gallery);
+                          if (i != null) {
                             setState(() {
                               img = i;
                             });
                           }
-                        }on PlatformException catch (e){
-                          print('Image could not be picked. Platform Exception : $e');
+                        } on PlatformException catch (e) {
+                          print(
+                              'Image could not be picked. Platform Exception : $e');
                         }
                       },
-                      icon: const Icon(Icons.image, color: white, size: 40,),
+                      icon: const Icon(
+                        Icons.image,
+                        color: white,
+                        size: 40,
+                      ),
                     ),
-                    SizedBox(height: 1.h,),
-                    Text('From Gallery', style: smallTextSemiBold.copyWith(color: white),),
+                    SizedBox(
+                      height: 1.h,
+                    ),
+                    Text(
+                      'From Gallery',
+                      style: smallTextSemiBold.copyWith(color: white),
+                    ),
                   ],
                 ),
                 Column(
@@ -247,30 +267,38 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     IconButton(
                       onPressed: () async {
                         Navigator.pop(context);
-                        try{
-                          XFile? i = await _imagePicker.pickImage(source: ImageSource.camera);
-                          if (i != null){
+                        try {
+                          XFile? i = await _imagePicker.pickImage(
+                              source: ImageSource.camera);
+                          if (i != null) {
                             setState(() {
                               img = i;
                             });
                           }
-                        }on PlatformException catch (e){
-                        print('Image could not be picked. Platform Exception : $e');
+                        } on PlatformException catch (e) {
+                          print(
+                              'Image could not be picked. Platform Exception : $e');
                         }
                       },
-                      icon: const Icon(Icons.camera, color: white, size: 40,),
+                      icon: const Icon(
+                        Icons.camera,
+                        color: white,
+                        size: 40,
+                      ),
                     ),
-                    SizedBox(height: 1.h,),
-                    Text('From Camera', style: smallTextSemiBold.copyWith(color: white),),
+                    SizedBox(
+                      height: 1.h,
+                    ),
+                    Text(
+                      'From Camera',
+                      style: smallTextSemiBold.copyWith(color: white),
+                    ),
                   ],
                 ),
               ],
-
             ),
           );
-        }
-    );
-
+        });
 
     // await _displayPickImageDialog(context!,
     //         (double? maxWidth, double? maxHeight, int? quality) async {
@@ -292,65 +320,55 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     //     });
   }
 
-  Future<bool> checkCreateProfile()async{
-    if(name.text.isEmpty){
-      ScaffoldMessenger.of(context).
-      showSnackBar(
-        const SnackBar(
-            content: Text('Name not added!')
-        ),
+  Future<bool> checkCreateProfile() async {
+    if (name.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Name not added!')),
+      );
+      return false;
+    } else if (email.text.isEmpty ||
+        !RegExp(r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
+            .hasMatch(email.text)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Invalid Email!')),
+      );
+      return false;
+    } else if (bloodGroup == 'Select Blood Group') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Blood Group not selected!')),
       );
       return false;
     }
-    else if(email.text.isEmpty || !email.text.contains('@') || !email.text.contains('.') || email.text.length < 8){
-      ScaffoldMessenger.of(context).
-      showSnackBar(
-        const SnackBar(
-            content: Text('Invalid Email!')
-        ),
-      );
-      return false;
-    }
-    else if (bloodGroup == 'Select Blood Group'){
-      ScaffoldMessenger.of(context).
-      showSnackBar(
-        const SnackBar(
-            content: Text('Blood Group not selected!')
-        ),
-      );
-      return false;
-    }
-    else if(img == null){
-      ScaffoldMessenger.of(context).
-      showSnackBar(
-        const SnackBar(
-            content: Text('Image not Selected!')
-        ),
-      );
-      return false;
-    }
+    // else if(img == null){
+    //   ScaffoldMessenger.of(context).
+    //   showSnackBar(
+    //     const SnackBar(
+    //         content: Text('Image not Selected!')
+    //     ),
+    //   );
+    //   return false;
+    // }
     return await createProfile();
   }
 
-  Future<bool> createProfile ()async {
-    APICalls apiCalls = APICalls(
-        path: updateProfileURL,
-        body: {
-          'name': name.text,
-          'email' : email.text,
-          'bloodGroup': bloodGroup,
-        }
-    );
-    try{
-      Map<String,dynamic>? response = await apiCalls.uploadFile(
-        withFiles: true,
-        files: {
-          'profilePhoto' : img!.path
-        }
-      );
+  Future<bool> createProfile() async {
+    print(Constants.token);
+    APICalls apiCalls = APICalls(path: updateProfileURL, body: {
+      'name': name.text,
+      'email': email.text,
+      'bloodGroup': bloodGroup,
+    });
+    Map<String, dynamic>? response;
+    try {
+      if (img != null) {
+        response = await apiCalls
+            .uploadFile(withFiles: true, files: {'profilePhoto': img!.path});
+      } else {
+        response = await apiCalls.postData();
+      }
       editProfileModel = EditProfileModel.fromJSON(json: response!);
       print(response);
-      if (editProfileModel.status){
+      if (editProfileModel.status) {
         Constants.name = editProfileModel.name;
         Constants.email = editProfileModel.email;
         Constants.bloodGroup = editProfileModel.bloodGroup;
@@ -358,10 +376,9 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       }
 
       return editProfileModel.status;
-    } catch (e){
+    } catch (e) {
       print('Exception while calling GENERATE OTP API: $e');
       return false;
     }
   }
-
 }
