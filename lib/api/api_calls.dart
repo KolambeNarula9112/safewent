@@ -5,7 +5,7 @@ import 'package:softwent/constants/constants.dart';
 
 class APICalls{
 
-  static const String baseURL = 'http://192.168.1.12:8000/';
+  static const String baseURL = 'http://192.168.1.11:8000/';
 
   final String path;
   final Map<String, dynamic> body;
@@ -55,9 +55,7 @@ class APICalls{
           body: body,
         );
       }
-
-
-      print('response body: ${response?.body}');
+      // print('response body: ${response?.body}');
       return convert.jsonDecode((response?.body)!);
     } catch (e){
       // print(e);
@@ -111,5 +109,30 @@ class APICalls{
     }
   }
 
+  Future<Map<String,dynamic>?>? putData({bool withHeader = true})async {
+    try{
+      if (withHeader){
+        print('before request');
+        response = await http.put(
+          Uri.parse(baseURL + path),
+          headers: {
+            'Authorization': 'Bearer ${Constants.token}'
+          },
+          body: body
+        );
+        print('after request');
+
+      } else {
+        response = await http.put(
+          Uri.parse(baseURL + path),
+          body: body,
+        );
+      }
+      return convert.json.decode((response?.body)!);
+    }catch (e){
+      print('========\nPUT REQUEST ERROR: URL: $baseURL$path\nREQUEST BODY: $body\nERROR: $e\n==========');
+    }
+    return null;
+  }
 
 }

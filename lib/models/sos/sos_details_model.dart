@@ -1,4 +1,5 @@
 import 'package:softwent/models/user_contacts_model.dart';
+import 'dart:convert' as convert;
 
 class SOSDetailsModel{
   final bool status;
@@ -42,6 +43,14 @@ class SOSData{
   });
 
   factory SOSData.fromJSON({required Map<String, dynamic> json}){
+    if (json['contacts'] is String){
+      json['contacts'] = List.from(json['contacts']);
+      print("Contacts ${json['contacts'] is List}");
+    }
+    if (json['contacts'] == null){
+      json['contacts'] = [];
+    }
+
     return SOSData(
         id: json.containsKey('_id')
             ? json['_id']?? 'NULL'

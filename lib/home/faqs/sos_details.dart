@@ -94,8 +94,31 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
               ),
             ),
             ElevatedButton(
-              onPressed: (){
-                Constants.show();
+              onPressed: ()async {
+                // Constants.show();
+                await updateSOSDetails().then((sosUpdated) {
+                  if (sosUpdated){
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'SOS Details Updated Successfully!',
+                          style: normalTextMedium.copyWith(color: white),
+                        ),
+                        backgroundColor: success1,
+                      ),
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Something Went Wrong!!!',
+                          style: normalTextMedium.copyWith(color: white),
+                        ),
+                        backgroundColor: cancel1,
+                      ),
+                    );
+                  }
+                });
               },
               style: ElevatedButton.styleFrom(
                 shape: const StadiumBorder(),
@@ -108,7 +131,7 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
                 style: normalTextBold.copyWith(color: primary1),
               ),
             ),
-            SizedBox(height: 4.h,),
+            SizedBox(height: 2.h,),
             const Text(
               'SOS Contacts',
               style: heading5,
@@ -135,12 +158,20 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
                 itemBuilder: (context, i){
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: CircleAvatar(radius: 10.w, backgroundColor: cancel3,),
+                    leading: CircleAvatar(
+                      radius: 10.w,
+                      backgroundColor: cancel3,
+                      child: Text(sosContacts.contact[i].name[0]??'', style: heading3,),
+                    ),
                     title: Text(sosContacts.contact[i].name, style: smallTextSemiBold,),
                     subtitle: Text(sosContacts.contact[i].phone,style: extraSmallTextSemiBold.copyWith(color: gray3),),
                     trailing: IconButton(
                       icon: const Icon(Icons.remove_circle, color: cancel1,),
-                      onPressed: (){},
+                      onPressed: (){
+                        setState(() {
+                          sosContacts.contact.removeAt(i);
+                        });
+                      },
                     ),
                   );
                 },
@@ -159,26 +190,20 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
     APICalls apiCalls = APICalls(
         // path: '$sosContactsURL/${Constants.userID}',
       path: '$sosContactsURL/640198f201a57003256699e9',
-        body: {}
+      body: {}
     );
 
     try{
-      print('1');
       print(Constants.userID);
       var response = await apiCalls.getData();
-      print(response);
-      print('2');
+      // print(response);
       // print('token ${Constants.token}');
       // print('get SOS Details Response:  $response');
       if (response != null) {
-        print('3');
         sosDetailsModel = SOSDetailsModel.fromJSON(json: response);
-        print('4');
 
         sosmsg.text = sosDetailsModel.data.messageText;
-        print('5');
         sosContacts = sosDetailsModel.data.contacts;
-        print('6');
         setState(() {
           dataFetched = true;
         });
@@ -227,8 +252,56 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
       if (selectedContacts!=null){
         setState(() {
           contactsToAdd = selectedContacts;
+          sosContacts.contact.addAll(contactsToAdd.contact);
         });
       }
     });
+  }
+
+  Future<bool> updateSOSDetails() async{
+    Map<String,dynamic> body = {
+      'id' : sosDetailsModel.data.id,
+      'messageText' : sosmsg.text,
+      'userid' : Constants.userID,
+      'contacts' : List.generate(sosContacts.contact.length, (index) {
+        return {
+          'name': sosContacts.contact[index].name,
+          'phone': sosContacts.contact[index].phone,
+        };
+      })
+      // <Map<String,String>>[],
+    };
+    // for (var element in sosContacts.contact) {
+    //   body['contacts'].add({
+    //     'name': element.name,
+    //     'phone': element.phone,
+    //   });
+    // }
+
+    // body['contacts'] = body['contacts'].toString();
+
+    APICalls apiCalls = APICalls(
+      // path: '$sosContactsURL/${Constants.userID}',
+        path: sosContactsURL,
+        body: body
+    );
+    // try{
+
+      var response = await apiCalls.putData();
+      if (response != null) {
+        print('updated SOS : $response');
+        if (response.isNotEmpty){
+          return response['status'];
+            // setState(() {
+            //   sosDetailsModel = SOSDetailsModel.fromJSON(json: response);
+            // });
+            // return sosDetailsModel.status;
+        }
+      }
+      return false;
+    // }catch(e){
+    //   print('Exception while calling PUT SOS DETAILS API: $e');
+    //   return false;
+    // }
   }
 }

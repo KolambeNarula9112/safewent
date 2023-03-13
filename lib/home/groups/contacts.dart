@@ -16,7 +16,7 @@ class AddContactsScreen extends StatefulWidget {
 
 class _AddContactsScreenState extends State<AddContactsScreen> {
 
-  UserContactsModel? selectedContacts;
+  late UserContactsModel selectedContacts;
   late List<bool> isContactSelected;
   late UserContactsModel allContacts;
   bool contactsFetched = false;
@@ -50,6 +50,12 @@ class _AddContactsScreenState extends State<AddContactsScreen> {
               backgroundColor: primary1,
               child: IconButton(
                 onPressed: (){
+                  selectedContacts = UserContactsModel(contact: []);
+                  for(int i = 0; i < allContacts.contact.length ; i++){
+                    if (isContactSelected[i]){
+                      selectedContacts.contact.add(allContacts.contact[i]);
+                    }
+                  }
                   Navigator.of(context).pop(selectedContacts);
                 },
                 icon: const Icon(Icons.check, color: white, ),
@@ -65,7 +71,11 @@ class _AddContactsScreenState extends State<AddContactsScreen> {
         shrinkWrap: true,
         itemBuilder: (context, i){
           return ListTile(
-            leading: CircleAvatar(radius: 10.w, backgroundColor: cancel3,),
+            leading: CircleAvatar(
+              radius: 10.w,
+              backgroundColor: cancel3,
+              child: Text(allContacts.contact[i].name[0]??'', style: heading3,),
+            ),
             title: Text(allContacts.contact[i].name?? '', style: smallTextSemiBold,),
             subtitle: Text(allContacts.contact[i].phone ?? '',style: extraSmallTextSemiBold.copyWith(color: gray3),),
             trailing: IconButton(
@@ -80,7 +90,7 @@ class _AddContactsScreenState extends State<AddContactsScreen> {
                   });
                 },
               ),
-              onPressed: (){},
+              onPressed: () {  },
             ),
           );
         },
