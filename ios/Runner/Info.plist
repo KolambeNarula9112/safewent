@@ -47,5 +47,13 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Need photo library permission</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Need photo library permission</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Need photo library permission</string>
+	<key>io.flutter.embedded_views_preview</key>
+	<true/>
 </dict>
 </plist>

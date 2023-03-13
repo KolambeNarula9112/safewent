@@ -8,6 +8,7 @@ import 'package:softwent/models/user_contacts_model.dart';
 
 import '../../api/api_calls.dart';
 import '../../constants/constants.dart';
+import '../../main.dart';
 import '../../styles/styles.dart';
 
 class SOSDetailsScreen extends StatefulWidget {
@@ -182,7 +183,7 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
   }
 
   getSOSDetails() async {
-    APICalls apiCalls = APICalls(path: '$sosContactsURL/${Constants.userID}',
+    APICalls apiCalls = APICalls(path: '$sosContactsURL/${MyApp.userID}',
         // path: '$sosContactsURL/640198f201a57003256699e9',
         body: {});
 
@@ -192,7 +193,7 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
     var response = await apiCalls.getData();
     // print(response);
     // print('2');
-    // print('token ${Constants.token}');
+    // print('token ${MyApp.token}');
     // print('get SOS Details Response:  $response');
     if (response != null) {
       // print('3');

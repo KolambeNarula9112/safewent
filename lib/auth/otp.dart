@@ -4,12 +4,14 @@ import 'package:otp_text_field/otp_field.dart';
 import 'package:otp_text_field/otp_field_style.dart';
 import 'package:otp_text_field/style.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:softwent/api/api_urls.dart';
 import 'package:softwent/auth/logged_in.dart';
 import 'package:softwent/models/auth/otp_verify_model.dart';
 
 import '../api/api_calls.dart';
 import '../constants/constants.dart';
+import '../main.dart';
 import '../models/auth/generate_otp_model.dart';
 import '../styles/styles.dart';
 
@@ -206,8 +208,8 @@ class _LoginOTPState extends State<LoginOTP> {
                               context,
                               MaterialPageRoute(
                                   builder: (context) => LoggedInScreen(
-                                        isNewUser: Constants.name == 'Guest' ||
-                                            Constants.name == '',
+                                        isNewUser: MyApp.name == 'Guest' ||
+                                            MyApp.name == '',
                                       )));
                         } else {
                           setState(() {
@@ -243,12 +245,25 @@ class _LoginOTPState extends State<LoginOTP> {
       // print(response);
       otpVerify = OTPVerifyModel.fromJSON(json: response!);
 
-      Constants.token = otpVerify.token;
-      Constants.name = otpVerify.data.name;
-      Constants.countryCode = otpVerify.data.countryCode;
-      Constants.email = otpVerify.data.email;
-      Constants.phone = otpVerify.data.phone;
-      Constants.userID = otpVerify.data.id;
+      SharedPreferences _prefs = await SharedPreferences.getInstance();
+
+      MyApp.token = otpVerify.token;
+      MyApp.name = otpVerify.data.name;
+      MyApp.countryCode = otpVerify.data.countryCode;
+      MyApp.email = otpVerify.data.email;
+      MyApp.profilePic = otpVerify.data.profilePic;
+      MyApp.phone = otpVerify.data.phone;
+      MyApp.userID = otpVerify.data.id;
+      MyApp.bloodGroup = otpVerify.data.bloodGroup;
+
+      _prefs.setString(Constants.token, MyApp.token);
+      _prefs.setString(Constants.name, MyApp.name);
+      _prefs.setString(Constants.countryCode, MyApp.countryCode);
+      _prefs.setString(Constants.email, MyApp.email);
+      _prefs.setString(Constants.profilePic, MyApp.profilePic);
+      _prefs.setString(Constants.phone, MyApp.phone);
+      _prefs.setString(Constants.userID, MyApp.userID);
+      _prefs.setString(Constants.bloodGroup, MyApp.bloodGroup);
 
       // print(response?.body);
       return otpVerify.status == 'Success';

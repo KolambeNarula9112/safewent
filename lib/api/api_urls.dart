@@ -10,3 +10,19 @@ const String bloodRequestsURL = 'api/bloodrequest';
 
 //SOS
 const String sosContactsURL = 'api/sosContacts';
+
+//STORE
+const String producesURL = 'api/products';
+
+//BANNER
+const String bannerURL = 'api/banner';
+
+//USER VEHICLE
+const String userVehicleURL = 'api/uservehicle';
+const String vehicleTypeURL = 'api/vehicletype';
+const String vehicleBrandURL = 'api/vehiclebrand';
+const String vehicleModelURL = 'api/vehiclemodel';
+
+//CART
+const String cartURL = 'api/cart';
+const String wishlistURL = 'api/wishlist';

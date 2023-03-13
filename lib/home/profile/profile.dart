@@ -5,6 +5,7 @@ import 'package:softwent/home/orders/my_orders.dart';
 import 'package:softwent/home/profile/edit_profile.dart';
 
 import '../../constants/constants.dart';
+import '../../main.dart';
 import '../../styles/styles.dart';
 import '../faqs/sos_details.dart';
 
@@ -36,10 +37,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         // actions: [
         //   Row(
         //     children: [
-        //       SvgPicture.asset(
-        //         'assets/svg/coin.svg',
-        //         height: 2.h,
-        //       ),
+        // SvgPicture.asset(
+        //   'assets/svg/coin.svg',
+        //   height: 2.h,
+        // ),
         //       const Text(
         //         '200',
         //         style: normalTextSemiBold,
@@ -92,10 +93,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               SizedBox(height: 1.h),
 
               Text(
-                Constants.name,
+                MyApp.name,
                 style: normalTextSemiBold,
               ),
-              Text('+91${Constants.countryCode}${Constants.phone}',
+              Text('+91${MyApp.countryCode}${MyApp.phone}',
                   style: extraSmallTextSemiBold.copyWith(color: gray3)),
               SizedBox(
                 height: 1.h,
@@ -150,10 +151,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   'SOS Contacts',
                   style: normalTextSemiBold,
                 ),
-                trailing: IconButton(
-                  icon: const Icon(Icons.chevron_right),
-                  onPressed: () {},
-                ),
+                trailing: const Icon(Icons.chevron_right),
                 onTap: () {
                   Navigator.push(
                       context,
@@ -182,13 +180,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   'My Orders',
                   style: normalTextSemiBold,
                 ),
-                trailing: IconButton(
-                  icon: const Icon(Icons.chevron_right),
-                  onPressed: () {
-                    print(Constants.token);
-                    // Navigator.push(context, MaterialPageRoute(builder: (context) => MyOrdersScreen()));
-                  },
-                ),
+                trailing: const Icon(Icons.chevron_right),
               ),
               const Divider(
                 thickness: 1,
@@ -211,10 +203,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   'My Address',
                   style: normalTextSemiBold,
                 ),
-                trailing: IconButton(
-                  icon: const Icon(Icons.chevron_right),
-                  onPressed: () {},
-                ),
+                trailing: const Icon(Icons.chevron_right),
               ),
               const Divider(
                 thickness: 1,
@@ -237,10 +226,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   'My Wallet',
                   style: normalTextSemiBold,
                 ),
-                trailing: IconButton(
-                  icon: const Icon(Icons.chevron_right),
-                  onPressed: () {},
-                ),
+                trailing: const Icon(Icons.chevron_right),
               ),
               const Divider(
                 thickness: 1,
@@ -264,10 +250,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   'Terms & Conditions',
                   style: normalTextSemiBold,
                 ),
-                trailing: IconButton(
-                  icon: const Icon(Icons.chevron_right),
-                  onPressed: () {},
-                ),
+                trailing: const Icon(Icons.chevron_right),
               ),
               const Divider(
                 thickness: 1,
@@ -290,10 +273,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   'FAQs',
                   style: normalTextSemiBold,
                 ),
-                trailing: IconButton(
-                  icon: const Icon(Icons.chevron_right),
-                  onPressed: () {},
-                ),
+                trailing: const Icon(Icons.chevron_right),
               ),
               const Divider(
                 thickness: 1,
@@ -316,10 +296,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   'Logout',
                   style: normalTextSemiBold.copyWith(color: cancel1),
                 ),
-                trailing: IconButton(
-                  icon: const Icon(Icons.chevron_right),
-                  onPressed: () {},
-                ),
+                trailing: const Icon(Icons.chevron_right),
               ),
             ],
           ),

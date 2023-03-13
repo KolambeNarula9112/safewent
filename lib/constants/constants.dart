@@ -1,3 +1,5 @@
+import '../main.dart';
+
 enum Blood {
   all,
   aPositive,
@@ -25,29 +27,22 @@ class Constants {
     'AB-'
   ];
 
-  static String phone = '0000000000';
-
-  static String countryCode = '91';
-
-  static String name = 'Guest';
-
-  static String bloodGroup = 'A+';
-
-  static String email = 'abc@xyz.com';
-
-  static String profilePic = '';
-
-  static String token = '';
-
-  static String userID = '';
+  static const String name = "name";
+  static const String email = "email";
+  static const String profilePic = "profilePic";
+  static const String token = "token";
+  static const String phone = "phone";
+  static const String countryCode = "countryCode";
+  static const String bloodGroup = "bloodGroup";
+  static const String userID = "userID";
 
   static void show() {
-    print('name: $name');
-    print('email: $email');
-    print('profilePic : $profilePic');
-    print('token: $token');
-    print('phone: $phone');
-    print('countryCode: $countryCode');
-    print('bloodGroup : $bloodGroup');
+    print('name: ${MyApp.name}');
+    print('email: ${MyApp.email}');
+    print('profilePic : ${MyApp.profilePic}');
+    print('token: ${MyApp.token}');
+    print('phone: ${MyApp.phone}');
+    print('countryCode: ${MyApp.countryCode}');
+    print('bloodGroup : ${MyApp.bloodGroup}');
   }
 }

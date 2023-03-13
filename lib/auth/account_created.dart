@@ -29,22 +29,31 @@ class AccountCreatedScreen extends StatelessWidget {
           child: Column(
             children: [
               const Spacer(),
-              Lottie.asset(
-                'assets/anims/ok_lottie.json',
-                height: 50.w,
-                width: 50.w
+              Lottie.asset('assets/anims/ok_lottie.json',
+                  height: 50.w, width: 50.w),
+              SizedBox(
+                height: 5.h,
               ),
-              SizedBox(height: 5.h,),
-              const Text("Account Created", style: normalTextSemiBold,),
+              const Text(
+                "Account Created",
+                style: normalTextSemiBold,
+              ),
+              SizedBox(
+                height: 2.h,
+              ),
               Text(
                 'Your account with Safewent is created successfully',
                 style: smallTextMedium.copyWith(color: gray4),
                 textAlign: TextAlign.center,
               ),
+              SizedBox(
+                height: 5.h,
+              ),
               const Spacer(),
               ElevatedButton(
-                  onPressed: (){
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => const Home()));
+                  onPressed: () {
+                    Navigator.push(context,
+                        MaterialPageRoute(builder: (context) => const Home()));
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primary1,
@@ -53,14 +62,11 @@ class AccountCreatedScreen extends StatelessWidget {
                     textStyle: normalTextBold.copyWith(color: white),
                     minimumSize: const Size.fromHeight(60),
                   ),
-                  child: const Text('Continue')
-              ),
+                  child: const Text('Continue')),
             ],
           ),
         ),
       ),
     );
   }
-
-
 }

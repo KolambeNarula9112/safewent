@@ -262,7 +262,7 @@ class _BloodScreenState extends State<BloodScreen> {
 
     try {
       var response = await apiCalls.getData();
-      // print('token ${Constants.token}');
+      // print('token ${MyApp.token}');
       // print('getBloodRequestsResponse:  $response');
       if (response != null) {
         bloodRequests = BloodRequests.fromJSON(json: response);

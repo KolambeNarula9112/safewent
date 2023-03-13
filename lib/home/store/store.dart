@@ -1,8 +1,13 @@
+import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:softwent/home/store/product_details.dart';
 
+import '../../api/api_calls.dart';
+import '../../api/api_urls.dart';
+import '../../models/store/banner_model.dart';
+import '../../models/store/product_model.dart';
 import '../../styles/styles.dart';
 import '../profile/profile.dart';
 
@@ -15,6 +20,27 @@ class StoreScreen extends StatefulWidget {
 
 class _StoreScreenState extends State<StoreScreen> {
   TextEditingController searchFor = TextEditingController();
+  bool dataFetched = false, bannerFetched = false;
+  late ProductRequests prodRequests;
+  late BannerRequests bannerRequests;
+
+  @override
+  initState() {
+    super.initState();
+
+    fetchBanner();
+    fetchProducts();
+  }
+
+  String getAverageReview(Product prod) {
+    double val = 0;
+    for (int i = 0; i < prod.reviews.length; i++) {
+      val += double.parse(prod.reviews[i].starRating);
+    }
+    if (prod.reviews.isNotEmpty) val /= prod.reviews.length;
+
+    return val.toString();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,10 +51,6 @@ class _StoreScreenState extends State<StoreScreen> {
         automaticallyImplyLeading: false,
         elevation: 0,
         actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.wallet, color: black, size: 20),
-          ),
           IconButton(
             onPressed: () {},
             icon: const Icon(
@@ -106,68 +128,170 @@ class _StoreScreenState extends State<StoreScreen> {
               ],
             ),
           ),
-          Flexible(
-            child: GridView.builder(
-                controller: ScrollController(),
-                padding: EdgeInsets.all(5.w),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 20,
-                    crossAxisSpacing: 20,
-                    childAspectRatio: 5 / 7),
-                shrinkWrap: true,
-                itemCount: 15,
-                itemBuilder: (BuildContext context, int index) {
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AspectRatio(
-                        aspectRatio: 1,
-                        child: GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) =>
-                                        const ProductDetailsScreen()));
-                          },
-                          child: Container(
-                              padding: const EdgeInsets.all(20),
+          if (bannerFetched)
+            CarouselSlider(
+              options: CarouselOptions(
+                  viewportFraction: 1, autoPlay: true, height: 20.h),
+              items: bannerRequests.data
+                  .map((item) => Container(
+                        margin: const EdgeInsets.only(left: 20, right: 20),
+                        decoration: const BoxDecoration(
+                            image: DecorationImage(
+                                image: NetworkImage(
+                                    "https://cdn.pixabay.com/photo/2015/04/23/22/00/tree-736885__480.jpg"
+                                    //APICalls.baseMediaURL + item.imageUrl
+                                    ),
+                                fit: BoxFit.fitWidth),
+                            borderRadius:
+                                BorderRadius.all(Radius.circular(16))),
+                      ))
+                  .toList(),
+            ),
+          if (dataFetched)
+            Flexible(
+              child: GridView.builder(
+                  controller: ScrollController(),
+                  padding: EdgeInsets.all(5.w),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 20,
+                      crossAxisSpacing: 20,
+                      childAspectRatio: 5 / 7),
+                  shrinkWrap: true,
+                  itemCount: prodRequests.data.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AspectRatio(
+                          aspectRatio: 1,
+                          child: GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (context) =>
+                                          ProductDetailsScreen(
+                                              prodRequests.data[index])));
+                            },
+                            child: Container(
+                              // padding: const EdgeInsets.all(5),
                               decoration: BoxDecoration(
-                                color: background,
-                                border: Border.all(color: gray9, width: 1),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: const ColoredBox(
-                                color: Color(0xFF123456),
-                              )),
-                        ),
-                      ),
-                      const Text(
-                        'Gray Motorcycle Helmet',
-                        style: normalTextMedium,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const Text('\$ 100.00', style: smallTextBold),
-                      Row(
-                        children: const [
-                          Icon(
-                            Icons.star,
-                            color: pending1,
+                                  color: background,
+                                  border: Border.all(color: gray9, width: 1),
+                                  borderRadius: BorderRadius.circular(10),
+                                  image: prodRequests
+                                          .data[index].images.isNotEmpty
+                                      ? const DecorationImage(
+                                          image: NetworkImage(
+                                              // APICalls.baseMediaURL + prodRequests.data[index].images[0]
+                                              "https://cdn.pixabay.com/photo/2015/04/23/22/00/tree-736885__480.jpg"),
+                                          fit: BoxFit.cover)
+                                      : const DecorationImage(
+                                          image: AssetImage(
+                                              'assets/images/logo.png'),
+                                          fit: BoxFit.cover)),
+                            ),
                           ),
-                          Text(
-                            '4.5',
-                            style: smallTextMedium,
+                        ),
+                        Text(
+                          prodRequests.data[index].name,
+                          style: normalTextMedium,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (double.parse(prodRequests.data[index].price) >
+                            double.parse(
+                                prodRequests.data[index].discountedPrice))
+                          Row(
+                            children: [
+                              Text('₹ ${prodRequests.data[index].price}',
+                                  style: smallTextBold.copyWith(
+                                      decoration: TextDecoration.lineThrough,
+                                      color: const Color(0xff747577))),
+                              const SizedBox(
+                                width: 8,
+                              ),
+                              Text(
+                                  '₹ ${prodRequests.data[index].discountedPrice}',
+                                  style: smallTextBold),
+                            ],
                           )
-                        ],
-                      ),
-                    ],
-                  );
-                }),
-          ),
+                        else
+                          Text('₹ ${prodRequests.data[index].discountedPrice}',
+                              style: smallTextBold),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.star,
+                              color: pending1,
+                            ),
+                            Text(
+                              getAverageReview(prodRequests.data[index]),
+                              style: smallTextMedium,
+                            )
+                          ],
+                        ),
+                      ],
+                    );
+                  }),
+            )
+          else
+            const Center(
+              child: CircularProgressIndicator(),
+            )
         ],
       ),
     );
+  }
+
+  Future<void> fetchProducts() async {
+    APICalls apiCalls = APICalls(path: producesURL, body: {});
+
+    // try {
+    var response = await apiCalls.getData();
+    // print('token ${MyApp.token}');
+    // print('getBloodRequestsResponse:  $response');
+    if (response != null) {
+      print(response);
+      prodRequests = ProductRequests.fromJSON(json: response);
+      // print('blood requests ${bloodRequests.data.length}');
+      // print(bloodRequests.status);
+      // print(bloodRequests.data);
+
+    }
+    // } catch (e) {
+    //   print('Exception while calling GET PRODUCTS API: $e');
+    // }
+    if (mounted) {
+      setState(() {
+        dataFetched = true;
+      });
+    }
+  }
+
+  Future<void> fetchBanner() async {
+    APICalls apiCalls = APICalls(path: bannerURL, body: {});
+
+    try {
+      var response = await apiCalls.getData();
+      // print('token ${MyApp.token}');
+      // print('getBloodRequestsResponse:  $response');
+      if (response != null) {
+        print(response);
+        bannerRequests = BannerRequests.fromJSON(json: response);
+        // print('blood requests ${bloodRequests.data.length}');
+        // print(bloodRequests.status);
+        // print(bloodRequests.data);
+
+      }
+    } catch (e) {
+      print('Exception while calling GET BANNERS API: $e');
+    }
+    if (mounted) {
+      setState(() {
+        bannerFetched = true;
+      });
+    }
   }
 }

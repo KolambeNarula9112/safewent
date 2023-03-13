@@ -46,6 +46,9 @@ dependencies:
   http: ^0.13.5
   permission_handler: ^10.2.0
   fast_contacts: ^3.0.3
+  carousel_slider:
+  qr_code_scanner:
+  shared_preferences:
 
 dev_dependencies:
   flutter_test:
@@ -86,22 +89,22 @@ flutter:
   # list giving the asset and other descriptors for the font. For
   # example:
 
-  fonts:
-    - family: ManropeBold
-      fonts:
-        - asset: assets/fonts/ManropeBold.ttf
+  # fonts:
+  #   - family: ManropeBold
+  #     fonts:
+  #       - asset: assets/fonts/ManropeBold.ttf
 
-    - family: ManropeSemiBold
-      fonts:
-        - asset: assets/fonts/ManropeSemiBold.ttf
+  #   - family: ManropeSemiBold
+  #     fonts:
+  #       - asset: assets/fonts/ManropeSemiBold.ttf
 
-    - family: ManropeMedium
-      fonts:
-        - asset: assets/fonts/ManropeMedium.ttf
+  #   - family: ManropeMedium
+  #     fonts:
+  #       - asset: assets/fonts/ManropeMedium.ttf
 
-    - family: ManropeRegular
-      fonts:
-        - asset: assets/fonts/ManropeRegular.ttf
+  #   - family: ManropeRegular
+  #     fonts:
+  #       - asset: assets/fonts/ManropeRegular.ttf
 
   #
   # For details regarding fonts from package dependencies,

@@ -10,6 +10,7 @@ import 'package:softwent/models/profile/edit_profile_model.dart';
 import '../api/api_calls.dart';
 import '../api/api_urls.dart';
 import '../constants/constants.dart';
+import '../main.dart';
 import '../styles/styles.dart';
 import 'account_created.dart';
 
@@ -352,7 +353,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   }
 
   Future<bool> createProfile() async {
-    print(Constants.token);
+    print(MyApp.token);
     APICalls apiCalls = APICalls(path: updateProfileURL, body: {
       'name': name.text,
       'email': email.text,
@@ -369,10 +370,10 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       editProfileModel = EditProfileModel.fromJSON(json: response!);
       print(response);
       if (editProfileModel.status) {
-        Constants.name = editProfileModel.name;
-        Constants.email = editProfileModel.email;
-        Constants.bloodGroup = editProfileModel.bloodGroup;
-        Constants.profilePic = editProfileModel.profilePicture;
+        MyApp.name = editProfileModel.name;
+        MyApp.email = editProfileModel.email;
+        MyApp.bloodGroup = editProfileModel.bloodGroup;
+        MyApp.profilePic = editProfileModel.profilePicture;
       }
 
       return editProfileModel.status;

@@ -1,10 +1,16 @@
+import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'dart:convert' as convert;
 
 import 'package:softwent/constants/constants.dart';
 
+import '../main.dart';
+
 class APICalls {
   static const String baseURL = 'http://safewent.com:8000/';
+  static const String baseMediaURL =
+      'http://safewent.com:8000/api/assets/fetchmedia/';
 
   final String path;
   final Map<String, dynamic> body;
@@ -19,7 +25,7 @@ class APICalls {
       if (withHeader) {
         response = await http.get(
           Uri.parse(baseURL + path),
-          headers: {'Authorization': 'Bearer ${Constants.token}'},
+          headers: {'Authorization': 'Bearer ${MyApp.token}'},
         );
       } else {
         response = await http.get(
@@ -41,14 +47,16 @@ class APICalls {
       if (withHeader) {
         response = await http.post(
           Uri.parse(baseURL + path),
-          body: body,
-          headers: {'Authorization': 'Bearer ${Constants.token}'},
+          body: jsonEncode(body),
+          headers: {
+            'Authorization': 'Bearer ${MyApp.token}',
+            'Content-Type': 'application/json'
+          },
         );
       } else {
-        response = await http.post(
-          Uri.parse(baseURL + path),
-          body: body,
-        );
+        response = await http.post(Uri.parse(baseURL + path),
+            body: jsonEncode(body),
+            headers: {'Content-Type': 'application/json'});
       }
 
       print('response body: ${response?.body}');
@@ -57,6 +65,36 @@ class APICalls {
       // print(e);
       print(
           '========\nPOST REQUEST ERROR: URL: $baseURL$path\nREQUEST BODY: $body\nERROR: $e\n==========');
+    }
+    return null;
+  }
+
+  Future<Map<String, dynamic>?> deleteData({bool withHeader = true}) async {
+    try {
+      print(Uri.parse(baseURL + path));
+      print("request body: ${jsonEncode(body)}");
+      print("Bearer ${MyApp.token}");
+      if (withHeader) {
+        response = await http.delete(
+          Uri.parse(baseURL + path),
+          body: jsonEncode(body),
+          headers: {
+            'Authorization': 'Bearer ${MyApp.token}',
+            'Content-Type': 'application/json'
+          },
+        );
+      } else {
+        response = await http.delete(Uri.parse(baseURL + path),
+            body: jsonEncode(body),
+            headers: {'Content-Type': 'application/json'});
+      }
+
+      print('response body: ${response?.statusCode}');
+      return convert.jsonDecode((response?.body)!);
+    } catch (e) {
+      // print(e);
+      print(
+          '========\nDELETE REQUEST ERROR: URL: $baseURL$path\nREQUEST BODY: $body\nERROR: $e\n==========');
     }
     return null;
   }
@@ -86,7 +124,7 @@ class APICalls {
       }
     }
 
-    request.headers.addAll({'Authorization': 'Bearer ${Constants.token}'});
+    request.headers.addAll({'Authorization': 'Bearer ${MyApp.token}'});
 
     try {
       await request.send().then((fileUploadResponse) async {

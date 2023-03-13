@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:qr_code_scanner/qr_code_scanner.dart';
 import 'package:softwent/home/faqs/faqs.dart';
 import 'package:softwent/home/notifications/notifications.dart';
 import 'package:softwent/home/profile/profile.dart';
@@ -15,49 +18,58 @@ class ScanScreen extends StatefulWidget {
 }
 
 class _ScanScreenState extends State<ScanScreen> {
+  final GlobalKey qrKey = GlobalKey();
+  Barcode? result;
+  QRViewController? controller;
+
+  @override
+  void reassemble() {
+    super.reassemble();
+    if (Platform.isAndroid) {
+      controller!.pauseCamera();
+    } else if (Platform.isIOS) {
+      controller!.resumeCamera();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // ElevatedButton(
-          //   onPressed: (){
-          //     Navigator.push(context, MaterialPageRoute(builder: (context) => ScanDetailsScreen()));
-          //   },
-          //   style: ElevatedButton.styleFrom(backgroundColor: primary1),
-          //   child: const Text('Scan Details'),
-          // ),
-          // ElevatedButton(
-          //   onPressed: (){
-          //     Navigator.push(context, MaterialPageRoute(builder: (context) => const NotificationsScreen()));
-          //   },
-          //   style: ElevatedButton.styleFrom(backgroundColor: primary1),
-          //   child: const Text('Notification'),
-          // ),
-          // ElevatedButton(
-          //   onPressed: (){
-          //     Navigator.push(context, MaterialPageRoute(builder: (context) => const ProfileScreen()));
-          //   },
-          //   style: ElevatedButton.styleFrom(backgroundColor: primary1),
-          //   child: const Text('My Profile'),
-          // ),
-          // ElevatedButton(
-          //   onPressed: (){
-          //     Navigator.push(context, MaterialPageRoute(builder: (context) => SOSDetailsScreen()));
-          //   },
-          //   style: ElevatedButton.styleFrom(backgroundColor: primary1),
-          //   child: const Text('SOS Details'),
-          // ),
-          // ElevatedButton(
-          //   onPressed: (){
-          //     Navigator.push(context, MaterialPageRoute(builder: (context) => FAQScreen()));
-          //   },
-          //   style: ElevatedButton.styleFrom(backgroundColor: primary1),
-          //   child: const Text('FAQs'),
-          // ),
+    return Scaffold(
+      body: Column(
+        children: <Widget>[
+          Expanded(
+            flex: 5,
+            child: QRView(
+              key: qrKey,
+              onQRViewCreated: _onQRViewCreated,
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Center(
+              child: (result != null)
+                  ? Text(
+                      'Barcode Type: ${(result!.format)}   Data: ${result!.code}')
+                  : Text('Scan a code'),
+            ),
+          )
         ],
       ),
     );
+  }
+
+  void _onQRViewCreated(QRViewController controller) {
+    this.controller = controller;
+    controller.scannedDataStream.listen((scanData) {
+      setState(() {
+        result = scanData;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    controller?.dispose();
+    super.dispose();
   }
 }

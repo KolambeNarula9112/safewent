@@ -2,12 +2,15 @@ import 'package:circle_bottom_navigation_bar/circle_bottom_navigation_bar.dart';
 import 'package:circle_bottom_navigation_bar/widgets/tab_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:softwent/api/api_urls.dart';
 import 'package:softwent/home/blood/blood.dart';
 import 'package:softwent/home/groups/groups.dart';
 import 'package:softwent/home/scan/scan.dart';
 import 'package:softwent/home/store/store.dart';
 import 'package:softwent/home/vehicle/vehicle.dart';
 
+import '../api/api_calls.dart';
+import '../main.dart';
 import '../styles/styles.dart';
 
 class Home extends StatefulWidget {
@@ -21,6 +24,14 @@ class _HomeState extends State<Home> {
   TextEditingController searchFor = TextEditingController();
 
   int homeIndex = 0;
+  bool cartFetched = false, wishlistFetched = false;
+
+  @override
+  void initState() {
+    fetchCart();
+    fetchWishlist();
+    super.initState();
+  }
 
   @override
   void dispose() {
@@ -233,5 +244,55 @@ class _HomeState extends State<Home> {
         fontWeight: FontWeight.bold,
       ),
     ];
+  }
+
+  Future<void> fetchCart() async {
+    APICalls apiCalls = APICalls(path: cartURL, body: {"_id": MyApp.userID});
+
+    try {
+      var response = await apiCalls.getData();
+      // print('token ${MyApp.token}');
+      // print('getBloodRequestsResponse:  $response');
+      if (response != null) {
+        print(response);
+        // bannerRequests = BannerRequests.fromJSON(json: response);
+        // print('blood requests ${bloodRequests.data.length}');
+        // print(bloodRequests.status);
+        // print(bloodRequests.data);
+
+      }
+    } catch (e) {
+      print('Exception while calling GET CART API: $e');
+    }
+    if (mounted) {
+      setState(() {
+        cartFetched = true;
+      });
+    }
+  }
+
+  Future<void> fetchWishlist() async {
+    APICalls apiCalls = APICalls(path: wishlistURL, body: {});
+
+    try {
+      var response = await apiCalls.getData();
+      // print('token ${MyApp.token}');
+      // print('getBloodRequestsResponse:  $response');
+      if (response != null) {
+        print(response);
+        // bannerRequests = BannerRequests.fromJSON(json: response);
+        // print('blood requests ${bloodRequests.data.length}');
+        // print(bloodRequests.status);
+        // print(bloodRequests.data);
+
+      }
+    } catch (e) {
+      print('Exception while calling GET WISHLIST API: $e');
+    }
+    if (mounted) {
+      setState(() {
+        wishlistFetched = true;
+      });
+    }
   }
 }

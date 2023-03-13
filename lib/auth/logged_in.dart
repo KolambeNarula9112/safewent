@@ -32,35 +32,36 @@ class LoggedInScreen extends StatelessWidget {
           child: Column(
             children: [
               const Spacer(),
-              Lottie.asset(
-                'assets/anims/ok_lottie.json',
-                height: 50.w,
-                width: 50.w
+              Lottie.asset('assets/anims/ok_lottie.json',
+                  height: 50.w, width: 50.w),
+              SizedBox(
+                height: 5.h,
               ),
-              SizedBox(height: 5.h,),
-              const Text("You're in", style: normalTextSemiBold,),
-              Text('Verification Successful', style: smallTextMedium.copyWith(color: gray4)),
+              const Text(
+                "You're in",
+                style: normalTextSemiBold,
+              ),
+              SizedBox(
+                height: 2.h,
+              ),
+              Text('Verification Successful',
+                  style: smallTextMedium.copyWith(color: gray4)),
               const Spacer(),
               ElevatedButton(
-                  onPressed: (){
-                    // print(Constants.token);
-                    if(isNewUser){
+                  onPressed: () {
+                    // print(MyApp.token);
+                    if (isNewUser) {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                            builder: (context) => const CreateAccountScreen()
-                        ),
+                            builder: (context) => const CreateAccountScreen()),
                       );
-                    }
-                    else{
+                    } else {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
-                            builder: (context) => const Home()
-                        ),
+                        MaterialPageRoute(builder: (context) => const Home()),
                       );
                     }
-
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primary1,
@@ -69,8 +70,7 @@ class LoggedInScreen extends StatelessWidget {
                     textStyle: normalTextBold.copyWith(color: white),
                     minimumSize: const Size.fromHeight(60),
                   ),
-                  child: const Text('Continue')
-              ),
+                  child: const Text('Continue')),
             ],
           ),
         ),

@@ -161,7 +161,7 @@ class _LoginPageState extends State<LoginPage> {
                             context,
                             MaterialPageRoute(
                               builder: (context) => LoginOTP(
-                                phone: _phoneController.text ?? "",
+                                phone: _phoneController.text,
                                 countryCode: _selectedCountry.phoneCode,
                               ),
                             ),
