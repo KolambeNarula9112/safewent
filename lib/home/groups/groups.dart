@@ -4,6 +4,7 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:softwent/home/groups/group_details.dart';
 
 import '../../styles/styles.dart';
+import '../profile/profile.dart';
 
 class GroupsScreen extends StatefulWidget {
   const GroupsScreen({Key? key}) : super(key: key);
@@ -15,20 +16,19 @@ class GroupsScreen extends StatefulWidget {
 class _GroupsScreenState extends State<GroupsScreen> {
   int n = 0;
 
-
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: white,
-          title: Text('GROUPS', style: heading4.copyWith(color: primary1)),
+          title: Text('GROUPS', style: heading5.copyWith(color: primary1)),
           automaticallyImplyLeading: false,
           elevation: 0,
           actions: [
             IconButton(
-              onPressed: (){
-                if (n > 0){
+              onPressed: () {
+                if (n > 0) {
                   setState(() {
                     n--;
                   });
@@ -37,32 +37,43 @@ class _GroupsScreenState extends State<GroupsScreen> {
               icon: const Icon(Icons.wallet, color: black, size: 20),
             ),
             IconButton(
-              onPressed: (){
+              onPressed: () {
                 setState(() {
                   n++;
                 });
               },
-              icon: const Icon(Icons.notifications_none, color: black,size: 20,),
+              icon: const Icon(
+                Icons.notifications_none,
+                color: black,
+                size: 20,
+              ),
             ),
             IconButton(
-              onPressed: (){
+              onPressed: () {
                 setState(() {
-                  n=0;
+                  n = 0;
                 });
               },
-              icon: const Icon(Icons.shopping_cart, color: black,size: 20),
+              icon: const Icon(Icons.shopping_cart, color: black, size: 20),
             ),
             IconButton(
-              onPressed: (){},
-              icon: const Icon(Icons.person, color: black, size: 20,),
+              onPressed: () {
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const ProfileScreen()));
+              },
+              icon: const Icon(
+                Icons.person,
+                color: black,
+                size: 20,
+              ),
             ),
           ],
-
         ),
         body: n == 0
-              ?
-          Center(
-            child: SizedBox(
+            ? Center(
+                child: SizedBox(
                   height: 35.h,
                   width: 70.w,
                   child: Column(
@@ -71,44 +82,69 @@ class _GroupsScreenState extends State<GroupsScreen> {
                         'assets/svg/noGroups.svg',
                         height: 30.h,
                       ),
-                      const Text('You do not have any groups', style: normalTextMedium,),
+                      const Text(
+                        'You do not have any groups',
+                        style: normalTextMedium,
+                      ),
                     ],
                   ),
                 ),
-          )
-              :
-          ListView.builder(
-            itemCount: n,
-            shrinkWrap: true,
-            itemBuilder: (context, index){
-              return ListTile(
-                leading: Container(
-                  height: 50,
-                  width: 50,
-                  decoration: BoxDecoration(
-                    color: gray9,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(Icons.people, color: gray4,),
-                ),
-                title: const Text('Group Name', style: normalTextSemiBold,),
-                subtitle: Row(
-                  children: List.generate(9, (index) => CircleAvatar(radius: 10, backgroundColor: Colors.blue[100*(index+1)],))
-                ),
-                trailing: IconButton(
-                  onPressed: (){
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => GroupDetailsScreen()));
-                  },
-                  icon: const Icon(Icons.chevron_right, color: black,),
-                ),
-              );
-          }),
+              )
+            : ListView.builder(
+                itemCount: n,
+                shrinkWrap: true,
+                itemBuilder: (context, index) {
+                  return ListTile(
+                    leading: Container(
+                      height: 50,
+                      width: 50,
+                      decoration: BoxDecoration(
+                        color: gray9,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.people,
+                        color: gray4,
+                      ),
+                    ),
+                    title: const Text(
+                      'Group Name',
+                      style: normalTextSemiBold,
+                    ),
+                    subtitle: Row(
+                        children: List.generate(
+                            9,
+                            (index) => CircleAvatar(
+                                  radius: 10,
+                                  backgroundColor:
+                                      Colors.blue[100 * (index + 1)],
+                                ))),
+                    trailing: IconButton(
+                      onPressed: () {
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => GroupDetailsScreen()));
+                      },
+                      icon: const Icon(
+                        Icons.chevron_right,
+                        color: black,
+                      ),
+                    ),
+                  );
+                }),
         floatingActionButton: FloatingActionButton.extended(
-          onPressed: (){},
+          onPressed: () {},
           backgroundColor: primary1,
           elevation: 0,
-          label: Text('Add New', style: normalTextBold.copyWith(color: white),),
-          icon: const Icon(Icons.add, color: white,),
+          label: Text(
+            'Add New',
+            style: normalTextBold.copyWith(color: white),
+          ),
+          icon: const Icon(
+            Icons.add,
+            color: white,
+          ),
         ),
       ),
     );

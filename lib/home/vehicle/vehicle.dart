@@ -1,9 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:softwent/api/api_urls.dart';
 import 'package:softwent/home/vehicle/vehicle_details.dart';
+import 'package:softwent/models/vehicles/vehicle_brand_model.dart';
+import 'package:softwent/models/vehicles/vehicle_model_model.dart';
+import 'package:softwent/models/vehicles/vehicle_type_model.dart';
 
+import '../../api/api_calls.dart';
+import '../../models/vehicles/user_vehicle.dart';
 import '../../styles/styles.dart';
+import '../profile/profile.dart';
 import 'add_vehicle.dart';
 
 class VehicleScreen extends StatefulWidget {
@@ -14,8 +21,32 @@ class VehicleScreen extends StatefulWidget {
 }
 
 class _VehicleScreenState extends State<VehicleScreen> {
+  late UserVehicleRequest userVehicleRequest;
+  late VehicleTypeRequest vehicleTypeRequest;
+  late VehicleBrandRequest vehicleBrandRequest;
+  late VehicleModelRequest vehicleModelRequest;
+  bool dataFetched = false,
+      vehicleTypeFetched = false,
+      vehicleBrandFetched = false,
+      vehicleModelFetched = false;
 
-  int n = 0;
+  @override
+  void initState() {
+    fetchUserVehicles();
+    fetchVehicleType();
+    fetchVehicleBrand();
+    fetchVehicleModel();
+    super.initState();
+  }
+
+  String getVehicleModelName(String _id) {
+    for (int i = 0; i < vehicleModelRequest.data.length; i++) {
+      if (vehicleModelRequest.data[i].id == _id) {
+        return vehicleModelRequest.data[i].name;
+      }
+    }
+    return "";
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,158 +54,300 @@ class _VehicleScreenState extends State<VehicleScreen> {
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: white,
-          title: Text('VEHICLES', style: heading4.copyWith(color: primary1)),
+          title: Text('VEHICLES', style: heading5.copyWith(color: primary1)),
           automaticallyImplyLeading: false,
           elevation: 0,
           actions: [
             IconButton(
-              onPressed: (){
-                setState(() {
-                  n++;
-                });
-              },
-              icon: const Icon(Icons.notifications_none, color: black,size: 20,),
+              onPressed: () {},
+              icon: const Icon(
+                Icons.notifications_none,
+                color: black,
+                size: 20,
+              ),
             ),
             IconButton(
-              onPressed: (){
-                setState(() {
-                  n=0;
-                });
-              },
-              icon: const Icon(Icons.shopping_cart, color: black,size: 20),
+              onPressed: () {},
+              icon: const Icon(Icons.shopping_cart, color: black, size: 20),
             ),
             IconButton(
-              onPressed: (){
-                if (n > 0){
-                  setState(() {
-                    n--;
-                  });
-                }
+              onPressed: () {
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const ProfileScreen()));
               },
-              icon: const Icon(Icons.person, color: black, size: 20,),
+              icon: const Icon(
+                Icons.person,
+                color: black,
+                size: 20,
+              ),
             ),
           ],
-
         ),
-        body: n == 0
-            ?
-        Center(
-          child: SvgPicture.asset(
-            'assets/svg/noVehicles.svg',
-            height: 30.h,
-          ),
-        )
-            :
-        ListView.builder(
-            itemCount: n,
-            shrinkWrap: true,
-            padding: EdgeInsets.only(left:5.w, right: 5.w, bottom: 10.h),
-            itemBuilder: (context, index){
-              return Container(
-                padding: EdgeInsets.symmetric(vertical: 2.h),
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: gray8)),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      height: 60,
-                      width: 60,
-                      margin: EdgeInsets.only(right: 5.w),
-                      decoration: BoxDecoration(
-                        color: gray9,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(Icons.people, color: gray4,),
+        body: dataFetched && vehicleModelFetched
+            ? userVehicleRequest.data.isEmpty
+                ? Center(
+                    child: SvgPicture.asset(
+                      'assets/svg/noVehicles.svg',
+                      height: 30.h,
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('Grand i10', style: normalTextSemiBold,),
-                        Container(
-                          padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
-                          decoration: BoxDecoration(
-                            color: primary10,
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          child: Text('GJ05 AB 1234', style: smallTextMedium.copyWith(color: primary2)),
+                  )
+                : ListView.builder(
+                    itemCount: userVehicleRequest.data.length,
+                    shrinkWrap: true,
+                    padding:
+                        EdgeInsets.only(left: 5.w, right: 5.w, bottom: 10.h),
+                    itemBuilder: (context, index) {
+                      return Container(
+                        padding: EdgeInsets.symmetric(vertical: 2.h),
+                        decoration: const BoxDecoration(
+                          border: Border(bottom: BorderSide(color: gray8)),
                         ),
-                      ],
-                    ),
-                    const Spacer(),
-                    PopupMenuButton<int>(
-                      onSelected: (int i) {
-                        if (i == 0){
-                          Navigator.push(context, MaterialPageRoute(builder: (context) => VehicleDetailsScreen()));
-                        }
-                      },
-                      itemBuilder: (BuildContext context) => <PopupMenuEntry<int>>[
-                        const PopupMenuItem(
-                          value: 0,
-                          child: Text('View'),
+                        child: Row(
+                          children: [
+                            Container(
+                              height: 60,
+                              width: 60,
+                              margin: EdgeInsets.only(right: 5.w),
+                              decoration: BoxDecoration(
+                                color: gray9,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(
+                                Icons.people,
+                                color: gray4,
+                              ),
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  getVehicleModelName(userVehicleRequest
+                                      .data[index].vehicleModelId),
+                                  style: normalTextSemiBold,
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 5, horizontal: 10),
+                                  decoration: BoxDecoration(
+                                    color: primary10,
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  child: Text(
+                                      userVehicleRequest
+                                          .data[index].registrationNumber
+                                          .toUpperCase(),
+                                      style: smallTextMedium.copyWith(
+                                          color: primary2)),
+                                ),
+                              ],
+                            ),
+                            const Spacer(),
+                            PopupMenuButton<int>(
+                              onSelected: (int i) {
+                                if (i == 0) {
+                                  //view
+                                  Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (context) =>
+                                              VehicleDetailsScreen(
+                                                  userVehicleRequest
+                                                      .data[index],
+                                                  vehicleTypeRequest,
+                                                  vehicleBrandRequest,
+                                                  vehicleModelRequest)));
+                                } else if (i == 1) {
+                                  //link qr
+                                } else if (i == 2) {
+                                  //link tracker
+                                } else if (i == 3) {
+                                  //delete
+                                  deleteUserVehicle(
+                                      userVehicleRequest.data[index].id);
+                                }
+                              },
+                              itemBuilder: (BuildContext context) =>
+                                  <PopupMenuEntry<int>>[
+                                const PopupMenuItem(
+                                  value: 0,
+                                  child: Text('View'),
+                                ),
+                                const PopupMenuItem(
+                                  value: 1,
+                                  child: Text('Link QR Code'),
+                                ),
+                                const PopupMenuItem(
+                                  value: 2,
+                                  child: Text('Link Tracker'),
+                                ),
+                                const PopupMenuItem(
+                                  value: 3,
+                                  child: Text('Delete'),
+                                ),
+                              ],
+                            ),
+                            // IconButton(
+                            //   onPressed: (){
+                            //   },
+                            //   icon: const Icon(Icons.more_vert, color: black,),
+                            // ),
+                          ],
                         ),
-                        const PopupMenuItem(
-                          value: 1,
-                          child: Text('Link QR Code'),
-                        ),
-                        const PopupMenuItem(
-                          value: 2,
-                          child: Text('Link Tracker'),
-                        ),
-                        const PopupMenuItem(
-                          value: 0,
-                          child: Text('Delete'),
-                        ),
-                      ],
-                    ),
-                    // IconButton(
-                    //   onPressed: (){
-                    //   },
-                    //   icon: const Icon(Icons.more_vert, color: black,),
-                    // ),
-                  ],
-                ),
-              );
-
-/*
-              return ListTile(
-                style: ListTileStyle.list,
-                leading: Container(
-                  height: 50,
-                  width: 50,
-                  decoration: BoxDecoration(
-                    color: gray9,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(Icons.people, color: gray4,),
-                ),
-                title: const Text('Grand i10', style: normalTextSemiBold,),
-                subtitle: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
-                  decoration: BoxDecoration(
-                    color: primary10,
-                    borderRadius: BorderRadius.circular(5),
-                  ),
-                  child: Text('GJ05 AB 1234', style: smallTextMedium.copyWith(color: primary2)),
-                ),
-                trailing: IconButton(
-                  onPressed: (){
-                  },
-                  icon: const Icon(Icons.more_vert, color: black,),
-                ),
-              );
-              */
-            }),
+                      );
+                    })
+            : const Center(
+                child: CircularProgressIndicator(),
+              ),
         floatingActionButton: FloatingActionButton.extended(
-          onPressed: (){
-            Navigator.push(context, MaterialPageRoute(builder: (context) => const AddVehicleScreen()));
+          onPressed: () async {
+            bool addedNew = await Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (context) => AddVehicleScreen(vehicleTypeRequest,
+                        vehicleBrandRequest, vehicleModelRequest)));
+
+            if (addedNew) {
+              fetchUserVehicles();
+            }
           },
           backgroundColor: primary1,
           elevation: 0,
-          label: Text('Add New', style: normalTextBold.copyWith(color: white),),
-          icon: const Icon(Icons.add, color: white,),
+          label: Text(
+            'Add New',
+            style: normalTextBold.copyWith(color: white),
+          ),
+          icon: const Icon(
+            Icons.add,
+            color: white,
+          ),
         ),
       ),
     );
+  }
+
+  Future<void> fetchUserVehicles() async {
+    APICalls apiCalls = APICalls(path: userVehicleURL, body: {});
+
+    try {
+      var response = await apiCalls.getData();
+      // print('token ${MyApp.token}');
+      // print('getBloodRequestsResponse:  $response');
+      if (response != null) {
+        print(response);
+        userVehicleRequest = UserVehicleRequest.fromJSON(json: response);
+        // print('blood requests ${bloodRequests.data.length}');
+        // print(bloodRequests.status);
+        // print(bloodRequests.data);
+
+      }
+    } catch (e) {
+      print('Exception while calling GET USER VEHICLE API: $e');
+    }
+    if (mounted) {
+      setState(() {
+        dataFetched = true;
+      });
+    }
+  }
+
+  Future<void> fetchVehicleType() async {
+    APICalls apiCalls = APICalls(path: vehicleTypeURL, body: {});
+
+    try {
+      var response = await apiCalls.getData();
+      // print('token ${MyApp.token}');
+      // print('getBloodRequestsResponse:  $response');
+      if (response != null) {
+        print(response);
+        vehicleTypeRequest = VehicleTypeRequest.fromJSON(json: response);
+        // print('blood requests ${bloodRequests.data.length}');
+        // print(bloodRequests.status);
+        // print(bloodRequests.data);
+
+      }
+    } catch (e) {
+      print('Exception while calling GET VEHICLE TYPE API: $e');
+    }
+    if (mounted) {
+      setState(() {
+        vehicleTypeFetched = true;
+      });
+    }
+  }
+
+  Future<void> fetchVehicleBrand() async {
+    APICalls apiCalls = APICalls(path: vehicleBrandURL, body: {});
+
+    try {
+      var response = await apiCalls.getData();
+      // print('token ${MyApp.token}');
+      // print('getBloodRequestsResponse:  $response');
+      if (response != null) {
+        print(response);
+        vehicleBrandRequest = VehicleBrandRequest.fromJSON(json: response);
+        // print('blood requests ${bloodRequests.data.length}');
+        // print(bloodRequests.status);
+        // print(bloodRequests.data);
+
+      }
+    } catch (e) {
+      print('Exception while calling GET VEHICLE BRAND API: $e');
+    }
+    if (mounted) {
+      setState(() {
+        vehicleBrandFetched = true;
+      });
+    }
+  }
+
+  Future<void> fetchVehicleModel() async {
+    APICalls apiCalls = APICalls(path: vehicleModelURL, body: {});
+
+    try {
+      var response = await apiCalls.getData();
+      // print('token ${MyApp.token}');
+      // print('getBloodRequestsResponse:  $response');
+      if (response != null) {
+        // print(response);
+        vehicleModelRequest = VehicleModelRequest.fromJSON(json: response);
+        // print('blood requests ${bloodRequests.data.length}');
+        // print(bloodRequests.status);
+        // print(vehicleModelRequest.data[0].name);
+      }
+    } catch (e) {
+      print('Exception while calling GET VEHICLE MODEL API: $e');
+    }
+    if (mounted) {
+      setState(() {
+        vehicleModelFetched = true;
+      });
+    }
+  }
+
+  Future<void> deleteUserVehicle(String _id) async {
+    setState(() {
+      dataFetched = false;
+    });
+    APICalls apiCalls = APICalls(path: userVehicleURL, body: {'_id': _id});
+
+    try {
+      var response = await apiCalls.deleteData();
+      // print('token ${MyApp.token}');
+      // print('getBloodRequestsResponse:  $response');
+      if (response != null) {
+        print(response);
+        // print('blood requests ${bloodRequests.data.length}');
+        // print(bloodRequests.status);
+        // print(bloodRequests.data);
+
+      }
+    } catch (e) {
+      print('Exception while calling DELETE USER VEHICLE API: $e');
+    }
+    if (mounted) {
+      fetchUserVehicles();
+    }
   }
 }

@@ -1,40 +1,59 @@
-enum Blood {all, aPositive, aNegative, bPositive, bNegative, oPositive, oNegative, abPositive, abNegative}
+import '../main.dart';
 
-class Constants{
+enum Blood {
+  all,
+  aPositive,
+  aNegative,
+  bPositive,
+  bNegative,
+  oPositive,
+  oNegative,
+  abPositive,
+  abNegative
+}
 
-  static const String baseURL = 'http://13.232.228.20:8000/';
-  // static const String baseURl = 'safewent.com';
+class Constants {
+  static const String baseURL = 'http://safewent.com:8000/';
+  static const String baseMediaURL = 'http://safewent.com:8000/api/fetchmedia/';
 
-  // static const String baseURL = 'http://192.168.1.12:8000/';
+  static const String name = "name";
 
-  static const String imgBaseURL = 'api/fetchmedia/';
+  static const List<String> bloodTypes = [
+    'ALL',
+    'A+',
+    'A-',
+    'B+',
+    'B-',
+    'O+',
+    'O-',
+    'AB+',
+    'AB-'
+  ];
 
-  static const List<String> bloodTypes = ['ALL','A+','A-','B+','B-','O+','O-','AB+','AB-'];
+  static String nameVal = '';
+  static String emailVal = '';
+  static String profilePicVal = '';
+  static String tokenVal = '';
+  static String phoneVal = '';
+  static String countryCodeVal = '';
+  static String bloodGroupVal = 'Select Blood Group';
+  static String userIDVal = '';
 
-  static String phone = '0000000000';
+  static const String email = "email";
+  static const String profilePic = "profilePic";
+  static const String token = "token";
+  static const String phone = "phone";
+  static const String countryCode = "countryCode";
+  static const String bloodGroup = "bloodGroup";
+  static const String userID = "userID";
 
-  static String countryCode = '91';
-
-  static String name = 'Guest';
-
-  static String bloodGroup = 'A+';
-
-  static String email = 'abc@xyz.com';
-
-  static String profilePic = '';
-
-  static String token = '';
-
-  static String userID = '';
-
-  static void show(){
-    print('name: $name');
-    print('email: $email');
-    print('profilePic : $profilePic');
-    print('token: $token');
-    print('phone: $phone');
-    print('countryCode: $countryCode');
-    print('bloodGroup : $bloodGroup');
+  static void show() {
+    print('name: $nameVal');
+    print('email: $emailVal');
+    print('profilePic : $profilePicVal');
+    print('token: $tokenVal');
+    print('phone: $phoneVal');
+    print('countryCode: $countryCodeVal');
+    print('bloodGroup : $bloodGroupVal');
   }
-
 }

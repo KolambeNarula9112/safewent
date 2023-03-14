@@ -1,0 +1,141 @@
+class ProductRequests {
+  final bool status;
+  final String message;
+  final List<Product> data;
+
+  const ProductRequests({
+    required this.status,
+    required this.message,
+    required this.data,
+  });
+
+  factory ProductRequests.fromJSON({required Map<String, dynamic> json}) {
+    List<Product> products = [];
+    if (json.containsKey('data')) {
+      json['data'].forEach((prod) {
+        products.add(Product.fromJSON(json: prod));
+      });
+    }
+
+    return ProductRequests(
+      status: json.containsKey('status') ? json['status'] ?? false : false,
+      message: json.containsKey('message') ? json['message'] ?? 'NULL' : 'NULL',
+      data: products,
+    );
+  }
+}
+
+class Product {
+  final String id;
+  final String name;
+  final String description;
+  final String price;
+  final String discountedPrice;
+  final List<dynamic> images;
+  final List<Review> reviews;
+  final String createdBy;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final int v;
+
+  const Product({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.price,
+    required this.discountedPrice,
+    required this.images,
+    required this.reviews,
+    required this.createdBy,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.v,
+  });
+
+  factory Product.fromJSON({required Map<String, dynamic> json}) {
+    List<Review> reviews = [];
+    for (int i = 0; i < json['reviews'].length; i++) {
+      reviews.add(Review.fromJSON(json: json['reviews'][i]));
+    }
+    return Product(
+      id: json.containsKey('_id') ? json['_id'] ?? "NULL" : "NULL",
+      name: json.containsKey('name') ? json['name'] ?? "NULL" : "NULL",
+      description: json.containsKey('description')
+          ? json['description'] ?? "NULL"
+          : "NULL",
+      price: json.containsKey('price') ? json['price'].toString() : "NULL",
+      discountedPrice: json.containsKey('discountedPrice')
+          ? json['discountedPrice'].toString()
+          : "NULL",
+      images: json.containsKey('images') ? json['images'] : [],
+      reviews: reviews,
+      createdBy:
+          json.containsKey('createdBy') ? json['createdBy'] ?? "NULL" : "NULL",
+      createdAt: json.containsKey('createdAt')
+          ? json['createdAt'] != null
+              ? DateTime.parse(json['createdAt'])
+              : DateTime(0)
+          : DateTime(0),
+      updatedAt: json.containsKey('createdAt')
+          ? json['createdAt'] != null
+              ? DateTime.parse(json['createdAt'])
+              : DateTime(0)
+          : DateTime(0),
+      v: json.containsKey('__v') ? json['__v'] ?? 0 : 0,
+    );
+  }
+}
+
+class Review {
+  final String id;
+  final String userid;
+  final String name;
+  final String profilePicture;
+  final String starRating;
+  final String reviewText;
+  final String createdBy;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final int v;
+
+  const Review({
+    required this.id,
+    required this.userid,
+    required this.name,
+    required this.profilePicture,
+    required this.starRating,
+    required this.reviewText,
+    required this.createdBy,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.v,
+  });
+
+  factory Review.fromJSON({required Map<String, dynamic> json}) {
+    return Review(
+      id: json.containsKey('_id') ? json['_id'] ?? "NULL" : "NULL",
+      userid: json.containsKey('userid') ? json['userid'] ?? "NULL" : "NULL",
+      name: json.containsKey('name') ? json['name'] ?? "NULL" : "NULL",
+      profilePicture:
+          json.containsKey('profilePicture') ? json['profilePicture'] : "NULL",
+      starRating: json.containsKey('starRating')
+          ? json['starRating'].toString()
+          : "NULL",
+      reviewText: json.containsKey('reviewText')
+          ? json['reviewText'].toString()
+          : "NULL",
+      createdAt: json.containsKey('createdAt')
+          ? json['createdAt'] != null
+              ? DateTime.parse(json['createdAt'])
+              : DateTime(0)
+          : DateTime(0),
+      updatedAt: json.containsKey('createdAt')
+          ? json['createdAt'] != null
+              ? DateTime.parse(json['createdAt'])
+              : DateTime(0)
+          : DateTime(0),
+      v: json.containsKey('__v') ? json['__v'] ?? 0 : 0,
+      createdBy: json.containsKey('createdBy') ? json['createdBy'] : "",
+    );
+  }
+}

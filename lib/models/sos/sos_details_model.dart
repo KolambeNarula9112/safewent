@@ -1,29 +1,28 @@
 import 'package:softwent/models/user_contacts_model.dart';
 import 'dart:convert' as convert;
 
-class SOSDetailsModel{
+class SOSDetailsModel {
   final bool status;
   final String message;
   final SOSData data;
 
-  const SOSDetailsModel({required this.status, required this.message, required this.data});
+  const SOSDetailsModel(
+      {required this.status, required this.message, required this.data});
 
-  factory SOSDetailsModel.fromJSON({required Map<String, dynamic> json}){
+  factory SOSDetailsModel.fromJSON({required Map<String, dynamic> json}) {
     return SOSDetailsModel(
-        status: json.containsKey('status')
-        ? json['status']??'NULL'
-        : 'NULL',
-        message: json.containsKey('message')
-        ? json['message']??'NULL'
-        : 'NULL',
-        data: json.containsKey('data')
-            ? json['data']!= null ?SOSData.fromJSON(json: json['data']) : SOSData.fromJSON(json : {})
-            : SOSData.fromJSON(json: {}),
+      status: json.containsKey('status') ? json['status'] ?? 'NULL' : 'NULL',
+      message: json.containsKey('message') ? json['message'] ?? 'NULL' : 'NULL',
+      data: json.containsKey('data')
+          ? json['data'] != null
+              ? SOSData.fromJSON(json: json['data'])
+              : SOSData.fromJSON(json: {})
+          : SOSData.fromJSON(json: {}),
     );
   }
 }
 
-class SOSData{
+class SOSData {
   final String id;
   final String userid;
   final String messageText;
@@ -52,25 +51,24 @@ class SOSData{
     }
 
     return SOSData(
-        id: json.containsKey('_id')
-            ? json['_id']?? 'NULL'
-            : 'NULL',
-        userid: json.containsKey('userid')
-            ? json['userid']?? 'NULL'
-            : 'NULL'  ,
-        messageText: json.containsKey('messageText')
-            ? json['messageText']?? 'NULL'
-            : 'NULL'  ,
-        contacts: UserContactsModel.fromJSON(contacts: json['contacts']),
-        createdBy: json.containsKey('createdBy')
-            ? json['createdBy']?? 'NULL'
-            : 'NULL',
-        createdAt: json.containsKey('createdAt')
-            ? json['createdAt'] != null ? DateTime.tryParse(json['createdAt'])??DateTime(0) : DateTime(0)
-            : DateTime(0),
-        updatedAt: json.containsKey('updatedAt')
-            ? json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'])??DateTime(0) : DateTime(0)
-            : DateTime(0),
+      id: json.containsKey('_id') ? json['_id'] ?? 'NULL' : 'NULL',
+      userid: json.containsKey('userid') ? json['userid'] ?? 'NULL' : 'NULL',
+      messageText: json.containsKey('messageText')
+          ? json['messageText'] ?? 'NULL'
+          : 'NULL',
+      contacts: UserContactsModel.fromJSON(contacts: json['contacts'] ?? []),
+      createdBy:
+          json.containsKey('createdBy') ? json['createdBy'] ?? 'NULL' : 'NULL',
+      createdAt: json.containsKey('createdAt')
+          ? json['createdAt'] != null
+              ? DateTime.tryParse(json['createdAt']) ?? DateTime(0)
+              : DateTime(0)
+          : DateTime(0),
+      updatedAt: json.containsKey('updatedAt')
+          ? json['updatedAt'] != null
+              ? DateTime.tryParse(json['updatedAt']) ?? DateTime(0)
+              : DateTime(0)
+          : DateTime(0),
     );
   }
 }

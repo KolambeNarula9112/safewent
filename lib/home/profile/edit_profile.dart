@@ -5,10 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lottie/lottie.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:io';
 import '../../api/api_calls.dart';
 import '../../api/api_urls.dart';
 import '../../constants/constants.dart';
+import '../../main.dart';
 import '../../models/profile/edit_profile_model.dart';
 import '../../styles/styles.dart';
 
@@ -20,19 +22,17 @@ class EditProfileScreen extends StatefulWidget {
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
-
   final ImagePicker _imagePicker = ImagePicker();
 
   XFile? img;
 
-  String bloodGroup = Constants.bloodGroup;
-  final TextEditingController name = TextEditingController(text: Constants.name);
-  final TextEditingController email = TextEditingController(text: Constants.email);
-  final TextEditingController phone = TextEditingController(text: Constants.phone);
+  String bloodGroup = Constants.bloodGroupVal != 'NULL' ? Constants.bloodGroupVal : 'Select Blood Group';//Constants.bloodGroupVal;
+  final TextEditingController name = TextEditingController(text: Constants.nameVal);
+  final TextEditingController email = TextEditingController(text: Constants.emailVal);
+  final TextEditingController phone = TextEditingController(text: Constants.phoneVal);
 
   @override
   void dispose() {
-    // TODO: implement dispose
     name.dispose();
     email.dispose();
     phone.dispose();
@@ -47,44 +47,60 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         elevation: 0,
         leadingWidth: 8.w,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: black,),
-          onPressed: (){
+          icon: const Icon(
+            Icons.arrow_back,
+            color: black,
+          ),
+          onPressed: () {
             Navigator.pop(context);
           },
         ),
-        title: const Text('Edit Profile', style: heading5,),
+        title: const Text(
+          'Edit Profile',
+          style: heading5,
+        ),
       ),
       backgroundColor: white,
       body: SingleChildScrollView(
         child: Padding(
-          padding: EdgeInsets.only(left: 5.w, right: 5.w, bottom: 8.h, top: 2.h),
+          padding:
+              EdgeInsets.only(left: 5.w, right: 5.w, bottom: 8.h, top: 2.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                height: 15.h,
-                width: 15.h,
-                margin: EdgeInsets.symmetric(vertical: 1.h),
-                clipBehavior: Clip.hardEdge,
-                decoration: BoxDecoration(
-                  border: Border.all(color: gray9, width: 1),
-                  color: background,
-                  shape: BoxShape.circle,
-                ),
-                child:
-                // img == null
-                //     ?
-                Icon(Icons.cloud_upload_outlined, size: 5.h,)
-                //     :
-                // CircleAvatar(
-                //     radius: 15.h,
-                //     child: Image.file(File(img!.path), fit: BoxFit.cover,))
-                // ,
+              GestureDetector(
+                onTap: pickImage,
+                child: Container(
+                    height: 15.h,
+                    width: 15.h,
+                    margin: EdgeInsets.symmetric(vertical: 1.h),
+                    clipBehavior: Clip.hardEdge,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: gray9, width: 1),
+                      color: background,
+                      shape: BoxShape.circle,
+                    ),
+                    child: img == null
+                        ?
+                    Image.network(
+                      Constants.baseMediaURL + Constants.profilePicVal,
+                      errorBuilder: (context, object, stacktrace){
+                        return Icon(
+                          Icons.cloud_upload_outlined,
+                          size: 5.h,
+                        );
+                      },
+                    )
+                        :
+                    Image.file(
+                      File(img!.path),
+                      fit: BoxFit.cover,
+                    )
+
+                    ),
               ),
-              Text(
-                "Upload Profile Photo",
-                style: smallTextSemiBold.copyWith(color: grayt)
-              ),
+              Text("Upload Profile Photo",
+                  style: smallTextSemiBold.copyWith(color: grayt)),
               Container(
                 width: 90.w,
                 height: 7.h,
@@ -170,7 +186,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     value: bloodGroup,
                     style: smallTextRegular.copyWith(color: gray3),
                     items: [
-                      'Select Blood Group' , 'A+', 'A-', 'B+','B-','O+','O-','AB+','AB-'
+                      'Select Blood Group',
+                      'A+',
+                      'A-',
+                      'B+',
+                      'B-',
+                      'O+',
+                      'O-',
+                      'AB+',
+                      'AB-'
                     ].map<DropdownMenuItem<String>>((String value) {
                       return DropdownMenuItem<String>(
                         value: value,
@@ -178,7 +202,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       );
                     }).toList(),
                     onChanged: (value) {
-                      if (value != null){
+                      if (value != null) {
                         setState(() {
                           bloodGroup = value;
                         });
@@ -195,18 +219,48 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: primary1,
         elevation: 0,
-        onPressed: () {},
-        label : Text('Save Profile', style: normalTextBold.copyWith(color: white),),
+        onPressed: () async {
+          await checkUpdateProfile().then((profileUpdated) {
+            if (profileUpdated) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                      'Profile Updated Successfully.'),
+                  backgroundColor: success1,
+                ),
+              );
+              Navigator.pop(context);
+
+              // Navigator.push(
+              //   context,
+              //   MaterialPageRoute(
+              //       builder: (context) =>
+              //       const AccountCreatedScreen()),
+              // );
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                    content: Text(
+                        'Something Went Wrong, Profile was not updated!'),
+                  backgroundColor: cancel1,
+                ),
+              );
+            }
+          });
+        },
+        label: Text(
+          'Save Profile',
+          style: normalTextBold.copyWith(color: white),
+        ),
         extendedPadding: EdgeInsets.symmetric(horizontal: 30.w),
       ),
     );
   }
 
   pickImage() async {
-
     showModalBottomSheet<void>(
         context: context,
-        builder: (context){
+        builder: (context) {
           return Container(
             height: 20.h,
             color: gray2,
@@ -221,21 +275,32 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     IconButton(
                       onPressed: () async {
                         Navigator.pop(context);
-                        try{
-                          XFile? i = await _imagePicker.pickImage(source: ImageSource.gallery);
-                          if (i != null){
+                        try {
+                          XFile? i = await _imagePicker.pickImage(
+                              source: ImageSource.gallery);
+                          if (i != null) {
                             setState(() {
                               img = i;
                             });
                           }
-                        }on PlatformException catch (e){
-                          print('Image could not be picked. Platform Exception : $e');
+                        } on PlatformException catch (e) {
+                          print(
+                              'Image could not be picked. Platform Exception : $e');
                         }
                       },
-                      icon: const Icon(Icons.image, color: white, size: 40,),
+                      icon: const Icon(
+                        Icons.image,
+                        color: white,
+                        size: 40,
+                      ),
                     ),
-                    SizedBox(height: 1.h,),
-                    Text('From Gallery', style: smallTextSemiBold.copyWith(color: white),),
+                    SizedBox(
+                      height: 1.h,
+                    ),
+                    Text(
+                      'From Gallery',
+                      style: smallTextSemiBold.copyWith(color: white),
+                    ),
                   ],
                 ),
                 Column(
@@ -245,55 +310,57 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     IconButton(
                       onPressed: () async {
                         Navigator.pop(context);
-                        try{
-                          XFile? i = await _imagePicker.pickImage(source: ImageSource.camera);
-                          if (i != null){
+                        try {
+                          XFile? i = await _imagePicker.pickImage(
+                              source: ImageSource.camera);
+                          if (i != null) {
                             setState(() {
                               img = i;
                             });
                           }
-                        }on PlatformException catch (e){
-                          print('Image could not be picked. Platform Exception : $e');
+                        } on PlatformException catch (e) {
+                          print(
+                              'Image could not be picked. Platform Exception : $e');
                         }
                       },
-                      icon: const Icon(Icons.camera, color: white, size: 40,),
+                      icon: const Icon(
+                        Icons.camera,
+                        color: white,
+                        size: 40,
+                      ),
                     ),
-                    SizedBox(height: 1.h,),
-                    Text('From Camera', style: smallTextSemiBold.copyWith(color: white),),
+                    SizedBox(
+                      height: 1.h,
+                    ),
+                    Text(
+                      'From Camera',
+                      style: smallTextSemiBold.copyWith(color: white),
+                    ),
                   ],
                 ),
               ],
             ),
           );
-        }
-    );
+        });
   }
 
-  Future<bool> checkUpdateProfile()async{
-    if(name.text.isEmpty){
-      ScaffoldMessenger.of(context).
-      showSnackBar(
-        const SnackBar(
-            content: Text('Name not added!')
-        ),
+  Future<bool> checkUpdateProfile() async {
+    if (name.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Name not added!')),
       );
       return false;
-    }
-    else if(email.text.isEmpty || !email.text.contains('@') || !email.text.contains('.') || email.text.length < 8){
-      ScaffoldMessenger.of(context).
-      showSnackBar(
-        const SnackBar(
-            content: Text('Invalid Email!')
-        ),
+    } else if (email.text.isEmpty ||
+        !email.text.contains('@') ||
+        !email.text.contains('.') ||
+        email.text.length < 8) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Invalid Email!')),
       );
       return false;
-    }
-    else if (bloodGroup == 'Select Blood Group'){
-      ScaffoldMessenger.of(context).
-      showSnackBar(
-        const SnackBar(
-            content: Text('Blood Group not selected!')
-        ),
+    } else if (bloodGroup == 'Select Blood Group') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Blood Group not selected!')),
       );
       return false;
     }
@@ -301,21 +368,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return await updateProfile();
   }
 
-  Future<bool> updateProfile ()async {
-    APICalls apiCalls = APICalls(
-        path: updateProfileURL,
-        body: {
-          'name': name.text,
-          'email' : email.text,
-          'bloodGroup': bloodGroup,
-        }
-    );
-    try{
-      Map<String,dynamic>? response;
-      if (img != null){
+  Future<bool> updateProfile() async {
+    APICalls apiCalls = APICalls(path: updateProfileURL, body: {
+      'name': name.text,
+      'email': email.text,
+      'bloodGroup': bloodGroup,
+    });
+    try {
+      Map<String, dynamic>? response;
+      if (img != null) {
         response = await apiCalls.uploadFile(
           withFiles: img != null,
-          files: {'profilePhoto' : img!.path},
+          files: {'profilePhoto': img!.path},
         );
       } else {
         response = await apiCalls.uploadFile(
@@ -324,13 +388,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       }
 
       var editProfileModel = EditProfileModel.fromJSON(json: response!);
+      if (editProfileModel.status){
+        Constants.nameVal = editProfileModel.name;
+        Constants.profilePicVal = editProfileModel.profilePicture;
+        Constants.bloodGroupVal = editProfileModel.bloodGroup;
+        Constants.emailVal = editProfileModel.email;
+
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+
+        prefs.setString(Constants.name, Constants.nameVal);
+        prefs.setString(Constants.email, Constants.emailVal);
+        prefs.setString(Constants.bloodGroup, Constants.bloodGroupVal);
+        prefs.setString(Constants.profilePic, Constants.profilePicVal);
+      }
       print(response);
 
       return editProfileModel.status;
-    } catch (e){
+    } catch (e) {
       print('Exception while calling GENERATE OTP API: $e');
       return false;
     }
   }
-
 }

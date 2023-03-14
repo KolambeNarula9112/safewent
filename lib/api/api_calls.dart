@@ -1,11 +1,17 @@
+import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'dart:convert' as convert;
 
 import 'package:softwent/constants/constants.dart';
 
-class APICalls{
+import '../main.dart';
 
-  static const String baseURL = 'http://192.168.1.11:8000/';
+
+class APICalls {
+  static const String baseURL = 'http://safewent.com:8000/';
+  static const String baseMediaURL =
+      'http://safewent.com:8000/api/assets/fetchmedia/';
 
   final String path;
   final Map<String, dynamic> body;
@@ -16,35 +22,42 @@ class APICalls{
   APICalls({required this.path, required this.body});
 
   Future<Map<String, dynamic>?> getData({bool withHeader = true}) async {
-    try{
-      if (withHeader){
+    try {
+      if (withHeader) {
         response = await http.get(
           Uri.parse(baseURL + path),
           headers: {
-            'Authorization': 'Bearer ${Constants.token}'
+            'Authorization': 'Bearer ${Constants.tokenVal}',
+            'Content-Type': 'application/json'
           },
         );
       } else {
         response = await http.get(
           Uri.parse(baseURL + path),
+          headers: {
+            'Content-Type': 'application/json'
+          }
         );
       }
       return convert.json.decode((response?.body)!);
-    }catch (e){
-      print('========\nGET REQUEST ERROR: URL: $baseURL$path\nREQUEST BODY: $body\nERROR: $e\n==========');
+    } catch (e) {
+      print(
+          '========\nGET REQUEST ERROR: URL: $baseURL$path\nREQUEST BODY: $body\nERROR: $e\n==========');
     }
     return null;
   }
 
-  Future<Map<String,dynamic>?> postData({bool withHeader = true}) async {
+  Future<Map<String, dynamic>?> postData({bool withHeader = true}) async {
     try {
+      print(Uri.parse(baseURL + path));
       // print("request body: $body");
-      if (withHeader){
+      if (withHeader) {
         response = await http.post(
           Uri.parse(baseURL + path),
-          body: body,
+          body: jsonEncode(body),
           headers: {
-            'Authorization': 'Bearer ${Constants.token}'
+            'Authorization': 'Bearer ${Constants.tokenVal}',
+            'Content-Type': 'application/json'
           },
         );
       }
@@ -53,57 +66,88 @@ class APICalls{
         response = await http.post(
           Uri.parse(baseURL + path),
           body: body,
+          // headers: {
+          //   'Content-Type': 'application/json'
+          // }
         );
       }
       // print('response body: ${response?.body}');
       return convert.jsonDecode((response?.body)!);
-    } catch (e){
+    } catch (e) {
       // print(e);
-      print('========\nPOST REQUEST ERROR: URL: $baseURL$path\nREQUEST BODY: $body\nERROR: $e\n==========');
+      print(
+          '========\nPOST REQUEST ERROR: URL: $baseURL$path\nREQUEST BODY: $body\nERROR: $e\n==========');
     }
     return null;
   }
 
-  Future<Map<String, dynamic>?> uploadFile({required bool withFiles,Map<String,String> files = const {'file' : 'filepath'}}) async {
+  Future<Map<String, dynamic>?> deleteData({bool withHeader = true}) async {
+    try {
+      print(Uri.parse(baseURL + path));
+      print("request body: ${jsonEncode(body)}");
+      print("Bearer ${Constants.tokenVal}");
+      if (withHeader) {
+        response = await http.delete(
+          Uri.parse(baseURL + path),
+          body: jsonEncode(body),
+          headers: {
+            'Authorization': 'Bearer ${Constants.tokenVal}',
+            'Content-Type': 'application/json'
+          },
+        );
+      } else {
+        response = await http.delete(Uri.parse(baseURL + path),
+            body: jsonEncode(body),
+            headers: {'Content-Type': 'application/json'});
+      }
 
-    http.MultipartRequest request = http.MultipartRequest(
-        "POST",
-        Uri.parse(baseURL + path)
-    );
+      print('response body: ${response?.statusCode}');
+      return convert.jsonDecode((response?.body)!);
+    } catch (e) {
+      // print(e);
+      print(
+          '========\nDELETE REQUEST ERROR: URL: $baseURL$path\nREQUEST BODY: $body\nERROR: $e\n==========');
+    }
+    return null;
+  }
+
+  Future<Map<String, dynamic>?> uploadFile(
+      {required bool withFiles,
+      Map<String, String> files = const {'file': 'filepath'}}) async {
+    http.MultipartRequest request =
+        http.MultipartRequest("POST", Uri.parse(baseURL + path));
 
     List<String> bodyKeys = body.keys.toList();
-    for(int i = 0; i < bodyKeys.length; i++){
+    for (int i = 0; i < bodyKeys.length; i++) {
       request.fields[bodyKeys[i]] = body[bodyKeys[i]];
     }
 
-    if (withFiles){
-      if (files.containsKey('file')){
+    if (withFiles) {
+      if (files.containsKey('file')) {
         files.remove('file');
       }
       List<String> fileFieldNames = files.keys.toList();
       List<String> filePath = files.values.toList();
 
-      for (int i = 0 ; i < filePath.length ; i++){
+      for (int i = 0; i < filePath.length; i++) {
         request.files.add(
           await http.MultipartFile.fromPath(fileFieldNames[i], filePath[i]),
         );
       }
     }
 
-    request.headers.addAll({
-      'Authorization': 'Bearer ${Constants.token}'
-    });
+    request.headers.addAll({'Authorization': 'Bearer ${Constants.tokenVal}'});
 
-    try{
+    try {
       await request.send().then((fileUploadResponse) async {
         // streamedResponse = fileUploadResponse;
         response = await http.Response.fromStream(fileUploadResponse);
       });
       // return streamedResponse?.statusCode?? 0;
       return convert.jsonDecode((response?.body)!);
-    }
-    catch (e){
-      print('========\nPOST FILE UPLOAD REQUEST ERROR\nURL: $baseURL$path\nREQUEST BODY: $body\nERROR: $e\n==========');
+    } catch (e) {
+      print(
+          '========\nPOST FILE UPLOAD REQUEST ERROR\nURL: $baseURL$path\nREQUEST BODY: $body\nERROR: $e\n==========');
       // return 0;
       return null;
     }
@@ -116,7 +160,8 @@ class APICalls{
         response = await http.put(
           Uri.parse(baseURL + path),
           headers: {
-            'Authorization': 'Bearer ${Constants.token}'
+            'Authorization': 'Bearer ${Constants.tokenVal}',
+            'Content-Type': 'application/json'
           },
           body: body
         );
@@ -126,6 +171,9 @@ class APICalls{
         response = await http.put(
           Uri.parse(baseURL + path),
           body: body,
+          headers: {
+            'Content-Type': 'application/json'
+          }
         );
       }
       return convert.json.decode((response?.body)!);
