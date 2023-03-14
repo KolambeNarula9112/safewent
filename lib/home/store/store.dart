@@ -6,6 +6,7 @@ import 'package:softwent/home/store/product_details.dart';
 
 import '../../api/api_calls.dart';
 import '../../api/api_urls.dart';
+import '../../constants/constants.dart';
 import '../../models/store/banner_model.dart';
 import '../../models/store/product_model.dart';
 import '../../styles/styles.dart';
@@ -135,15 +136,15 @@ class _StoreScreenState extends State<StoreScreen> {
               items: bannerRequests.data
                   .map((item) => Container(
                         margin: const EdgeInsets.only(left: 20, right: 20),
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                             image: DecorationImage(
-                                image: NetworkImage(
-                                    "https://cdn.pixabay.com/photo/2015/04/23/22/00/tree-736885__480.jpg"
-                                    //APICalls.baseMediaURL + item.imageUrl
-                                    ),
-                                fit: BoxFit.fitWidth),
-                            borderRadius:
-                                BorderRadius.all(Radius.circular(16))),
+                              image: NetworkImage(
+                                  Constants.baseMediaURL + item.imageUrl
+                              ),
+                              fit: BoxFit.fitWidth,
+                            ),
+                            borderRadius: const BorderRadius.all(Radius.circular(16),)
+                        ),
                       ))
                   .toList(),
             ),
@@ -183,10 +184,12 @@ class _StoreScreenState extends State<StoreScreen> {
                                   borderRadius: BorderRadius.circular(10),
                                   image: prodRequests
                                           .data[index].images.isNotEmpty
-                                      ? const DecorationImage(
+                                      ? DecorationImage(
                                           image: NetworkImage(
-                                              // APICalls.baseMediaURL + prodRequests.data[index].images[0]
-                                              "https://cdn.pixabay.com/photo/2015/04/23/22/00/tree-736885__480.jpg"),
+                                              Constants.baseMediaURL + prodRequests.data[index].images[0]
+
+                                              // "https://cdn.pixabay.com/photo/2015/04/23/22/00/tree-736885__480.jpg"
+                                              ),
                                           fit: BoxFit.cover)
                                       : const DecorationImage(
                                           image: AssetImage(

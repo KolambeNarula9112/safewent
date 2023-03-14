@@ -58,48 +58,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: Column(
             children: [
 
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    height: 40.w,
-                    width: 40.w,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                    ),
-                    clipBehavior: Clip.hardEdge,
-                    child: Image.network(
-                      Constants.baseMediaURL + Constants.profilePicVal,
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, object, stacktrace){
-                          return const Icon(Icons.person, size: 150, color: Colors.white,);
-                      },
-                    ),
-                  ),
-                  Positioned(
-                    right: -10,
-                    bottom: 0,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        // Navigator.push(
-                        //     context,
-                        //     MaterialPageRoute(
-                        //         builder: (context) => EditProfileScreen()));
-                        Constants.show();
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: black,
-                        shape: const CircleBorder(),
-                      ),
-                      child: const Icon(
-                        Icons.edit,
-                        color: white,
-                      ),
-                    ),
-                  ),
-                ],
+              Container(
+                height: 40.w,
+                width: 40.w,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                ),
+                clipBehavior: Clip.hardEdge,
+                child: Image.network(
+                  Constants.baseMediaURL + Constants.profilePicVal,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, object, stacktrace){
+                      return const Icon(Icons.person, size: 150, color: Colors.white,);
+                  },
+                ),
               ),
-              // ),
+
               SizedBox(height: 1.h),
 
               Text(
