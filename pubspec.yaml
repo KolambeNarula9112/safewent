@@ -49,6 +49,7 @@ dependencies:
   carousel_slider:
   qr_code_scanner:
   shared_preferences:
+  url_launcher:
 
 dev_dependencies:
   flutter_test:

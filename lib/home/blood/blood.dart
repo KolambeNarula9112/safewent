@@ -4,6 +4,7 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:softwent/models/blood/blood_request_model.dart';
 import 'package:softwent/home/blood/create_blood_request.dart';
 import 'package:softwent/styles/styles.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../api/api_calls.dart';
 import '../../api/api_urls.dart';
@@ -183,6 +184,7 @@ class _BloodScreenState extends State<BloodScreen> {
                                     ),
                                   ),
                                   ListTile(
+                                    contentPadding: EdgeInsets.zero,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(16),
                                     ),
@@ -200,13 +202,18 @@ class _BloodScreenState extends State<BloodScreen> {
                                           color: gray3),
                                     ),
                                     trailing: ElevatedButton(
-                                      onPressed: () {},
+                                      onPressed: () {
+                                        canLaunchUrl(Uri(
+                                            scheme: 'tel',
+                                            path:
+                                                '${bloodRequests.data[index].user.countryCode}  ${bloodRequests.data[index].user.phone}'));
+                                      },
                                       style: ElevatedButton.styleFrom(
-                                          backgroundColor: cancel5,
+                                          backgroundColor: success5,
                                           elevation: 0),
-                                      child: Text('Urgent',
+                                      child: Text('Call',
                                           style: extraSmallTextMedium.copyWith(
-                                              color: cancel1)),
+                                              color: success1)),
                                     ),
                                   ),
                                   const Divider(),
