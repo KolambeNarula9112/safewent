@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -213,8 +215,9 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
                     ),
                   ),
                   ElevatedButton(
-                    onPressed: () {
+                    onPressed: () async {
                       Constants.show();
+                      await updateSOSDetails().then((value) => print(value));
                     },
                     style: ElevatedButton.styleFrom(
                       shape: const StadiumBorder(),
@@ -303,10 +306,11 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
       body: {}
     );
 
-    try{
+    // try{
       print(Constants.userIDVal);
+      print(Constants.tokenVal);
       var response = await apiCalls.getData();
-      // print(response);
+      print(response);
       // print('token ${Constants.token}');
       // print('get SOS Details Response:  $response');
       if (response != null) {
@@ -318,10 +322,10 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
           dataFetched = true;
         });
         }
-    } catch (e){
-      print('Exception while calling GET SOS DETAILS API: $e');
-      return false;
-    }
+    // } catch (e){
+    //   print('Exception while calling GET SOS DETAILS API: $e');
+    //   return false;
+    // }
     setState(() {
       dataFetched = true;
     });
@@ -374,12 +378,12 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
       'id' : sosDetailsModel.data.id,
       'messageText' : sosmsg.text,
       'userid' : Constants.userIDVal,
-      'contacts' : List.generate(sosContacts.contact.length, (index) {
+      'contacts' : jsonEncode(List.generate(sosContacts.contact.length, (index) {
         return {
           'name': sosContacts.contact[index].name,
           'phone': sosContacts.contact[index].phone,
         };
-      })
+      }))
       // <Map<String,String>>[],
     };
     // for (var element in sosContacts.contact) {
@@ -391,6 +395,8 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
 
     // body['contacts'] = body['contacts'].toString();
 
+
+    print('qqqqqqqqqqq $body');
     APICalls apiCalls = APICalls(
       // path: '$sosContactsURL/${Constants.userID}',
         path: sosContactsURL,

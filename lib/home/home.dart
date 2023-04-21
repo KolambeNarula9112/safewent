@@ -1,6 +1,8 @@
 import 'dart:io';
-import 'package:circle_bottom_navigation_bar/circle_bottom_navigation_bar.dart';
-import 'package:circle_bottom_navigation_bar/widgets/tab_data.dart';
+// import 'package:circle_bottom_navigation_bar/circle_bottom_navigation_bar.dart';
+// import 'package:circle_bottom_navigation_bar/widgets/tab_data.dart';
+import 'package:curved_labeled_navigation_bar/curved_navigation_bar.dart';
+import 'package:curved_labeled_navigation_bar/curved_navigation_bar_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:softwent/api/api_urls.dart';
@@ -159,40 +161,44 @@ class _HomeState extends State<Home> {
       //     ),
       //   ],
       // ),
-      bottomNavigationBar: CircleBottomNavigationBar(
-        initialSelection: homeIndex,
-        barHeight: Platform.isAndroid ? 80 : 100,
-        circleSize: 50.0,
-        circleOutline: 0,
-        arcWidth: 60,
-        blurShadowRadius: 50.0,
-        circleColor: primary1,
-        activeIconColor: white,
-        inactiveIconColor: primary1,
-        textColor: primary1,
-        tabs: getTabsData(),
-        onTabChangedListener: (index) => setState(() => homeIndex = index),
-      ),
-
-      /*BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        currentIndex: homeIndex,
-        onTap: (i){
-          setState(() {
-            homeIndex = i;
-          });
-        },
-        selectedItemColor: primary1,
-        unselectedItemColor: gray3,
-        showUnselectedLabels: false,
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.directions_bus), label: 'Vehicle'),
-          BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Groups'),
-          BottomNavigationBarItem(icon: Icon(Icons.qr_code_scanner), label: 'Scan'),
-          BottomNavigationBarItem(icon: Icon(Icons.water_drop), label: 'Blood'),
-          BottomNavigationBarItem(icon: Icon(Icons.store), label: 'Store'),
+      bottomNavigationBar: CurvedNavigationBar(
+        backgroundColor: gray10,
+        color: primary1,
+        height: 70,
+        items: [
+          CurvedNavigationBarItem(
+            child: const Icon(Icons.directions_bus, color: gray10,),
+            label: 'Vehicle',
+            labelStyle: normalTextRegular.copyWith(color: gray10),
+          ),
+          CurvedNavigationBarItem(
+            child: const Icon(Icons.people, color: gray10,),
+            label: 'Groups',
+            labelStyle: normalTextRegular.copyWith(color: gray10),
+          ),
+          CurvedNavigationBarItem(
+            child: const Icon(Icons.qr_code_scanner, color: gray10,),
+            label: 'Scan',
+            labelStyle: normalTextRegular.copyWith(color: gray10),
+          ),
+          CurvedNavigationBarItem(
+            child: const Icon(Icons.water_drop, color: gray10,),
+            label: 'Blood',
+            labelStyle: normalTextRegular.copyWith(color: gray10),
+          ),
+          CurvedNavigationBarItem(
+            child: const Icon(Icons.store, color: gray10,),
+            label: 'Store',
+            labelStyle: normalTextRegular.copyWith(color: gray10),
+          ),
         ],
-      ),*/
+        onTap: (index) {
+          setState(() {
+            homeIndex = index;
+          });
+          // Handle button tap
+        },
+      ),
     );
   }
 
@@ -203,46 +209,6 @@ class _HomeState extends State<Home> {
     BloodScreen(),
     StoreScreen(),
   ];
-
-  List<TabData> getTabsData() {
-    return [
-      TabData(
-        icon: Icons.directions_bus,
-        iconSize: 25.0,
-        title: 'Vehicle',
-        fontSize: 12,
-        fontWeight: FontWeight.bold,
-      ),
-      TabData(
-        icon: Icons.people,
-        iconSize: 25,
-        title: 'Groups',
-        fontSize: 12,
-        fontWeight: FontWeight.bold,
-      ),
-      TabData(
-        icon: Icons.qr_code_scanner,
-        iconSize: 25,
-        title: 'Scan',
-        fontSize: 12,
-        fontWeight: FontWeight.bold,
-      ),
-      TabData(
-        icon: Icons.water_drop,
-        iconSize: 25,
-        title: 'Blood',
-        fontSize: 12,
-        fontWeight: FontWeight.bold,
-      ),
-      TabData(
-        icon: Icons.store,
-        iconSize: 25,
-        title: 'Store',
-        fontSize: 12,
-        fontWeight: FontWeight.bold,
-      ),
-    ];
-  }
 
   Future<void> fetchCart() async {
     APICalls apiCalls = APICalls(path: cartURL, body: {"_id": Constants.userIDVal});

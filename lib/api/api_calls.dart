@@ -5,8 +5,6 @@ import 'dart:convert' as convert;
 
 import 'package:softwent/constants/constants.dart';
 
-import '../main.dart';
-
 
 class APICalls {
   static const String baseURL = 'http://safewent.com:8000/';
@@ -49,7 +47,7 @@ class APICalls {
 
   Future<Map<String, dynamic>?> postData({bool withHeader = true}) async {
     try {
-      print(Uri.parse(baseURL + path));
+        print(Uri.parse(baseURL + path));
       // print("request body: $body");
       if (withHeader) {
         response = await http.post(
@@ -163,14 +161,14 @@ class APICalls {
             'Authorization': 'Bearer ${Constants.tokenVal}',
             'Content-Type': 'application/json'
           },
-          body: body
+          body: jsonEncode(body)
         );
         print('after request');
 
       } else {
         response = await http.put(
           Uri.parse(baseURL + path),
-          body: body,
+          body: jsonEncode(body),
           headers: {
             'Content-Type': 'application/json'
           }

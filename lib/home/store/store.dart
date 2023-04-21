@@ -260,21 +260,21 @@ class _StoreScreenState extends State<StoreScreen> {
   Future<void> fetchProducts() async {
     APICalls apiCalls = APICalls(path: producesURL, body: {});
 
-    // try {
-    var response = await apiCalls.getData();
-    // print('token ${MyApp.token}');
-    // print('getBloodRequestsResponse:  $response');
-    if (response != null) {
-      print(response);
-      prodRequests = ProductRequests.fromJSON(json: response);
-      // print('blood requests ${bloodRequests.data.length}');
-      // print(bloodRequests.status);
-      // print(bloodRequests.data);
+    try {
+      var response = await apiCalls.getData();
+      // print('token ${MyApp.token}');
+      // print('getBloodRequestsResponse:  $response');
+      if (response != null) {
+        print(response);
+        prodRequests = ProductRequests.fromJSON(json: response);
+        // print('blood requests ${bloodRequests.data.length}');
+        // print(bloodRequests.status);
+        // print(bloodRequests.data);
 
+      }
+    } catch (e) {
+      print('Exception while calling GET PRODUCTS API: $e');
     }
-    // } catch (e) {
-    //   print('Exception while calling GET PRODUCTS API: $e');
-    // }
     if (mounted) {
       setState(() {
         dataFetched = true;

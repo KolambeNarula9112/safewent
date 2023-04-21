@@ -44,7 +44,7 @@ class _CartDetailsScreenState extends State<CartDetailsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Order Details', style: heading5,),
+        title: const Text('Cart Details', style: heading5,),
         backgroundColor: gray10,
         elevation: 0,
         leadingWidth: 30,

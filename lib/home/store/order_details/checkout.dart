@@ -44,15 +44,23 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     super.initState();
   }
 
-  void _handlePaymentSuccess(PaymentSuccessResponse response) {
+  void _handlePaymentSuccess(PaymentSuccessResponse response) async {
     print("paymentId : ${response.paymentId}");
     print("orderID: ${response.orderId}");
     print("signature: ${response.signature}");
-
+    await clearCart().then((cleared) {
+      if (cleared){
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Order Confirmed. Payment Recieved. Cart Cleared'), backgroundColor: cancel1,));
+        Navigator.pop(context);
+      }
+    });
   }
 
   void _handlePaymentError(PaymentFailureResponse response) {
     print("ERROR: ${response.code} - ${response.message != null ? response.message! : ''}");
+    ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Something went Wrong. Please try again later'), backgroundColor: success1,));
   }
 
   void _handleExternalWallet(PaymentFailureResponse response) {
@@ -150,7 +158,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('Something went Wrong. Please try again later'), backgroundColor: cancel1,));
             }
-
           });
 
         },
@@ -188,7 +195,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       print(datarespose['error']['description']);
     }
   }
-
 
   Future<void> openCheckout(int total, String id) async {
     var options = {
@@ -238,5 +244,27 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       print('Exception while calling ADD ADDRESS API : $e');
     }
     return false;
+  }
+
+  Future<bool> clearCart()async {
+    bool cleared = false;
+
+    Map<String,dynamic> clearCartBody = {
+      'userid' : Constants.userIDVal,
+      'products' : [],
+    };
+    APICalls apiCalls = APICalls(
+      path: cartURL,
+      body: clearCartBody,
+    );
+    try{
+      Map<String,dynamic>? response = await apiCalls.postData();
+      print('add cart response : $response');
+      cleared = response!['status'] == 'Success';
+    }
+    catch (e) {
+      print('Exception while calling ADD TO CART API: $e');
+    }
+    return cleared;
   }
 }

@@ -42,9 +42,13 @@ class SOSData {
   });
 
   factory SOSData.fromJSON({required Map<String, dynamic> json}){
+    List<dynamic> contacts =[];
+    print('kkkkkkkkkkk');
+    print(json['contacts'].runtimeType);
     if (json['contacts'] is String){
-      json['contacts'] = List.from(json['contacts']);
-      print("Contacts ${json['contacts'] is List}");
+      // json['contacts'] = List.from(json['contacts']);
+      contacts = convert.jsonDecode(json['contacts']);
+      print("${json['contacts'] is List}");
     }
     if (json['contacts'] == null){
       json['contacts'] = [];
@@ -56,7 +60,7 @@ class SOSData {
       messageText: json.containsKey('messageText')
           ? json['messageText'] ?? 'NULL'
           : 'NULL',
-      contacts: UserContactsModel.fromJSON(contacts: json['contacts'] ?? []),
+      contacts: UserContactsModel.fromJSON(contacts: contacts),
       createdBy:
           json.containsKey('createdBy') ? json['createdBy'] ?? 'NULL' : 'NULL',
       createdAt: json.containsKey('createdAt')
