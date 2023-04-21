@@ -207,8 +207,9 @@ class _LoginOTPState extends State<LoginOTP> {
                               context,
                               MaterialPageRoute(
                                   builder: (context) => LoggedInScreen(
-                                        isNewUser: Constants.nameVal == 'Guest' ||
-                                            Constants.nameVal == '',
+                                        isNewUser:
+                                            Constants.nameVal == 'Guest' ||
+                                                Constants.nameVal == '',
                                       )));
                         } else {
                           setState(() {
