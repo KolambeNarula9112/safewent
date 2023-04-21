@@ -299,8 +299,7 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
 
   getSOSDetails() async{
     APICalls apiCalls = APICalls(
-        // path: '$sosContactsURL/${Constants.userID}',
-      path: '$sosContactsURL/640198f201a57003256699e9',
+      path: '$sosContactsURL/${Constants.userIDVal}',
       body: {}
     );
 

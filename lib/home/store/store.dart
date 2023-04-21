@@ -7,10 +7,13 @@ import 'package:softwent/home/store/product_details.dart';
 import '../../api/api_calls.dart';
 import '../../api/api_urls.dart';
 import '../../constants/constants.dart';
+import '../../constants/utils.dart';
 import '../../models/store/banner_model.dart';
 import '../../models/store/product_model.dart';
 import '../../styles/styles.dart';
+import '../orders/display_order_details.dart';
 import '../profile/profile.dart';
+import 'order_details/cart_details.dart';
 
 class StoreScreen extends StatefulWidget {
   const StoreScreen({Key? key}) : super(key: key);
@@ -61,7 +64,11 @@ class _StoreScreenState extends State<StoreScreen> {
             ),
           ),
           IconButton(
-            onPressed: () {},
+            onPressed: () async{
+              await getCart().then((cart){
+                Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
+              });
+            },
             icon: const Icon(Icons.shopping_cart, color: black, size: 20),
           ),
           IconButton(
@@ -172,9 +179,12 @@ class _StoreScreenState extends State<StoreScreen> {
                               Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                      builder: (context) =>
-                                          ProductDetailsScreen(
-                                              prodRequests.data[index])));
+                                    builder: (context) =>
+                                      ProductDetailsScreen(
+                                        prodRequests.data[index]
+                                      )
+                                  )
+                              );
                             },
                             child: Container(
                               // padding: const EdgeInsets.all(5),
@@ -187,7 +197,6 @@ class _StoreScreenState extends State<StoreScreen> {
                                       ? DecorationImage(
                                           image: NetworkImage(
                                               Constants.baseMediaURL + prodRequests.data[index].images[0]
-
                                               // "https://cdn.pixabay.com/photo/2015/04/23/22/00/tree-736885__480.jpg"
                                               ),
                                           fit: BoxFit.cover)

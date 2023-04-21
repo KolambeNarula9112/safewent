@@ -9,7 +9,9 @@ import '../../api/api_calls.dart';
 import '../../api/api_urls.dart';
 
 import '../../constants/constants.dart';
+import '../../constants/utils.dart';
 import '../profile/profile.dart';
+import '../store/order_details/cart_details.dart';
 
 class BloodScreen extends StatefulWidget {
   const BloodScreen({Key? key}) : super(key: key);
@@ -51,8 +53,11 @@ class _BloodScreenState extends State<BloodScreen> {
             ),
           ),
           IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.shopping_cart, color: black, size: 20),
+            onPressed: () async{
+              await getCart().then((cart){
+                Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
+              });
+            },            icon: const Icon(Icons.shopping_cart, color: black, size: 20),
           ),
           IconButton(
             onPressed: () {

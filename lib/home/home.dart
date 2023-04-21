@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:circle_bottom_navigation_bar/circle_bottom_navigation_bar.dart';
 import 'package:circle_bottom_navigation_bar/widgets/tab_data.dart';
 import 'package:flutter/material.dart';
@@ -160,14 +161,10 @@ class _HomeState extends State<Home> {
       // ),
       bottomNavigationBar: CircleBottomNavigationBar(
         initialSelection: homeIndex,
-        barHeight: 100,
-        // barHeight: MediaQuery.of(context).viewPadding.bottom > 0 ? 67 : 10.h,
-        // arcHeight: MediaQuery.of(context).viewPadding.bottom > 0 ? 67 : 10.h,
-        // itemTextOff: MediaQuery.of(context).viewPadding.bottom > 0 ? 0 : 1,
-        // itemTextOn: MediaQuery.of(context).viewPadding.bottom > 0 ? 0 : 1,
-        circleSize: 75.0,
+        barHeight: Platform.isAndroid ? 80 : 100,
+        circleSize: 50.0,
         circleOutline: 0,
-        arcWidth: 50,
+        arcWidth: 60,
         blurShadowRadius: 50.0,
         circleColor: primary1,
         activeIconColor: white,

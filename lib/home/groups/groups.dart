@@ -3,8 +3,11 @@ import 'package:flutter_svg/svg.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:softwent/home/groups/group_details.dart';
 
+import '../../constants/utils.dart';
+import '../../food.dart';
 import '../../styles/styles.dart';
 import '../profile/profile.dart';
+import '../store/order_details/cart_details.dart';
 
 class GroupsScreen extends StatefulWidget {
   const GroupsScreen({Key? key}) : super(key: key);
@@ -49,10 +52,14 @@ class _GroupsScreenState extends State<GroupsScreen> {
               ),
             ),
             IconButton(
-              onPressed: () {
-                setState(() {
-                  n = 0;
-                });
+              onPressed: () async{
+
+                  await getCart().then((cart){
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
+                  });
+                // setState(() {
+                //   n = 0;
+                // });
               },
               icon: const Icon(Icons.shopping_cart, color: black, size: 20),
             ),
@@ -134,7 +141,12 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   );
                 }),
         floatingActionButton: FloatingActionButton.extended(
-          onPressed: () {},
+          onPressed: () {
+            Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (context) => FoodScreen()));
+          },
           backgroundColor: primary1,
           elevation: 0,
           label: Text(

@@ -8,9 +8,11 @@ import 'package:softwent/models/vehicles/vehicle_model_model.dart';
 import 'package:softwent/models/vehicles/vehicle_type_model.dart';
 
 import '../../api/api_calls.dart';
+import '../../constants/utils.dart';
 import '../../models/vehicles/user_vehicle.dart';
 import '../../styles/styles.dart';
 import '../profile/profile.dart';
+import '../store/order_details/cart_details.dart';
 import 'add_vehicle.dart';
 
 class VehicleScreen extends StatefulWidget {
@@ -67,7 +69,11 @@ class _VehicleScreenState extends State<VehicleScreen> {
               ),
             ),
             IconButton(
-              onPressed: () {},
+              onPressed: () async{
+                await getCart().then((cart){
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
+                });
+              },
               icon: const Icon(Icons.shopping_cart, color: black, size: 20),
             ),
             IconButton(

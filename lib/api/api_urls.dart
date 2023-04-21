@@ -26,3 +26,7 @@ const String vehicleModelURL = 'api/vehiclemodel';
 //CART
 const String cartURL = 'api/cart';
 const String wishlistURL = 'api/wishlist';
+const String addressesURL = 'api/address';
+
+//TRANSACTION
+const String transactionURL = 'api/transaction';

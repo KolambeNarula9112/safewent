@@ -4,10 +4,14 @@ import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
-import 'package:softwent/home/store/order_details/order_details.dart';
+import 'package:softwent/constants/utils.dart';
+import 'package:softwent/home/store/order_details/cart_details.dart';
 import 'package:softwent/styles/styles.dart';
 
 import '../../api/api_calls.dart';
+import '../../api/api_urls.dart';
+import '../../constants/constants.dart';
+import '../../models/store/cart_model.dart';
 import '../../models/store/product_model.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
@@ -19,6 +23,9 @@ class ProductDetailsScreen extends StatefulWidget {
 }
 
 class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
+
+  late CartModel updatedCart;
+
   String getAverageReview(Product prod) {
     double val = 0;
     for (int i = 0; i < prod.reviews.length; i++) {
@@ -31,6 +38,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -51,13 +59,19 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         ),
         actions: [
           IconButton(
-              onPressed: () {},
+              onPressed: () {
+                Constants.show();
+              },
               icon: const Icon(
                 Icons.favorite_border,
                 color: gray1,
               )),
           IconButton(
-            onPressed: () {},
+            onPressed: () async{
+              await getCart().then((cart){
+                Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
+              });
+            },
             icon: const Icon(Icons.shopping_cart, color: black, size: 20),
           ),
         ],
@@ -252,61 +266,170 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             ),
           ),
           // const Spacer(),
-          Container(
-            // height: 8.h,
-            width: 100.w,
-            decoration: const BoxDecoration(color: white, boxShadow: [
-              BoxShadow(color: gray8, offset: Offset(0, -8), blurRadius: 72)
-            ]),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                const SizedBox(
-                  width: 20,
-                ),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () {},
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: primary7,
-                      shape: const StadiumBorder(),
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      elevation: 0,
+          // Container(
+          //   // height: 8.h,
+          //   width: 100.w,
+          //   decoration: const BoxDecoration(color: white, boxShadow: [
+          //     BoxShadow(color: gray8, offset: Offset(0, -8), blurRadius: 72)
+          //   ]),
+          //   child: Row(
+          //     crossAxisAlignment: CrossAxisAlignment.center,
+          //     mainAxisSize: MainAxisSize.max,
+          //     children: [
+          //       const SizedBox(
+          //         width: 20,
+          //       ),
+          //       // Expanded(
+          //       //   child: ElevatedButton(
+          //       //     onPressed: () {},
+          //       //     style: ElevatedButton.styleFrom(
+          //       //       backgroundColor: primary7,
+          //       //       shape: const StadiumBorder(),
+          //       //       padding: const EdgeInsets.symmetric(vertical: 10),
+          //       //       elevation: 0,
+          //       //     ),
+          //       //     child: Text('Add to Cart',
+          //       //         style: normalTextBold.copyWith(color: primary1)),
+          //       //   ),
+          //       // ),
+          //       // const SizedBox(
+          //       //   width: 20,
+          //       // ),
+          //       Expanded(
+          //         child: ElevatedButton(
+          //             onPressed: () {
+          //               Navigator.push(
+          //                   context,
+          //                   MaterialPageRoute(
+          //                       builder: (context) =>
+          //                           const OrderDetailsScreen()));
+          //             },
+          //             style: ElevatedButton.styleFrom(
+          //               backgroundColor: primary1,
+          //               shape: const StadiumBorder(),
+          //               padding: const EdgeInsets.symmetric(vertical: 10),
+          //               textStyle: normalTextBold.copyWith(color: white),
+          //               elevation: 0,
+          //             ),
+          //             child: const Text('Buy Now')),
+          //       ),
+          //       const SizedBox(
+          //         width: 20,
+          //       ),
+          //     ],
+          //   ),
+          // ),
+        ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          FloatingActionButton.extended(
+            backgroundColor: primary7,
+            elevation: 0,
+            onPressed: () async {
+              // Constants.show();
+              await addToCart().then((added) {
+                if (added){
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                          'Product added to cart.'),
+                      backgroundColor: success1,
                     ),
-                    child: Text('Add to Cart',
-                        style: normalTextBold.copyWith(color: primary1)),
-                  ),
-                ),
-                const SizedBox(
-                  width: 20,
-                ),
-                Expanded(
-                  child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) =>
-                                    const OrderDetailsScreen()));
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: primary1,
-                        shape: const StadiumBorder(),
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        textStyle: normalTextBold.copyWith(color: white),
-                        elevation: 0,
-                      ),
-                      child: const Text('Buy Now')),
-                ),
-                const SizedBox(
-                  width: 20,
-                ),
-              ],
-            ),
+                  );
+                }
+                else{
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                          'Something went Wrong. Product could not be added to cart.'),
+                      backgroundColor: cancel1,
+                    ),
+                  );
+                }
+              });
+            },
+            label: Text('Add to Cart',style: normalTextBold.copyWith(color: primary1)),
+          ),
+          FloatingActionButton.extended(
+            backgroundColor: primary1,
+            elevation: 0,
+            onPressed: () async {
+              await addToCart().then((added) {
+                if (added){
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) =>
+                          CartDetailsScreen(cart: updatedCart)
+                      )
+                  );
+                }
+                else{
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                          'Something went Wrong. Product could not be added to cart.'),
+                      backgroundColor: cancel1,
+                    ),
+                  );
+                }
+              });
+            },
+            label: Text('Buy Now',style: normalTextBold.copyWith(color: white)),
           ),
         ],
       ),
     );
+  }
+
+  Future<bool> addToCart() async {
+    CartModel cart = await getCart();
+
+    Map<String,dynamic> updateCartBody = {
+      'userid' : Constants.userIDVal,
+      'products' : List.generate(cart.data.products.length, (index) {
+        return {
+          'id' : cart.data.products[index].id,
+          'qty' : cart.data.products[index].qty,
+          'updatedAt' : cart.data.products[index].updatedAt.toString()
+        };
+      })
+    };
+    bool isProductPresent = false;
+
+    for (int i = 0; i < updateCartBody['products'].length; i++){
+      if (updateCartBody['products'][i]['id'] == widget.product.id){
+        isProductPresent = true;
+        updateCartBody['products'][i]['qty'] = (int.tryParse(updateCartBody['products'][i]['qty'])! + 1 ).toString();
+        updateCartBody['products'][i]['updatedAt'] = DateTime.now().toString();
+        break;
+      }
+    }
+
+    if (!isProductPresent){
+      updateCartBody['products'].add({
+        'id' : widget.product.id,
+        'qty' : '1',
+        'updatedAt' : DateTime.now().toString(),
+      });
+    }
+
+    APICalls apiCalls = APICalls(
+      path: cartURL,
+      body: updateCartBody,
+    );
+    try{
+      Map<String,dynamic>? response = await apiCalls.postData();
+      print('add cart response : $response');
+      updatedCart = CartModel.fromJSON(json: response!);
+      return updatedCart.status == 'Success';
+    }
+    catch (e) {
+      print('Exception while calling ADD TO CART API: $e');
+      return false;
+    }
   }
 }
