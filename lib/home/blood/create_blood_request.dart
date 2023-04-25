@@ -3,10 +3,14 @@ import 'package:intl/intl.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:softwent/api/api_urls.dart';
 import 'package:softwent/home/blood/blood_request_created.dart';
+import 'package:softwent/home/blood/pick_location.dart';
+import 'package:softwent/home/blood/pick_map_location.dart';
 import 'package:softwent/models/blood/create_blood_request_model.dart';
-
 import '../../api/api_calls.dart';
 import '../../styles/styles.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+// import 'package:location_picker_flutter_map/location_picker_flutter_map.dart';
+
 
 class CreateBloodRequestScreen extends StatefulWidget {
   const CreateBloodRequestScreen({Key? key}) : super(key: key);
@@ -20,6 +24,7 @@ class _CreateBloodRequestScreenState extends State<CreateBloodRequestScreen> {
   TextEditingController msg = TextEditingController();
   String latitude = '';
   String longitude = '';
+  var location;
 
   late CreateBloodRequestModel createBloodRequestModel;
 
@@ -122,13 +127,28 @@ class _CreateBloodRequestScreenState extends State<CreateBloodRequestScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Select',
+                    Text(
+                      latitude == '' || longitude == ''
+                          ? 'Select'
+                          : 'LAT: $latitude LNG:$longitude',
                       style: smallTextRegular,
                     ),
                     IconButton(
                       icon: const Icon(Icons.gps_fixed),
-                      onPressed: (){},
+                      onPressed: ()async {
+                        // Navigator.push(context, MaterialPageRoute(builder: (context) => PickLocationScreen()));
+                        await Navigator.push(
+                            context, MaterialPageRoute(
+                            builder: (context) => MapLocationPickerScreen())
+                        ).then((location) {
+                          if (location!=null){
+                            setState(() {
+                              longitude = (location.result.geometry?.location.lng).toString();
+                              latitude = (location.result.geometry?.location.lat).toString();
+                            });
+                          }
+                        });
+                      },
                     ),
                   ],
                 ),
@@ -144,7 +164,7 @@ class _CreateBloodRequestScreenState extends State<CreateBloodRequestScreen> {
         onPressed: () async {
           await checkCreateBloodRequest().then((bloodRequestCreated){
             if (bloodRequestCreated){
-              Navigator.push(context, MaterialPageRoute(builder: (context) => const BloodRequestCreated()));
+              Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const BloodRequestCreated()));
             }
           });
         },

@@ -17,22 +17,24 @@ class CheckoutScreen extends StatefulWidget {
     required this.shippingCost,
     required this.discount,
     required this.productsList,
+    required this.address,
   }) : super(key: key);
 
   final int amount;
   final int shippingCost;
   final int discount;
   final List<String> productsList;
+  final String address;
 
   @override
   State<CheckoutScreen> createState() => _CheckoutScreenState();
 }
 
-
 class _CheckoutScreenState extends State<CheckoutScreen> {
 
   late Razorpay _razorpay;
 
+  String transactionID = '';
 
   @override
   void initState() {
@@ -48,13 +50,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     print("paymentId : ${response.paymentId}");
     print("orderID: ${response.orderId}");
     print("signature: ${response.signature}");
-    await clearCart().then((cleared) {
-      if (cleared){
-        ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Order Confirmed. Payment Recieved. Cart Cleared'), backgroundColor: cancel1,));
-        Navigator.pop(context);
+    await createOrder().then((orderCreated) async{
+      if(orderCreated){
+        await clearCart().then((cleared) {
+          if (cleared){
+            ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Order Confirmed. Payment Recieved. Cart Cleared'), backgroundColor: cancel1,));
+            Navigator.pop(context);
+            Navigator.pop(context);
+          }
+        });
       }
+
     });
+
   }
 
   void _handlePaymentError(PaymentFailureResponse response) {
@@ -142,8 +151,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: primary1,
         onPressed: () async{
-          await createTransaction(total: total).then((transactionCreated)async {
-            if (transactionCreated){
+          await createTransaction(total: total).then((trxID)async {
+            if (trxID != ''){
+
+              transactionID = trxID;
+              print('transactionID: $transactionID');
+
               // ScaffoldMessenger.of(context).showSnackBar(
               //     const SnackBar(
               //       content: Text('Transaction Request Created Successfully'),
@@ -152,7 +165,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               // );
 
               await opencheck(total);
-
               // Navigator.push(context, MaterialPageRoute(builder: (context) => OrderPlacedScreen()));
             }else{
               ScaffoldMessenger.of(context).showSnackBar(
@@ -187,6 +199,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
     print('razorpay opencheck response : ${response.body}');
     print('razorpay opencheck statuscode : ${response.statusCode}');
+
     var datarespose = jsonDecode(response.body);
 
     if (response.statusCode == 200) {
@@ -218,7 +231,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
   }
 
-  Future<bool> createTransaction({required int total, String couponCode = ''}) async{
+  Future<String> createTransaction({required int total, String couponCode = ''}) async{
     Map<String,dynamic> createTransactionbody;
     if (couponCode.isNotEmpty){
       createTransactionbody = {
@@ -235,15 +248,33 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     APICalls apiCalls = APICalls(path: transactionURL, body: createTransactionbody);
     try{
       var response = await apiCalls.postData();
-      print('CREATE TRANSACTION RESPONSE: $response');
-      if (response?.isNotEmpty??false){
-        return response!['status'] == 'Success';
+      print('CREATE TRANSACTION RESPONSE: ${response!['data']['_id']}');
+      if (response.isNotEmpty??false){
+        print('1');
+        if (response.containsKey('data')){
+          print(2);
+          if (response['data'] != null){
+            print(3);
+            if (response['data'].containsKey('_id')) {
+              print(4);
+              if (response['data']['_id'] != null) {
+                print(5);
+                return response['data']['_id'];
+              }
+              return '';
+            }
+            return '';
+          }
+          return '';
+        }
+        return '';
       }
+      return '';
     }
     catch(e){
-      print('Exception while calling ADD ADDRESS API : $e');
+      print('Exception while calling CREATE TRANSACTION API : $e');
     }
-    return false;
+    return '';
   }
 
   Future<bool> clearCart()async {
@@ -266,5 +297,29 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       print('Exception while calling ADD TO CART API: $e');
     }
     return cleared;
+  }
+
+  Future<bool> createOrder()async {
+    bool orderCreated = false;
+    Map<String,dynamic> body = {
+      'productList':widget.productsList,
+      'transactionid': transactionID,
+      'orderAmount': widget.amount.toString(),
+      'shippingAddressId': widget.address,
+    };
+    APICalls apiCalls = APICalls(path: orderURL, body: body);
+    try{
+      var response = await apiCalls.postData();
+      print('CREATE ORDER RESPONSE : $response');
+
+      if (response!= null && response.isNotEmpty){
+        orderCreated = response['status'] == 'Success';
+      }
+
+    }catch(e){
+      print('CREATE ORDER ERROR: $e');
+    }
+
+    return orderCreated;
   }
 }

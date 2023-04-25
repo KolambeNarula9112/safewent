@@ -14,6 +14,7 @@ import '../../styles/styles.dart';
 import '../orders/display_order_details.dart';
 import '../profile/profile.dart';
 import 'order_details/cart_details.dart';
+import 'package:badges/badges.dart' as badges;
 
 class StoreScreen extends StatefulWidget {
   const StoreScreen({Key? key}) : super(key: key);
@@ -63,13 +64,19 @@ class _StoreScreenState extends State<StoreScreen> {
               size: 20,
             ),
           ),
-          IconButton(
-            onPressed: () async{
-              await getCart().then((cart){
-                Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
-              });
-            },
-            icon: const Icon(Icons.shopping_cart, color: black, size: 20),
+          badges.Badge(
+            showBadge: Constants.itemsInCart > 0,
+            position: badges.BadgePosition.topEnd(top: 0, end: 0),
+            badgeContent: Text(Constants.itemsInCart.toString(), style: TextStyle(color: white),),
+            child: IconButton(
+              onPressed: () async{
+                await getCart().then((cart){
+                  Constants.itemsInCart = cart.data.products.length;
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
+                });
+              },
+              icon: const Icon(Icons.shopping_cart, color: black, size: 20),
+            ),
           ),
           IconButton(
             onPressed: () {

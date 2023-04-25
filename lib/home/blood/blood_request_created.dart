@@ -34,10 +34,14 @@ class BloodRequestCreated extends StatelessWidget {
               ),
               SizedBox(height: 5.h,),
               const Text("Blood Request Created", style: normalTextSemiBold,),
-              Text('Your request for A+ blood group required is created successfully', style: smallTextMedium.copyWith(color: gray4), textAlign: TextAlign.center,),
+              Text(
+                'Your request is created successfully',
+                style: smallTextMedium.copyWith(color: gray4),
+                textAlign: TextAlign.center,
+              ),
               const Spacer(),
               ElevatedButton(
-                  onPressed: (){},
+                  onPressed: (){Navigator.pop(context);},
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primary1,
                     shape: const StadiumBorder(),
@@ -45,7 +49,7 @@ class BloodRequestCreated extends StatelessWidget {
                     textStyle: normalTextBold.copyWith(color: white),
                     minimumSize: const Size.fromHeight(60),
                   ),
-                  child: const Text('Continue')
+                  child: const Text('Continue'),
               ),
             ],
           ),

@@ -165,6 +165,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: normalTextSemiBold,
                 ),
                 trailing: const Icon(Icons.chevron_right),
+                onTap: (){
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const MyOrdersScreen()));
+                },
               ),
               const Divider(
                 thickness: 1,

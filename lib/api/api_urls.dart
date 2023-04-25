@@ -30,3 +30,9 @@ const String addressesURL = 'api/address';
 
 //TRANSACTION
 const String transactionURL = 'api/transaction';
+
+//ORDER
+const String orderURL = 'api/order';    //create order, get orders, update Orders
+const String myOrderURL = 'api/myorders';   //get MY Orders
+const String cancelOrderURL = 'api/cancelorder';
+

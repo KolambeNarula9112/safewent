@@ -3,11 +3,14 @@ import 'package:flutter_svg/svg.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:softwent/home/groups/group_details.dart';
 
+import '../../constants/constants.dart';
 import '../../constants/utils.dart';
 // import '../../food.dart';
 import '../../styles/styles.dart';
 import '../profile/profile.dart';
 import '../store/order_details/cart_details.dart';
+import 'package:badges/badges.dart' as badges;
+
 
 class GroupsScreen extends StatefulWidget {
   const GroupsScreen({Key? key}) : super(key: key);
@@ -51,17 +54,19 @@ class _GroupsScreenState extends State<GroupsScreen> {
                 size: 20,
               ),
             ),
-            IconButton(
-              onPressed: () async{
-
+            badges.Badge(
+              showBadge: Constants.itemsInCart > 0,
+              position: badges.BadgePosition.topEnd(top: 0, end: 0),
+              badgeContent: Text(Constants.itemsInCart.toString(), style: TextStyle(color: white),),
+              child: IconButton(
+                onPressed: () async{
                   await getCart().then((cart){
+                    Constants.itemsInCart = cart.data.products.length;
                     Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
                   });
-                // setState(() {
-                //   n = 0;
-                // });
-              },
-              icon: const Icon(Icons.shopping_cart, color: black, size: 20),
+                },
+                icon: const Icon(Icons.shopping_cart, color: black, size: 20),
+              ),
             ),
             IconButton(
               onPressed: () {

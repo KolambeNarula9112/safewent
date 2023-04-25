@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:google_static_maps_controller/google_static_maps_controller.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:softwent/models/blood/blood_request_model.dart';
 import 'package:softwent/home/blood/create_blood_request.dart';
@@ -13,6 +14,8 @@ import '../../constants/constants.dart';
 import '../../constants/utils.dart';
 import '../profile/profile.dart';
 import '../store/order_details/cart_details.dart';
+import 'package:badges/badges.dart' as badges;
+
 
 class BloodScreen extends StatefulWidget {
   const BloodScreen({Key? key}) : super(key: key);
@@ -53,12 +56,19 @@ class _BloodScreenState extends State<BloodScreen> {
               size: 20,
             ),
           ),
-          IconButton(
-            onPressed: () async{
-              await getCart().then((cart){
-                Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
-              });
-            },            icon: const Icon(Icons.shopping_cart, color: black, size: 20),
+          badges.Badge(
+            showBadge: Constants.itemsInCart > 0,
+            position: badges.BadgePosition.topEnd(top: 0, end: 0),
+            badgeContent: Text(Constants.itemsInCart.toString(), style: TextStyle(color: white),),
+            child: IconButton(
+              onPressed: () async{
+                await getCart().then((cart){
+                  Constants.itemsInCart = cart.data.products.length;
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
+                });
+              },
+              icon: const Icon(Icons.shopping_cart, color: black, size: 20),
+            ),
           ),
           IconButton(
             onPressed: () {
@@ -233,6 +243,25 @@ class _BloodScreenState extends State<BloodScreen> {
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(15),
                                       color: Colors.brown[(index + 1) * 100],
+                                    ),
+                                    child: StaticMap(
+                                      googleApiKey: 'AIzaSyBZFBvf9kj1_V5z1O9hGxFVwfhk9tYp5rs',
+                                      width: 80.w,
+                                      height: 20.h,
+                                      zoom: 10,
+                                      markers: [
+                                        Marker(
+                                          color: primary1,
+                                          locations: [
+                                            Location(
+                                                // 28.006618, 77.500901
+                                                double.tryParse(bloodRequests.data[index].locationLatitude)??28.006618,
+                                                double.tryParse(bloodRequests.data[index].locationLongitude)??77.500901,
+                                            ),
+                                          ],
+
+                                        ),
+                                      ],
                                     ),
                                   ),
                                   const Divider(),

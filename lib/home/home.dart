@@ -14,6 +14,7 @@ import 'package:softwent/home/vehicle/vehicle.dart';
 
 import '../api/api_calls.dart';
 import '../constants/constants.dart';
+import '../constants/utils.dart';
 import '../main.dart';
 import '../styles/styles.dart';
 
@@ -162,7 +163,9 @@ class _HomeState extends State<Home> {
       //   ],
       // ),
       bottomNavigationBar: CurvedNavigationBar(
-        backgroundColor: gray10,
+        animationDuration: const Duration(milliseconds: 250),
+        backgroundColor: Colors.transparent,
+        buttonBackgroundColor: primary1,
         color: primary1,
         height: 70,
         items: [
@@ -211,23 +214,9 @@ class _HomeState extends State<Home> {
   ];
 
   Future<void> fetchCart() async {
-    APICalls apiCalls = APICalls(path: cartURL, body: {"_id": Constants.userIDVal});
-
-    try {
-      var response = await apiCalls.getData();
-      // print('token ${MyApp.token}');
-      // print('getBloodRequestsResponse:  $response');
-      if (response != null) {
-        print(response);
-        // bannerRequests = BannerRequests.fromJSON(json: response);
-        // print('blood requests ${bloodRequests.data.length}');
-        // print(bloodRequests.status);
-        // print(bloodRequests.data);
-
-      }
-    } catch (e) {
-      print('Exception while calling GET CART API: $e');
-    }
+    await getCart().then((cart){
+      Constants.itemsInCart = cart.data.products.length;
+    });
     if (mounted) {
       setState(() {
         cartFetched = true;

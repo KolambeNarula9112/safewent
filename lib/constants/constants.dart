@@ -38,6 +38,7 @@ class Constants {
   static String countryCodeVal = '';
   static String bloodGroupVal = 'Select Blood Group';
   static String userIDVal = '';
+  static int itemsInCart = 0;
 
   static const String email = "email";
   static const String profilePic = "profilePic";

@@ -217,7 +217,19 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
                   ElevatedButton(
                     onPressed: () async {
                       Constants.show();
-                      await updateSOSDetails().then((value) => print(value));
+                      await updateSOSDetails().then((value) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              value
+                              ? 'SOS Details Updated Successfully.'
+                              : 'Something Went Wrong. Could not Update SOS Details.',
+                            ),
+                            backgroundColor: value ? success1 : cancel1,
+                          ),
+                        );
+                        Navigator.pop(context);
+                      });
                     },
                     style: ElevatedButton.styleFrom(
                       shape: const StadiumBorder(),
@@ -285,7 +297,11 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
                               Icons.remove_circle,
                               color: cancel1,
                             ),
-                            onPressed: () {},
+                            onPressed: () {
+                              setState((){
+                                sosContacts.contact.removeAt(i);
+                              });
+                            },
                           ),
                         );
                       },

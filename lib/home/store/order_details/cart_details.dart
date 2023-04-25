@@ -274,6 +274,7 @@ class _CartDetailsScreenState extends State<CartDetailsScreen> {
             productsList: List.generate(widget.cart.data.products.length, (index) {
               return widget.cart.data.products[index].id;
             }),
+            address: selectedAddress.id,
           )));
         },
         label : Text('Checkout', style: normalTextBold.copyWith(color: white),),

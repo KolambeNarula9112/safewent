@@ -13,6 +13,9 @@ import '../../api/api_urls.dart';
 import '../../constants/constants.dart';
 import '../../models/store/cart_model.dart';
 import '../../models/store/product_model.dart';
+import 'package:badges/badges.dart' as badges;
+
+
 
 class ProductDetailsScreen extends StatefulWidget {
   Product product;
@@ -66,14 +69,21 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 Icons.favorite_border,
                 color: gray1,
               )),
-          IconButton(
-            onPressed: () async{
-              await getCart().then((cart){
-                Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
-              });
-            },
-            icon: const Icon(Icons.shopping_cart, color: black, size: 20),
+          badges.Badge(
+            showBadge: Constants.itemsInCart > 0,
+            position: badges.BadgePosition.topEnd(top: 0, end: 0),
+            badgeContent: Text(Constants.itemsInCart.toString(), style: TextStyle(color: white),),
+            child: IconButton(
+              onPressed: () async{
+                await getCart().then((cart){
+                  Constants.itemsInCart = cart.data.products.length;
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
+                });
+              },
+              icon: const Icon(Icons.shopping_cart, color: black, size: 20),
+            ),
           ),
+          SizedBox(width: 10,),
         ],
       ),
       backgroundColor: white,
@@ -332,6 +342,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               // Constants.show();
               await addToCart().then((added) {
                 if (added){
+                  setState(() {});
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text(
@@ -425,6 +436,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       Map<String,dynamic>? response = await apiCalls.postData();
       print('add cart response : $response');
       updatedCart = CartModel.fromJSON(json: response!);
+      Constants.itemsInCart = updatedCart.data.products.length;
       return updatedCart.status == 'Success';
     }
     catch (e) {

@@ -8,12 +8,14 @@ import 'package:softwent/models/vehicles/vehicle_model_model.dart';
 import 'package:softwent/models/vehicles/vehicle_type_model.dart';
 
 import '../../api/api_calls.dart';
+import '../../constants/constants.dart';
 import '../../constants/utils.dart';
 import '../../models/vehicles/user_vehicle.dart';
 import '../../styles/styles.dart';
 import '../profile/profile.dart';
 import '../store/order_details/cart_details.dart';
 import 'add_vehicle.dart';
+import 'package:badges/badges.dart' as badges;
 
 class VehicleScreen extends StatefulWidget {
   const VehicleScreen({Key? key}) : super(key: key);
@@ -59,6 +61,7 @@ class _VehicleScreenState extends State<VehicleScreen> {
           title: Text('VEHICLES', style: heading5.copyWith(color: primary1)),
           automaticallyImplyLeading: false,
           elevation: 0,
+
           actions: [
             IconButton(
               onPressed: () {},
@@ -68,14 +71,21 @@ class _VehicleScreenState extends State<VehicleScreen> {
                 size: 20,
               ),
             ),
-            IconButton(
-              onPressed: () async{
-                await getCart().then((cart){
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
-                });
-              },
-              icon: const Icon(Icons.shopping_cart, color: black, size: 20),
+            badges.Badge(
+              showBadge: Constants.itemsInCart > 0,
+              position: badges.BadgePosition.topEnd(top: 0, end: 0),
+              badgeContent: Text(Constants.itemsInCart.toString(), style: TextStyle(color: white),),
+              child: IconButton(
+                onPressed: () async{
+                  await getCart().then((cart){
+                    Constants.itemsInCart = cart.data.products.length;
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
+                  });
+                },
+                icon: const Icon(Icons.shopping_cart, color: black, size: 20),
+              ),
             ),
+
             IconButton(
               onPressed: () {
                 Navigator.push(
