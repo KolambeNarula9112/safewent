@@ -27,7 +27,11 @@ class MyApp extends StatelessWidget {
           theme: ThemeData(
             primarySwatch: Colors.green,
           ),
-          home: const Splash()),
+          home: const Splash(),
+        routes: {
+            '/login' : (context) => const LoginPage(),
+        },
+      ),
     );
   }
 }
@@ -41,31 +45,31 @@ class Splash extends StatefulWidget {
 
 class _SplashState extends State<Splash> {
   Future<void> isLoggedIn() async {
-    SharedPreferences _prefs = await SharedPreferences.getInstance();
+    SharedPreferences prefs = await SharedPreferences.getInstance();
 
-    if (_prefs.containsKey(Constants.token)){
-      Constants.tokenVal = _prefs.getString(Constants.token)!;
+    if (prefs.containsKey(Constants.token)){
+      Constants.tokenVal = prefs.getString(Constants.token)!;
     }
-    if (_prefs.containsKey(Constants.name)){
-      Constants.nameVal = _prefs.getString(Constants.name)!;
+    if (prefs.containsKey(Constants.name)){
+      Constants.nameVal = prefs.getString(Constants.name)!;
     }
-    if (_prefs.containsKey(Constants.countryCode)){
-      Constants.countryCodeVal = _prefs.getString(Constants.countryCode)!;
+    if (prefs.containsKey(Constants.countryCode)){
+      Constants.countryCodeVal = prefs.getString(Constants.countryCode)!;
     }
-    if (_prefs.containsKey(Constants.email)){
-      Constants.emailVal = _prefs.getString(Constants.email)!;
+    if (prefs.containsKey(Constants.email)){
+      Constants.emailVal = prefs.getString(Constants.email)!;
     }
-    if (_prefs.containsKey(Constants.bloodGroup)){
-      Constants.bloodGroupVal = _prefs.getString(Constants.bloodGroup)!;
+    if (prefs.containsKey(Constants.bloodGroup)){
+      Constants.bloodGroupVal = prefs.getString(Constants.bloodGroup)!;
     }
-    if (_prefs.containsKey(Constants.profilePic)){
-      Constants.profilePicVal = _prefs.getString(Constants.profilePic)!;
+    if (prefs.containsKey(Constants.profilePic)){
+      Constants.profilePicVal = prefs.getString(Constants.profilePic)!;
     }
-    if (_prefs.containsKey(Constants.phone)){
-      Constants.phoneVal = _prefs.getString(Constants.phone)!;
+    if (prefs.containsKey(Constants.phone)){
+      Constants.phoneVal = prefs.getString(Constants.phone)!;
     }
-    if (_prefs.containsKey(Constants.userID)){
-      Constants.userIDVal = _prefs.getString(Constants.userID)!;
+    if (prefs.containsKey(Constants.userID)){
+      Constants.userIDVal = prefs.getString(Constants.userID)!;
     }
 
     if (Constants.tokenVal.isEmpty) {

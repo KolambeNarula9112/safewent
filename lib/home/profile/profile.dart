@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:softwent/home/orders/my_orders.dart';
 import 'package:softwent/home/profile/edit_profile.dart';
 
@@ -287,6 +288,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: normalTextSemiBold.copyWith(color: cancel1),
                 ),
                 trailing: const Icon(Icons.chevron_right),
+                onTap: ()async{
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  await prefs.clear().then((value)  {
+                    if(value){
+                      Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => route.isFirst);
+                    }
+                  });
+                },
               ),
             ],
           ),

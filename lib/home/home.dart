@@ -9,6 +9,7 @@ import 'package:softwent/api/api_urls.dart';
 import 'package:softwent/home/blood/blood.dart';
 import 'package:softwent/home/groups/groups.dart';
 import 'package:softwent/home/scan/scan.dart';
+import 'package:softwent/home/scan/scanner.dart';
 import 'package:softwent/home/store/store.dart';
 import 'package:softwent/home/vehicle/vehicle.dart';
 
@@ -208,7 +209,8 @@ class _HomeState extends State<Home> {
   static const List<Widget> homePageScreens = [
     VehicleScreen(),
     GroupsScreen(),
-    ScanScreen(),
+    // ScanScreen(),
+    QRViewExample(),
     BloodScreen(),
     StoreScreen(),
   ];

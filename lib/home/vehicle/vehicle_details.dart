@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:softwent/home/vehicle/add_vehicle_document.dart';
 import 'package:softwent/models/vehicles/user_vehicle.dart';
 
 import '../../models/vehicles/vehicle_brand_model.dart';
@@ -240,7 +241,9 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {},
+        onPressed: () {
+          Navigator.push(context, MaterialPageRoute(builder: (context) => AddVehicleDocument()));
+        },
         label: Text(
           'Add Document',
           style: normalTextBold.copyWith(color: white),
