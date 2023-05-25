@@ -167,7 +167,7 @@ class _AddVehicleDocumentState extends State<AddVehicleDocument> {
                           ),
                         ),
                       ],
-                    )
+                    ),
                   ],
                 ),
               ],

@@ -36,3 +36,8 @@ const String orderURL = 'api/order';    //create order, get orders, update Order
 const String myOrderURL = 'api/myorders';   //get MY Orders
 const String cancelOrderURL = 'api/cancelorder';
 
+//REASONS
+const String reasonsURL = 'api/reasons';
+
+//SOS Call
+const String qrcodeSOSCallURL ='api/soscall';

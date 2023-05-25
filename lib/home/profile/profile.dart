@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -241,7 +243,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   'Terms & Conditions',
                   style: normalTextSemiBold,
                 ),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: IconButton(
+                  icon: Icon(Icons.chevron_right),
+                  onPressed: (){
+                    log(Constants.tokenVal);
+                  }
+                ),
               ),
               const Divider(
                 thickness: 1,

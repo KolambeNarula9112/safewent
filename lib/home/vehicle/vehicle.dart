@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:softwent/api/api_urls.dart';
+import 'package:softwent/home/vehicle/link_vehicle.dart';
 import 'package:softwent/home/vehicle/vehicle_details.dart';
 import 'package:softwent/models/vehicles/vehicle_brand_model.dart';
 import 'package:softwent/models/vehicles/vehicle_model_model.dart';
@@ -161,21 +162,32 @@ class _VehicleScreenState extends State<VehicleScreen> {
                             ),
                             const Spacer(),
                             PopupMenuButton<int>(
-                              onSelected: (int i) {
+                              onSelected: (int i) async {
                                 if (i == 0) {
                                   //view
                                   Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                        VehicleDetailsScreen(
+                                          userVehicleRequest.data[index],
+                                          vehicleTypeRequest,
+                                          vehicleBrandRequest,
+                                          vehicleModelRequest
+                                        )
+                                    )
+                                  );
+                                }
+                                else if (i == 1) {
+                                  //link qr
+                                  await Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                          builder: (context) =>
-                                              VehicleDetailsScreen(
-                                                  userVehicleRequest
-                                                      .data[index],
-                                                  vehicleTypeRequest,
-                                                  vehicleBrandRequest,
-                                                  vehicleModelRequest)));
-                                } else if (i == 1) {
-                                  //link qr
+                                          builder: (context) => const LinkVehicleScreen()
+                                      )
+                                  ).then((qrcode) {
+
+                                  });
                                 } else if (i == 2) {
                                   //link tracker
                                 } else if (i == 3) {
@@ -248,15 +260,9 @@ class _VehicleScreenState extends State<VehicleScreen> {
 
     try {
       var response = await apiCalls.getData();
-      // print('token ${MyApp.token}');
-      // print('getBloodRequestsResponse:  $response');
       if (response != null) {
-        print(response);
+        // print(response);
         userVehicleRequest = UserVehicleRequest.fromJSON(json: response);
-        // print('blood requests ${bloodRequests.data.length}');
-        // print(bloodRequests.status);
-        // print(bloodRequests.data);
-
       }
     } catch (e) {
       print('Exception while calling GET USER VEHICLE API: $e');
@@ -273,15 +279,9 @@ class _VehicleScreenState extends State<VehicleScreen> {
 
     try {
       var response = await apiCalls.getData();
-      // print('token ${MyApp.token}');
-      // print('getBloodRequestsResponse:  $response');
       if (response != null) {
-        print(response);
+        // print(response);
         vehicleTypeRequest = VehicleTypeRequest.fromJSON(json: response);
-        // print('blood requests ${bloodRequests.data.length}');
-        // print(bloodRequests.status);
-        // print(bloodRequests.data);
-
       }
     } catch (e) {
       print('Exception while calling GET VEHICLE TYPE API: $e');

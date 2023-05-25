@@ -4,6 +4,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
+import 'package:softwent/home/scan/scan_details.dart';
+
+import '../../api/api_calls.dart';
+import '../../models/sos/scan_result_sos_model.dart';
 
 class QRViewExample extends StatefulWidget {
   const QRViewExample({Key? key}) : super(key: key);
@@ -44,8 +48,10 @@ class _QRViewExampleState extends State<QRViewExample> {
                   Padding(
                     padding: const EdgeInsets.all(20),
                     child: result != null
-                        ? Text(
-                            'Barcode Type: ${describeEnum(result!.format)} Data: ${result!.code}'
+                        ? Flexible(
+                            child: Text(
+                              'Barcode Type: ${describeEnum(result!.format)} Data: ${result!.code}'
+                            ),
                           )
                         : const Text('Scan a code'),
                   ),
@@ -88,6 +94,9 @@ class _QRViewExampleState extends State<QRViewExample> {
       setState(() {
         result = scanData;
       });
+      if (result!.code!.startsWith('http://safewent.com/sos-call/')){
+        Navigator.push(context, MaterialPageRoute(builder: (context) => ScanDetailsScreen(qrcodeID: result!.code!.substring(29))));
+      }
     });
   }
 
@@ -105,4 +114,5 @@ class _QRViewExampleState extends State<QRViewExample> {
     controller?.dispose();
     super.dispose();
   }
+
 }
