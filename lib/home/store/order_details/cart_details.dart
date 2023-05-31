@@ -218,42 +218,42 @@ class _CartDetailsScreenState extends State<CartDetailsScreen> {
                         )
                   : const CircularProgressIndicator(),
               SizedBox(height: 2.h,),
-              const Text('Coupon Code', style: normalTextBold,),
-              SizedBox(height: 2.h,),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    width: 65.w,
-                    height: 5.h,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    decoration: BoxDecoration(
-                      color: background,
-                      border: Border.all(color: gray9, width: 1),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: TextField(
-                      style: smallTextMedium,
-                      decoration: InputDecoration(
-                        border: InputBorder.none,
-                        hintStyle: smallTextRegular.copyWith(color: gray3),
-                        hintText: 'Enter Coupon Code',
-                      ),
-                      keyboardType: TextInputType.emailAddress,
-                      onSubmitted: (s) {
-                      },
-                    ),
-                  ),
-                  ElevatedButton(
-                    onPressed:(){},
-                    style: ElevatedButton.styleFrom(
-                      shape: const StadiumBorder(),
-                      backgroundColor: primary1,
-                    ),
-                    child: Text('Add', style: normalTextBold.copyWith(color: white),),
-                  ),
-                ],
-              ),
+              // const Text('Coupon Code', style: normalTextBold,),
+              // SizedBox(height: 2.h,),
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //   children: [
+              //     Container(
+              //       width: 65.w,
+              //       height: 5.h,
+              //       padding: const EdgeInsets.symmetric(horizontal: 10),
+              //       decoration: BoxDecoration(
+              //         color: background,
+              //         border: Border.all(color: gray9, width: 1),
+              //         borderRadius: BorderRadius.circular(10),
+              //       ),
+              //       child: TextField(
+              //         style: smallTextMedium,
+              //         decoration: InputDecoration(
+              //           border: InputBorder.none,
+              //           hintStyle: smallTextRegular.copyWith(color: gray3),
+              //           hintText: 'Enter Coupon Code',
+              //         ),
+              //         keyboardType: TextInputType.emailAddress,
+              //         onSubmitted: (s) {
+              //         },
+              //       ),
+              //     ),
+              //     ElevatedButton(
+              //       onPressed:(){},
+              //       style: ElevatedButton.styleFrom(
+              //         shape: const StadiumBorder(),
+              //         backgroundColor: primary1,
+              //       ),
+              //       child: Text('Add', style: normalTextBold.copyWith(color: white),),
+              //     ),
+              //   ],
+              // ),
             ],
           ),
         ),

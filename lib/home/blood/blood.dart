@@ -56,20 +56,21 @@ class _BloodScreenState extends State<BloodScreen> {
               size: 20,
             ),
           ),
-          badges.Badge(
-            showBadge: Constants.itemsInCart > 0,
-            position: badges.BadgePosition.topEnd(top: 0, end: 0),
-            badgeContent: Text(Constants.itemsInCart.toString(), style: TextStyle(color: white),),
-            child: IconButton(
-              onPressed: () async{
-                await getCart().then((cart){
-                  Constants.itemsInCart = cart.data.products.length;
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
-                });
-              },
-              icon: const Icon(Icons.shopping_cart, color: black, size: 20),
+          if (Constants.itemsInCart > 0)
+            badges.Badge(
+              showBadge: Constants.itemsInCart > 0,
+              position: badges.BadgePosition.topEnd(top: 0, end: 0),
+              badgeContent: Text(Constants.itemsInCart.toString(), style: TextStyle(color: white),),
+              child: IconButton(
+                onPressed: () async{
+                  await getCart().then((cart){
+                    Constants.itemsInCart = cart.data.products.length;
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
+                  });
+                },
+                icon: const Icon(Icons.shopping_cart, color: black, size: 20),
+              ),
             ),
-          ),
           IconButton(
             onPressed: () {
               Navigator.push(
@@ -150,7 +151,7 @@ class _BloodScreenState extends State<BloodScreen> {
                               context,
                               MaterialPageRoute(
                                   builder: (context) =>
-                                      CreateBloodRequestScreen()));
+                                      CreateBloodRequestScreen(created : ()async {await getBloodRequests();})));
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: primary9,
@@ -165,7 +166,8 @@ class _BloodScreenState extends State<BloodScreen> {
                           color: primary1,
                         ),
                         label: Text('Request Blood',
-                            style: normalTextMedium.copyWith(color: primary1)),
+                            style: normalTextMedium.copyWith(color: primary1),
+                        ),
                       ),
                     ],
                   ),
@@ -203,10 +205,10 @@ class _BloodScreenState extends State<BloodScreen> {
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(16),
                                     ),
-                                    leading: CircleAvatar(
-                                      radius: 8.w,
-                                      backgroundColor: cancel3,
-                                    ),
+                                    // leading: CircleAvatar(
+                                    //   radius: 8.w,
+                                    //   backgroundColor: cancel3,
+                                    // ),
                                     title: Text(
                                       bloodRequests.data[index].user.name,
                                       style: smallTextSemiBold,
@@ -220,8 +222,14 @@ class _BloodScreenState extends State<BloodScreen> {
                                       onPressed: () {
                                         canLaunchUrl(Uri(
                                             scheme: 'tel',
-                                            path:
-                                                '${bloodRequests.data[index].user.countryCode}  ${bloodRequests.data[index].user.phone}'));
+                                            path: '${bloodRequests.data[index].user.countryCode}${bloodRequests.data[index].user.phone}')
+                                        ).then((value) {
+                                          if (value){
+                                            launchUrl(Uri(
+                                                scheme: 'tel',
+                                                path: '${bloodRequests.data[index].user.countryCode}${bloodRequests.data[index].user.phone}'));
+                                          }
+                                        });
                                       },
                                       style: ElevatedButton.styleFrom(
                                           backgroundColor: success5,

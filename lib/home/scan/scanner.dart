@@ -95,6 +95,7 @@ class _QRViewExampleState extends State<QRViewExample> {
         result = scanData;
       });
       if (result!.code!.startsWith('http://safewent.com/sos-call/')){
+        controller.stopCamera();
         Navigator.push(context, MaterialPageRoute(builder: (context) => ScanDetailsScreen(qrcodeID: result!.code!.substring(29))));
       }
     });

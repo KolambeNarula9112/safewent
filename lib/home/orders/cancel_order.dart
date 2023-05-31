@@ -37,14 +37,14 @@ class _CancelOrderScreenState extends State<CancelOrderScreen> {
             children: [
               const Text.rich(
                 TextSpan(
-                    text: 'Order ID : ',
-                    style: smallTextMedium,
-                    children: [
-                      TextSpan(
-                          text: 'IHCB5645J',
-                          style: smallTextSemiBold
-                      ),
-                    ]
+                  text: 'Order ID : ',
+                  style: smallTextMedium,
+                  children: [
+                    TextSpan(
+                        text: 'IHCB5645J',
+                        style: smallTextSemiBold
+                    ),
+                  ]
                 ),
               ),
 
@@ -53,7 +53,7 @@ class _CancelOrderScreenState extends State<CancelOrderScreen> {
                 width: 94.w,
                 padding: EdgeInsets.symmetric(vertical: 5.w),
                 decoration: const BoxDecoration(
-                    border: Border(bottom: BorderSide(color: gray8, width: 1))
+                  border: Border(bottom: BorderSide(color: gray8, width: 1))
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,9 +62,9 @@ class _CancelOrderScreenState extends State<CancelOrderScreen> {
                       width: 25.w,
                       height: 25.w,
                       decoration: BoxDecoration(
-                          color: gray10,
-                          borderRadius: BorderRadius.circular(15),
-                          border: Border.all(color: gray9)
+                        color: gray10,
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(color: gray9)
                       ),
                     ),
                     SizedBox(width: 3.w),
@@ -79,14 +79,14 @@ class _CancelOrderScreenState extends State<CancelOrderScreen> {
                           const Spacer(),
                           Text.rich(
                             TextSpan(
-                                text: 'Estimated Delivery on ',
-                                style: extraSmallTextMedium,
-                                children: [
-                                  TextSpan(
-                                    text: '12 Feb',
-                                    style: extraSmallTextMedium.copyWith(color: primary1),
-                                  ),
-                                ]
+                              text: 'Estimated Delivery on ',
+                              style: extraSmallTextMedium,
+                              children: [
+                                TextSpan(
+                                  text: '12 Feb',
+                                  style: extraSmallTextMedium.copyWith(color: primary1),
+                                ),
+                              ]
                             ),
                           ),
                         ],

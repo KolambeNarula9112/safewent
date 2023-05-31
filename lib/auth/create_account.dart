@@ -185,7 +185,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                   onPressed: () async {
                     await checkCreateProfile().then((profileUpdated) {
                       if (profileUpdated) {
-                        Navigator.push(
+                        Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
                               builder: (context) =>

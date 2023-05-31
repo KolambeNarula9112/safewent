@@ -120,10 +120,10 @@ class _LoginPageState extends State<LoginPage> {
                         controller: _phoneController,
                         style: largeTextMedium,
                         decoration: const InputDecoration(
-                            border: InputBorder.none,
-                            hintStyle: normalTextRegular,
-                            hintText: 'Phone No.',
-                            counterText: ''),
+                          border: InputBorder.none,
+                          hintStyle: normalTextRegular,
+                          hintText: 'Phone No.',
+                          counterText: ''),
                         maxLength: 10,
                         keyboardType: TextInputType.number,
                         onSubmitted: (s) {
@@ -157,7 +157,7 @@ class _LoginPageState extends State<LoginPage> {
                           setState(() {
                             errorText = '';
                           });
-                          Navigator.push(
+                          Navigator.pushReplacement(
                             context,
                             MaterialPageRoute(
                               builder: (context) => LoginOTP(

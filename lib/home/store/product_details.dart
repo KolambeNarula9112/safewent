@@ -61,28 +61,29 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           },
         ),
         actions: [
-          IconButton(
-              onPressed: () {
-                Constants.show();
-              },
-              icon: const Icon(
-                Icons.favorite_border,
-                color: gray1,
-              )),
-          badges.Badge(
-            showBadge: Constants.itemsInCart > 0,
-            position: badges.BadgePosition.topEnd(top: 0, end: 0),
-            badgeContent: Text(Constants.itemsInCart.toString(), style: TextStyle(color: white),),
-            child: IconButton(
-              onPressed: () async{
-                await getCart().then((cart){
-                  Constants.itemsInCart = cart.data.products.length;
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
-                });
-              },
-              icon: const Icon(Icons.shopping_cart, color: black, size: 20),
+          // IconButton(
+          //     onPressed: () {
+          //       Constants.show();
+          //     },
+          //     icon: const Icon(
+          //       Icons.favorite_border,
+          //       color: gray1,
+          //     )),
+          if (Constants.itemsInCart > 0)
+            badges.Badge(
+              showBadge: Constants.itemsInCart > 0,
+              position: badges.BadgePosition.topEnd(top: 0, end: 0),
+              badgeContent: Text(Constants.itemsInCart.toString(), style: TextStyle(color: white),),
+              child: IconButton(
+                onPressed: () async{
+                  await getCart().then((cart){
+                    Constants.itemsInCart = cart.data.products.length;
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
+                  });
+                },
+                icon: const Icon(Icons.shopping_cart, color: black, size: 20),
+              ),
             ),
-          ),
           SizedBox(width: 10,),
         ],
       ),

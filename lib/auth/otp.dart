@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:otp_text_field/otp_field.dart';
 import 'package:otp_text_field/otp_field_style.dart';
@@ -14,6 +15,7 @@ import '../constants/constants.dart';
 import '../main.dart';
 import '../models/auth/generate_otp_model.dart';
 import '../styles/styles.dart';
+import 'login.dart';
 
 class LoginOTP extends StatefulWidget {
   const LoginOTP({Key? key, required this.countryCode, required this.phone})
@@ -116,7 +118,7 @@ class _LoginOTPState extends State<LoginOTP> {
                     minWidth: 30,
                     shape: const CircleBorder(),
                     onPressed: () {
-                      Navigator.pop(context);
+                      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const LoginPage()));
                     },
                     child: const Icon(
                       Icons.edit,
@@ -203,7 +205,7 @@ class _LoginOTPState extends State<LoginOTP> {
                     if (otp.length == 4) {
                       await verifyOTP().then((verified) {
                         if (verified) {
-                          Navigator.push(
+                          Navigator.pushReplacement(
                               context,
                               MaterialPageRoute(
                                   builder: (context) => LoggedInScreen(
@@ -246,6 +248,8 @@ class _LoginOTPState extends State<LoginOTP> {
       otpVerify = OTPVerifyModel.fromJSON(json: response!);
 
       SharedPreferences _prefs = await SharedPreferences.getInstance();
+      log("+++++otp data+++++");
+      log(response.toString());
 
       Constants.tokenVal = otpVerify.token;
       Constants.nameVal = otpVerify.data.name;

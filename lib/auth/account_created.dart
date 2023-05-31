@@ -52,7 +52,7 @@ class AccountCreatedScreen extends StatelessWidget {
               const Spacer(),
               ElevatedButton(
                   onPressed: () {
-                    Navigator.push(context,
+                    Navigator.pushReplacement(context,
                         MaterialPageRoute(builder: (context) => const Home()));
                   },
                   style: ElevatedButton.styleFrom(

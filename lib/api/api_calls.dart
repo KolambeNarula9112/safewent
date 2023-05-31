@@ -8,6 +8,7 @@ import 'package:softwent/constants/constants.dart';
 
 class APICalls {
   static const String baseURL = 'http://safewent.com:8000/';
+  // static const String baseURL = 'http://192.168.1.19:8000/';
   static const String baseMediaURL =
       'http://safewent.com:8000/api/assets/fetchmedia/';
 
