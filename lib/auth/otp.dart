@@ -210,7 +210,7 @@ class _LoginOTPState extends State<LoginOTP> {
                               MaterialPageRoute(
                                   builder: (context) => LoggedInScreen(
                                         isNewUser:
-                                            Constants.nameVal == 'Guest' ||
+                                            Constants.nameVal == 'NULL' ||
                                                 Constants.nameVal == '',
                                       )));
                         } else {
@@ -238,13 +238,14 @@ class _LoginOTPState extends State<LoginOTP> {
 
   Future<bool> verifyOTP() async {
     APICalls apiCalls = APICalls(path: otpVerifyURL, body: {
-      "countryCode": widget.countryCode,
+      "countryCode": '+${widget.countryCode}',
       "phone": widget.phone,
       "otp": otp
     });
     try {
       var response = await apiCalls.postData(withHeader: false);
-      // print(response);
+      print('123456');
+      print(response);
       otpVerify = OTPVerifyModel.fromJSON(json: response!);
 
       SharedPreferences _prefs = await SharedPreferences.getInstance();

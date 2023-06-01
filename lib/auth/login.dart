@@ -192,13 +192,15 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<bool> sendOTP() async {
     APICalls apiCalls = APICalls(path: otpGenerateURL, body: {
-      "countryCode": _selectedCountry.phoneCode,
+      "countryCode": '+${_selectedCountry.phoneCode}',
       "phone": _phoneController.text
     });
     try {
       var response = await apiCalls.postData(withHeader: false);
+      print('login response');
+      print(response);
       otpData = GenerateOTPModel.fromJSON(json: response!);
-      // print(response?.body);
+
       return otpData.status == 'Success';
     } catch (e) {
       print('Exception while calling GENERATE OTP API: $e');

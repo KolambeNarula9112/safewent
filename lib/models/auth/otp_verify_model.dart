@@ -60,7 +60,7 @@ class OTPVerifyData {
       phone: json.containsKey('phone') ? json['phone'] ?? '' : 'NULL',
       usertype: json.containsKey('usertype') ? json['usertype'] ?? '' : 'NULL',
       profilePic:
-          json.containsKey('profilePic') ? json['profilePic'] ?? '' : 'NULL',
+          json.containsKey('profilePhoto') ? json['profilePhoto'] ?? '' : 'NULL',
       isContactVerfied: json.containsKey('isContactVerfied')
           ? json['isContactVerfied'] ?? ''
           : 'NULL',

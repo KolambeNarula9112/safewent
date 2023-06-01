@@ -64,16 +64,15 @@ class _VehicleScreenState extends State<VehicleScreen> {
           title: Text('VEHICLES', style: heading5.copyWith(color: primary1)),
           automaticallyImplyLeading: false,
           elevation: 0,
-
           actions: [
-            IconButton(
-              onPressed: () {},
-              icon: const Icon(
-                Icons.notifications_none,
-                color: black,
-                size: 20,
-              ),
-            ),
+            // IconButton(
+            //   onPressed: () {},
+            //   icon: const Icon(
+            //     Icons.notifications_none,
+            //     color: black,
+            //     size: 20,
+            //   ),
+            // ),
             if (Constants.itemsInCart > 0)
               badges.Badge(
                 showBadge: Constants.itemsInCart > 0,

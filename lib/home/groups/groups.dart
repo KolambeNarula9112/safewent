@@ -42,16 +42,16 @@ class _GroupsScreenState extends State<GroupsScreen> {
           automaticallyImplyLeading: false,
           elevation: 0,
           actions: [
-            IconButton(
-              onPressed: () {
-                // if (n > 0) {
-                //   setState(() {
-                //     n--;
-                //   });
-                // }
-              },
-              icon: const Icon(Icons.wallet, color: black, size: 20),
-            ),
+            // IconButton(
+            //   onPressed: () {
+            //     // if (n > 0) {
+            //     //   setState(() {
+            //     //     n--;
+            //     //   });
+            //     // }
+            //   },
+            //   icon: const Icon(Icons.wallet, color: black, size: 20),
+            // ),
             IconButton(
               onPressed: () {
                 log(Constants.tokenVal);

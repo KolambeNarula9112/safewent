@@ -25,8 +25,8 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
   bool dataFetched = false;
   late SOSDetailsModel sosDetailsModel;
 
-  late UserContactsModel contactsToAdd;
-  late UserContactsModel sosContacts;
+  late List<SOSContact> contactsToAdd;
+  late List<SOSContact> sosContacts;
 
   @override
   void initState() {
@@ -274,7 +274,7 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
                   ),
                   Flexible(
                     child: ListView.builder(
-                      itemCount: sosContacts.contact.length,
+                      itemCount: sosContacts.length,
                       shrinkWrap: true,
                       itemBuilder: (context, i) {
                         return ListTile(
@@ -284,11 +284,11 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
                             backgroundColor: cancel3,
                           ),
                           title: Text(
-                            sosContacts.contact[i].name,
+                            sosContacts[i].name,
                             style: smallTextSemiBold,
                           ),
                           subtitle: Text(
-                            sosContacts.contact[i].phone,
+                            sosContacts[i].phone,
                             style:
                                 extraSmallTextSemiBold.copyWith(color: gray3),
                           ),
@@ -299,7 +299,7 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
                             ),
                             onPressed: () {
                               setState((){
-                                sosContacts.contact.removeAt(i);
+                                sosContacts.removeAt(i);
                               });
                             },
                           ),
@@ -318,7 +318,7 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
 
   getSOSDetails() async{
     APICalls apiCalls = APICalls(
-      path: '$sosContactsURL/${Constants.userIDVal}',
+      path: sosContactsURL,
       body: {}
     );
 
@@ -382,9 +382,11 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
             MaterialPageRoute(builder: (context) => AddContactsScreen()))
         .then((selectedContacts) {
       if (selectedContacts != null) {
+        for (var element in (selectedContacts as UserContactsModel).contact) {
+          contactsToAdd.add(SOSContact(name: element.name, phone: element.phone));
+        }
         setState(() {
-          contactsToAdd = selectedContacts;
-          sosContacts.contact.addAll(contactsToAdd.contact);
+          sosContacts.addAll(contactsToAdd);
         });
       }
     });
@@ -395,10 +397,10 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
       'id' : sosDetailsModel.data.id,
       'messageText' : sosmsg.text,
       'userid' : Constants.userIDVal,
-      'contacts' : jsonEncode(List.generate(sosContacts.contact.length, (index) {
+      'contacts' : jsonEncode(List.generate(sosContacts.length, (index) {
         return {
-          'name': sosContacts.contact[index].name,
-          'phone': sosContacts.contact[index].phone,
+          'name': sosContacts[index].name,
+          'phone': sosContacts[index].phone,
         };
       }))
       // <Map<String,String>>[],

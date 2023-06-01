@@ -26,7 +26,7 @@ class SOSData {
   final String id;
   final String userid;
   final String messageText;
-  final UserContactsModel contacts;
+  final List<SOSContact> contacts;
   final String createdBy;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -42,16 +42,17 @@ class SOSData {
   });
 
   factory SOSData.fromJSON({required Map<String, dynamic> json}){
-    List<dynamic> contacts =[];
-    print('kkkkkkkkkkk');
-    print(json['contacts'].runtimeType);
-    if (json['contacts'] is String){
-      // json['contacts'] = List.from(json['contacts']);
-      contacts = convert.jsonDecode(json['contacts']);
-      print("${json['contacts'] is List}");
-    }
-    if (json['contacts'] == null){
-      json['contacts'] = [];
+    List<SOSContact> cts = <SOSContact>[];
+
+    if (json.containsKey('contacts') && json['contacts'] != null && json['contacts'].length > 0){
+      for (var c in json['contacts']){
+        cts.add(
+            SOSContact(
+                name: c.containsKey('name') ? c['name']?? 'NULL' : 'NULL',
+                phone: c.containsKey('phone') ? c['phone'] ?? 'NULL' : 'NULL',
+            )
+        );
+      }
     }
 
     return SOSData(
@@ -60,7 +61,7 @@ class SOSData {
       messageText: json.containsKey('messageText')
           ? json['messageText'] ?? 'NULL'
           : 'NULL',
-      contacts: UserContactsModel.fromJSON(contacts: contacts),
+      contacts: cts,
       createdBy:
           json.containsKey('createdBy') ? json['createdBy'] ?? 'NULL' : 'NULL',
       createdAt: json.containsKey('createdAt')
@@ -75,4 +76,11 @@ class SOSData {
           : DateTime(0),
     );
   }
+}
+
+class SOSContact{
+  final String name;
+  final String phone;
+
+  const SOSContact({required this.name, required this.phone});
 }

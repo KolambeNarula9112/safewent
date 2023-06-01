@@ -111,7 +111,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
               }
               else if (snapshot.hasData){
                 if (snapshot.data?.status == 'Success'){
-                  if (snapshot.data!.productList.isEmpty){
+                  if (snapshot.data!.orders.isEmpty){
                     return const Center(
                         child: Text('NO ORDERS AVAILABLE')
                     );
@@ -119,7 +119,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                   return Flexible(
                     child: ListView.builder(
                       shrinkWrap: true,
-                      itemCount: snapshot.data?.productList.length,
+                      itemCount: snapshot.data?.orders.length,
                       itemBuilder: (context, index){
                         return Container(
                           height: 35.w,
