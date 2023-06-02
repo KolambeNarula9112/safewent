@@ -135,6 +135,7 @@ class _LoginOTPState extends State<LoginOTP> {
                   width: MediaQuery.of(context).size.width,
                   textFieldAlignment: MainAxisAlignment.spaceAround,
                   fieldWidth: 12.w,
+                  fieldHeight: 12.w,
                   hasError: isOTPincorrect,
                   otpFieldStyle: OtpFieldStyle(
                     backgroundColor: isOTPincorrect ? cancel5 : transparent,

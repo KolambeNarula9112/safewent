@@ -20,6 +20,7 @@ class _QRViewExampleState extends State<QRViewExample> {
   Barcode? result;
   QRViewController? controller;
   final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
+  bool pushed = false;
 
   // In order to get hot reload to work we need to pause the camera if the platform
   // is android, or resume the camera if the platform is iOS.
@@ -50,12 +51,10 @@ class _QRViewExampleState extends State<QRViewExample> {
                     child: result != null
                         ? Flexible(
                             child: Text(
-                              'Barcode Type: ${describeEnum(result!.format)} Data: ${result!.code}'
-                            ),
+                                'Barcode Type: ${describeEnum(result!.format)} Data: ${result!.code}'),
                           )
                         : const Text('Scan a code'),
                   ),
-
                 ],
               ),
             ),
@@ -67,7 +66,8 @@ class _QRViewExampleState extends State<QRViewExample> {
 
   Widget _buildQrView(BuildContext context) {
     // For this example we check how width or tall the device is and change the scanArea and overlay accordingly.
-    var scanArea = (MediaQuery.of(context).size.width >300 && MediaQuery.of(context).size.height >300)
+    var scanArea = (MediaQuery.of(context).size.width > 300 &&
+            MediaQuery.of(context).size.height > 300)
         ? 280.0
         : 300.0;
 
@@ -94,8 +94,14 @@ class _QRViewExampleState extends State<QRViewExample> {
       setState(() {
         result = scanData;
       });
-      if (result!.code!.startsWith('http://safewent.com/sos-call/')){
-        Navigator.push(context, MaterialPageRoute(builder: (context) => ScanDetailsScreen(qrcodeID: result!.code!.substring(29))));
+      if (result!.code!.startsWith('http://safewent.com/sos-call/') &&
+          !pushed) {
+        pushed = true;
+        Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (context) =>
+                    ScanDetailsScreen(qrcodeID: result!.code!.substring(29))));
       }
     });
   }
@@ -114,5 +120,4 @@ class _QRViewExampleState extends State<QRViewExample> {
     controller?.dispose();
     super.dispose();
   }
-
 }
