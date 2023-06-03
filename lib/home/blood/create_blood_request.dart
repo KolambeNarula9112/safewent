@@ -13,8 +13,9 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 
 class CreateBloodRequestScreen extends StatefulWidget {
-  const CreateBloodRequestScreen({Key? key}) : super(key: key);
+  const CreateBloodRequestScreen({Key? key, required this.created}) : super(key: key);
 
+  final VoidCallback created;
   @override
   State<CreateBloodRequestScreen> createState() => _CreateBloodRequestScreenState();
 }
@@ -114,43 +115,43 @@ class _CreateBloodRequestScreenState extends State<CreateBloodRequestScreen> {
                 ),
               ),
               const Text('Select Location', style: smallTextMedium),
-              Container(
-                width: 90.w,
-                height: 7.h,
-                margin: EdgeInsets.symmetric(vertical: 2.h),
-                padding: EdgeInsets.all(1.h),
-                decoration: BoxDecoration(
-                  color: background,
-                  border: Border.all(color: gray9, width: 1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      latitude == '' || longitude == ''
-                          ? 'Select'
-                          : 'LAT: $latitude LNG:$longitude',
-                      style: smallTextRegular,
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.gps_fixed),
-                      onPressed: ()async {
-                        // Navigator.push(context, MaterialPageRoute(builder: (context) => PickLocationScreen()));
-                        await Navigator.push(
-                            context, MaterialPageRoute(
-                            builder: (context) => MapLocationPickerScreen())
-                        ).then((location) {
-                          if (location!=null){
-                            setState(() {
-                              longitude = (location.result.geometry?.location.lng).toString();
-                              latitude = (location.result.geometry?.location.lat).toString();
-                            });
-                          }
-                        });
-                      },
-                    ),
-                  ],
+              GestureDetector(
+                onTap: ()async {
+                  // Navigator.push(context, MaterialPageRoute(builder: (context) => PickLocationScreen()));
+                  await Navigator.push(
+                      context, MaterialPageRoute(
+                      builder: (context) => MapLocationPickerScreen())
+                  ).then((location) {
+                    if (location!=null){
+                      setState(() {
+                        longitude = (location.result.geometry?.location.lng).toString();
+                        latitude = (location.result.geometry?.location.lat).toString();
+                      });
+                    }
+                  });
+                },
+                child: Container(
+                  width: 90.w,
+                  height: 7.h,
+                  margin: EdgeInsets.symmetric(vertical: 2.h),
+                  padding: EdgeInsets.all(1.h),
+                  decoration: BoxDecoration(
+                    color: background,
+                    border: Border.all(color: gray9, width: 1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        latitude == '' || longitude == ''
+                            ? 'Select'
+                            : 'LAT: $latitude LNG:$longitude',
+                        style: smallTextRegular,
+                      ),
+                      const Icon(Icons.gps_fixed),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -164,6 +165,7 @@ class _CreateBloodRequestScreenState extends State<CreateBloodRequestScreen> {
         onPressed: () async {
           await checkCreateBloodRequest().then((bloodRequestCreated){
             if (bloodRequestCreated){
+              widget.created();
               Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const BloodRequestCreated()));
             }
           });
@@ -221,6 +223,7 @@ class _CreateBloodRequestScreenState extends State<CreateBloodRequestScreen> {
       createBloodRequestModel = CreateBloodRequestModel.fromJSON(json: response!);
 
       // print(response);
+
       return createBloodRequestModel.status == 'Success';
     } catch (e){
       print('Exception while calling CREATE BLOOD REQUEST API: $e');

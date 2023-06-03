@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,7 +16,9 @@ import '../../models/profile/edit_profile_model.dart';
 import '../../styles/styles.dart';
 
 class EditProfileScreen extends StatefulWidget {
-  const EditProfileScreen({Key? key}) : super(key: key);
+  const EditProfileScreen({Key? key, required this.updated}) : super(key: key);
+
+  final VoidCallback updated;
 
   @override
   State<EditProfileScreen> createState() => _EditProfileScreenState();
@@ -71,33 +74,33 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               GestureDetector(
                 onTap: pickImage,
                 child: Container(
-                    height: 15.h,
-                    width: 15.h,
-                    margin: EdgeInsets.symmetric(vertical: 1.h),
-                    clipBehavior: Clip.hardEdge,
-                    decoration: BoxDecoration(
-                      border: Border.all(color: gray9, width: 1),
-                      color: background,
-                      shape: BoxShape.circle,
-                    ),
-                    child: img == null
-                        ?
-                    Image.network(
-                      Constants.baseMediaURL + Constants.profilePicVal,
-                      errorBuilder: (context, object, stacktrace){
-                        return Icon(
-                          Icons.cloud_upload_outlined,
-                          size: 5.h,
-                        );
-                      },
-                    )
-                        :
-                    Image.file(
-                      File(img!.path),
-                      fit: BoxFit.cover,
-                    )
+                  height: 15.h,
+                  width: 15.h,
+                  margin: EdgeInsets.symmetric(vertical: 1.h),
+                  clipBehavior: Clip.hardEdge,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: gray9, width: 1),
+                    color: background,
+                    shape: BoxShape.circle,
+                  ),
+                  child: img == null
+                      ?
+                  Image.network(
+                    Constants.baseMediaURL + Constants.profilePicVal,
+                    errorBuilder: (context, object, stacktrace){
+                      return Icon(
+                        Icons.cloud_upload_outlined,
+                        size: 5.h,
+                      );
+                    },
+                  )
+                      :
+                  Image.file(
+                    File(img!.path),
+                    fit: BoxFit.cover,
+                  )
 
-                    ),
+                ),
               ),
               Text("Upload Profile Photo",
                   style: smallTextSemiBold.copyWith(color: grayt)),
@@ -402,6 +405,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         prefs.setString(Constants.profilePic, Constants.profilePicVal);
       }
       print(response);
+      widget.updated();
 
       return editProfileModel.status;
     } catch (e) {

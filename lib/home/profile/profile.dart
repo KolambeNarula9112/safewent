@@ -114,7 +114,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) => const EditProfileScreen()));
+                          builder: (context) => EditProfileScreen(
+                            updated: (){
+                              setState(() {});
+                            },
+                          )));
                 },
               ),
               const Divider(
@@ -178,104 +182,104 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const Divider(
                 thickness: 1,
               ),
-              ListTile(
-                leading: Container(
-                  height: 12.w,
-                  width: 12.w,
-                  margin: EdgeInsets.only(right: 2.w, bottom: 2.w, top: 2.w),
-                  decoration: BoxDecoration(
-                    color: primary9,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.pin_drop,
-                    color: primary1,
-                  ),
-                ),
-                title: const Text(
-                  'My Address',
-                  style: normalTextSemiBold,
-                ),
-                trailing: const Icon(Icons.chevron_right),
-              ),
-              const Divider(
-                thickness: 1,
-              ),
-              ListTile(
-                leading: Container(
-                  height: 12.w,
-                  width: 12.w,
-                  margin: EdgeInsets.only(right: 2.w, bottom: 2.w, top: 2.w),
-                  decoration: BoxDecoration(
-                    color: primary9,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.wallet_sharp,
-                    color: primary1,
-                  ),
-                ),
-                title: const Text(
-                  'My Wallet',
-                  style: normalTextSemiBold,
-                ),
-                trailing: const Icon(Icons.chevron_right),
-              ),
-              const Divider(
-                thickness: 1,
-              ),
-
-              ListTile(
-                leading: Container(
-                  height: 12.w,
-                  width: 12.w,
-                  margin: EdgeInsets.only(right: 2.w, bottom: 2.w, top: 2.w),
-                  decoration: BoxDecoration(
-                    color: primary9,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.document_scanner,
-                    color: primary1,
-                  ),
-                ),
-                title: const Text(
-                  'Terms & Conditions',
-                  style: normalTextSemiBold,
-                ),
-                trailing: IconButton(
-                  icon: Icon(Icons.chevron_right),
-                  onPressed: (){
-                    log(Constants.tokenVal);
-                  }
-                ),
-              ),
-              const Divider(
-                thickness: 1,
-              ),
-              ListTile(
-                leading: Container(
-                  height: 12.w,
-                  width: 12.w,
-                  margin: EdgeInsets.only(right: 2.w, bottom: 2.w, top: 2.w),
-                  decoration: BoxDecoration(
-                    color: primary9,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.question_mark,
-                    color: primary1,
-                  ),
-                ),
-                title: const Text(
-                  'FAQs',
-                  style: normalTextSemiBold,
-                ),
-                trailing: const Icon(Icons.chevron_right),
-              ),
-              const Divider(
-                thickness: 1,
-              ),
+              // ListTile(
+              //   leading: Container(
+              //     height: 12.w,
+              //     width: 12.w,
+              //     margin: EdgeInsets.only(right: 2.w, bottom: 2.w, top: 2.w),
+              //     decoration: BoxDecoration(
+              //       color: primary9,
+              //       borderRadius: BorderRadius.circular(8),
+              //     ),
+              //     child: const Icon(
+              //       Icons.pin_drop,
+              //       color: primary1,
+              //     ),
+              //   ),
+              //   title: const Text(
+              //     'My Address',
+              //     style: normalTextSemiBold,
+              //   ),
+              //   trailing: const Icon(Icons.chevron_right),
+              // ),
+              // const Divider(
+              //   thickness: 1,
+              // ),
+              // ListTile(
+              //   leading: Container(
+              //     height: 12.w,
+              //     width: 12.w,
+              //     margin: EdgeInsets.only(right: 2.w, bottom: 2.w, top: 2.w),
+              //     decoration: BoxDecoration(
+              //       color: primary9,
+              //       borderRadius: BorderRadius.circular(8),
+              //     ),
+              //     child: const Icon(
+              //       Icons.wallet_sharp,
+              //       color: primary1,
+              //     ),
+              //   ),
+              //   title: const Text(
+              //     'My Wallet',
+              //     style: normalTextSemiBold,
+              //   ),
+              //   trailing: const Icon(Icons.chevron_right),
+              // ),
+              // const Divider(
+              //   thickness: 1,
+              // ),
+              //
+              // ListTile(
+              //   leading: Container(
+              //     height: 12.w,
+              //     width: 12.w,
+              //     margin: EdgeInsets.only(right: 2.w, bottom: 2.w, top: 2.w),
+              //     decoration: BoxDecoration(
+              //       color: primary9,
+              //       borderRadius: BorderRadius.circular(8),
+              //     ),
+              //     child: const Icon(
+              //       Icons.document_scanner,
+              //       color: primary1,
+              //     ),
+              //   ),
+              //   title: const Text(
+              //     'Terms & Conditions',
+              //     style: normalTextSemiBold,
+              //   ),
+              //   trailing: IconButton(
+              //     icon: Icon(Icons.chevron_right),
+              //     onPressed: (){
+              //       log(Constants.tokenVal);
+              //     }
+              //   ),
+              // ),
+              // const Divider(
+              //   thickness: 1,
+              // ),
+              // ListTile(
+              //   leading: Container(
+              //     height: 12.w,
+              //     width: 12.w,
+              //     margin: EdgeInsets.only(right: 2.w, bottom: 2.w, top: 2.w),
+              //     decoration: BoxDecoration(
+              //       color: primary9,
+              //       borderRadius: BorderRadius.circular(8),
+              //     ),
+              //     child: const Icon(
+              //       Icons.question_mark,
+              //       color: primary1,
+              //     ),
+              //   ),
+              //   title: const Text(
+              //     'FAQs',
+              //     style: normalTextSemiBold,
+              //   ),
+              //   trailing: const Icon(Icons.chevron_right),
+              // ),
+              // const Divider(
+              //   thickness: 1,
+              // ),
               ListTile(
                 leading: Container(
                   height: 12.w,

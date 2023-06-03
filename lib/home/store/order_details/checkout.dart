@@ -32,49 +32,49 @@ class CheckoutScreen extends StatefulWidget {
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
 
-  late Razorpay _razorpay;
-
-  String transactionID = '';
+  // late Razorpay _razorpay;
+  //
+  // String transactionID = '';
 
   @override
   void initState() {
-    // TODO: implement initState
-    _razorpay = Razorpay();
-    _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
-    _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
-    _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
+    // // TODO: implement initState
+    // _razorpay = Razorpay();
+    // _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
+    // _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
+    // _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
     super.initState();
   }
 
-  void _handlePaymentSuccess(PaymentSuccessResponse response) async {
-    print("paymentId : ${response.paymentId}");
-    print("orderID: ${response.orderId}");
-    print("signature: ${response.signature}");
-    await createOrder().then((orderCreated) async{
-      if(orderCreated){
-        await clearCart().then((cleared) {
-          if (cleared){
-            ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Order Confirmed. Payment Recieved. Cart Cleared'), backgroundColor: cancel1,));
-            Navigator.pop(context);
-            Navigator.pop(context);
-          }
-        });
-      }
-
-    });
-
-  }
-
-  void _handlePaymentError(PaymentFailureResponse response) {
-    print("ERROR: ${response.code} - ${response.message != null ? response.message! : ''}");
-    ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Something went Wrong. Please try again later'), backgroundColor: success1,));
-  }
-
-  void _handleExternalWallet(PaymentFailureResponse response) {
-    print("EXTERNAL WALLET : ${response.message}");
-  }
+  // void _handlePaymentSuccess(PaymentSuccessResponse response) async {
+  //   print("paymentId : ${response.paymentId}");
+  //   print("orderID: ${response.orderId}");
+  //   print("signature: ${response.signature}");
+  //   await createOrder().then((orderCreated) async{
+  //     if(orderCreated){
+  //       await clearCart().then((cleared) {
+  //         if (cleared){
+  //           ScaffoldMessenger.of(context).showSnackBar(
+  //               const SnackBar(content: Text('Order Confirmed. Payment Recieved. Cart Cleared'), backgroundColor: cancel1,));
+  //           Navigator.pop(context);
+  //           Navigator.pop(context);
+  //         }
+  //       });
+  //     }
+  //
+  //   });
+  //
+  // }
+  //
+  // void _handlePaymentError(PaymentFailureResponse response) {
+  //   print("ERROR: ${response.code} - ${response.message != null ? response.message! : ''}");
+  //   ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(content: Text('Something went Wrong. Please try again later'), backgroundColor: success1,));
+  // }
+  //
+  // void _handleExternalWallet(PaymentFailureResponse response) {
+  //   print("EXTERNAL WALLET : ${response.message}");
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -154,17 +154,29 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           await createTransaction(total: total).then((trxID)async {
             if (trxID != ''){
 
-              transactionID = trxID;
-              print('transactionID: $transactionID');
+              // transactionID = trxID;
+              // print('transactionID: $transactionID');
 
-              // ScaffoldMessenger.of(context).showSnackBar(
-              //     const SnackBar(
-              //       content: Text('Transaction Request Created Successfully'),
-              //       backgroundColor: success1,
-              //     ),
-              // );
+              ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Transaction Request Created Successfully'),
+                    backgroundColor: success1,
+                  ),
+              );
+              await createOrder(trxID).then((orderCreated) async{
+                if(orderCreated){
+                  await clearCart().then((cleared) {
+                    if (cleared){
+                      ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Order Confirmed. Payment Recieved. Cart Cleared'), backgroundColor: cancel1,));
+                      Navigator.pop(context);
+                      Navigator.pop(context);
+                    }
+                  });
+                }
+              });
 
-              await opencheck(total);
+              // await opencheck(total);
               // Navigator.push(context, MaterialPageRoute(builder: (context) => OrderPlacedScreen()));
             }else{
               ScaffoldMessenger.of(context).showSnackBar(
@@ -179,57 +191,57 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
-  Future<void> opencheck(int total) async {
-    var data = {
-      "amount": (total * 100).toInt().toString(),
-      "currency": "INR",
-      "receipt": "rcptid_11",
-    };
-    String username = 'rzp_test_7kmGcQMmAYNHNz';
-    String password = 'e28QGirfeM2aWL7lM0NLqvMB';
-    String basicAuth =
-        'Basic ${base64Encode(utf8.encode('$username:$password'))}';
-    var url = Uri.parse("https://api.razorpay.com/v1/orders");
-
-    var response = await http.post(
-      url,
-      headers: <String, String>{'authorization': basicAuth},
-      body: data,
-    );
-
-    print('razorpay opencheck response : ${response.body}');
-    print('razorpay opencheck statuscode : ${response.statusCode}');
-
-    var datarespose = jsonDecode(response.body);
-
-    if (response.statusCode == 200) {
-      await openCheckout(total,datarespose['id']);
-    } else {
-      print(datarespose['error']['description']);
-    }
-  }
-
-  Future<void> openCheckout(int total, String id) async {
-    var options = {
-      'key': 'rzp_test_7kmGcQMmAYNHNz',
-      'amount': total*100,
-      'name': 'User : ${Constants.nameVal}',
-      'order_id': id,//DateTime.now().toString(),
-      'description': 'Test description',
-      'timeout': 300, // in seconds
-      'prefill': {'contact': Constants.phoneVal, 'email': Constants.emailVal},
-      'external' : {
-        'wallets' : [
-          'paytm', 'phonepe',
-        ]
-      }
-    };
-    try {
-      _razorpay.open(options);
-    } catch (e) {
-      print('Error:$e');
-    }
-  }
+  // Future<void> opencheck(int total) async {
+  //   var data = {
+  //     "amount": (total * 100).toInt().toString(),
+  //     "currency": "INR",
+  //     "receipt": "rcptid_11",
+  //   };
+  //   String username = 'rzp_test_7kmGcQMmAYNHNz';
+  //   String password = 'e28QGirfeM2aWL7lM0NLqvMB';
+  //   String basicAuth =
+  //       'Basic ${base64Encode(utf8.encode('$username:$password'))}';
+  //   var url = Uri.parse("https://api.razorpay.com/v1/orders");
+  //
+  //   var response = await http.post(
+  //     url,
+  //     headers: <String, String>{'authorization': basicAuth},
+  //     body: data,
+  //   );
+  //
+  //   print('razorpay opencheck response : ${response.body}');
+  //   print('razorpay opencheck statuscode : ${response.statusCode}');
+  //
+  //   var datarespose = jsonDecode(response.body);
+  //
+  //   if (response.statusCode == 200) {
+  //     await openCheckout(total,datarespose['id']);
+  //   } else {
+  //     print(datarespose['error']['description']);
+  //   }
+  // }
+  //
+  // Future<void> openCheckout(int total, String id) async {
+  //   var options = {
+  //     'key': 'rzp_test_7kmGcQMmAYNHNz',
+  //     'amount': total*100,
+  //     'name': 'User : ${Constants.nameVal}',
+  //     'order_id': id,//DateTime.now().toString(),
+  //     'description': 'Test description',
+  //     'timeout': 300, // in seconds
+  //     'prefill': {'contact': Constants.phoneVal, 'email': Constants.emailVal},
+  //     'external' : {
+  //       'wallets' : [
+  //         'paytm', 'phonepe',
+  //       ]
+  //     }
+  //   };
+  //   try {
+  //     _razorpay.open(options);
+  //   } catch (e) {
+  //     print('Error:$e');
+  //   }
+  // }
 
   Future<String> createTransaction({required int total, String couponCode = ''}) async{
     Map<String,dynamic> createTransactionbody;
@@ -299,11 +311,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return cleared;
   }
 
-  Future<bool> createOrder()async {
+  Future<bool> createOrder(String trxID)async {
     bool orderCreated = false;
     Map<String,dynamic> body = {
       'productList':widget.productsList,
-      'transactionid': transactionID,
+      'transactionid': trxID,
       'orderAmount': widget.amount.toString(),
       'shippingAddressId': widget.address,
     };

@@ -56,28 +56,29 @@ class _StoreScreenState extends State<StoreScreen> {
         automaticallyImplyLeading: false,
         elevation: 0,
         actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(
-              Icons.notifications_none,
-              color: black,
-              size: 20,
+          // IconButton(
+          //   onPressed: () {},
+          //   icon: const Icon(
+          //     Icons.notifications_none,
+          //     color: black,
+          //     size: 20,
+          //   ),
+          // ),
+          if (Constants.itemsInCart > 0)
+            badges.Badge(
+              showBadge: Constants.itemsInCart > 0,
+              position: badges.BadgePosition.topEnd(top: 0, end: 0),
+              badgeContent: Text(Constants.itemsInCart.toString(), style: const TextStyle(color: white),),
+              child: IconButton(
+                onPressed: () async{
+                  await getCart().then((cart){
+                    Constants.itemsInCart = cart.data.products.length;
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
+                  });
+                },
+                icon: const Icon(Icons.shopping_cart, color: black, size: 20),
+              ),
             ),
-          ),
-          badges.Badge(
-            showBadge: Constants.itemsInCart > 0,
-            position: badges.BadgePosition.topEnd(top: 0, end: 0),
-            badgeContent: Text(Constants.itemsInCart.toString(), style: TextStyle(color: white),),
-            child: IconButton(
-              onPressed: () async{
-                await getCart().then((cart){
-                  Constants.itemsInCart = cart.data.products.length;
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
-                });
-              },
-              icon: const Icon(Icons.shopping_cart, color: black, size: 20),
-            ),
-          ),
           IconButton(
             onPressed: () {
               Navigator.push(
@@ -302,7 +303,6 @@ class _StoreScreenState extends State<StoreScreen> {
         // print('blood requests ${bloodRequests.data.length}');
         // print(bloodRequests.status);
         // print(bloodRequests.data);
-
       }
     } catch (e) {
       print('Exception while calling GET BANNERS API: $e');

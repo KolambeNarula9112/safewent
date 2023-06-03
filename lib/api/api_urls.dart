@@ -11,6 +11,10 @@ const String bloodRequestsURL = 'api/bloodrequest';
 //SOS
 const String sosContactsURL = 'api/sosContacts';
 
+//GROUP
+const String groupURL = 'api/group';
+const String addGroupURL = 'api/addgroup';
+
 //STORE
 const String producesURL = 'api/products';
 
@@ -18,6 +22,7 @@ const String producesURL = 'api/products';
 const String bannerURL = 'api/banner';
 
 //USER VEHICLE
+const String myUserVehiclesURL = 'api/uservehicle/myvehicles';
 const String userVehicleURL = 'api/uservehicle';
 const String vehicleTypeURL = 'api/vehicletype';
 const String vehicleBrandURL = 'api/vehiclebrand';

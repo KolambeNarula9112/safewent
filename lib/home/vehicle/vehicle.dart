@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -62,30 +64,30 @@ class _VehicleScreenState extends State<VehicleScreen> {
           title: Text('VEHICLES', style: heading5.copyWith(color: primary1)),
           automaticallyImplyLeading: false,
           elevation: 0,
-
           actions: [
-            IconButton(
-              onPressed: () {},
-              icon: const Icon(
-                Icons.notifications_none,
-                color: black,
-                size: 20,
+            // IconButton(
+            //   onPressed: () {},
+            //   icon: const Icon(
+            //     Icons.notifications_none,
+            //     color: black,
+            //     size: 20,
+            //   ),
+            // ),
+            if (Constants.itemsInCart > 0)
+              badges.Badge(
+                showBadge: Constants.itemsInCart > 0,
+                position: badges.BadgePosition.topEnd(top: 0, end: 0),
+                badgeContent: Text(Constants.itemsInCart.toString(), style: TextStyle(color: white),),
+                child: IconButton(
+                  onPressed: () async{
+                    await getCart().then((cart){
+                      Constants.itemsInCart = cart.data.products.length;
+                      Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
+                    });
+                  },
+                  icon: const Icon(Icons.shopping_cart, color: black, size: 20),
+                ),
               ),
-            ),
-            badges.Badge(
-              showBadge: Constants.itemsInCart > 0,
-              position: badges.BadgePosition.topEnd(top: 0, end: 0),
-              badgeContent: Text(Constants.itemsInCart.toString(), style: TextStyle(color: white),),
-              child: IconButton(
-                onPressed: () async{
-                  await getCart().then((cart){
-                    Constants.itemsInCart = cart.data.products.length;
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
-                  });
-                },
-                icon: const Icon(Icons.shopping_cart, color: black, size: 20),
-              ),
-            ),
 
             IconButton(
               onPressed: () {
@@ -185,8 +187,20 @@ class _VehicleScreenState extends State<VehicleScreen> {
                                       MaterialPageRoute(
                                           builder: (context) => const LinkVehicleScreen()
                                       )
-                                  ).then((qrcode) {
-
+                                  ).then((qrcode) async {
+                                    if (qrcode != null){
+                                      // log('vehicle index: $index');
+                                      await linkVehicle(
+                                          id: userVehicleRequest.data[index].id,
+                                          name: getVehicleModelName(userVehicleRequest.data[index].vehicleModelId),
+                                          vehicleTypeId: userVehicleRequest.data[index].vehicleTypeId,
+                                          vehicleBrandId: userVehicleRequest.data[index].vehicleBrandId,
+                                          vehicleModelId: userVehicleRequest.data[index].vehicleModelId,
+                                          registrationNumber: userVehicleRequest.data[index].registrationNumber,
+                                          qrcodeId: qrcode,
+                                          trackerId: userVehicleRequest.data[index].trackerId,
+                                      );
+                                    }
                                   });
                                 } else if (i == 2) {
                                   //link tracker
@@ -198,18 +212,18 @@ class _VehicleScreenState extends State<VehicleScreen> {
                               },
                               itemBuilder: (BuildContext context) =>
                                   <PopupMenuEntry<int>>[
-                                const PopupMenuItem(
-                                  value: 0,
-                                  child: Text('View'),
-                                ),
+                                // const PopupMenuItem(
+                                //   value: 0,
+                                //   child: Text('View'),
+                                // ),
                                 const PopupMenuItem(
                                   value: 1,
                                   child: Text('Link QR Code'),
                                 ),
-                                const PopupMenuItem(
-                                  value: 2,
-                                  child: Text('Link Tracker'),
-                                ),
+                                // const PopupMenuItem(
+                                //   value: 2,
+                                //   child: Text('Link Tracker'),
+                                // ),
                                 const PopupMenuItem(
                                   value: 3,
                                   child: Text('Delete'),
@@ -230,15 +244,18 @@ class _VehicleScreenState extends State<VehicleScreen> {
               ),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () async {
-            bool addedNew = await Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (context) => AddVehicleScreen(vehicleTypeRequest,
-                        vehicleBrandRequest, vehicleModelRequest)));
-
-            if (addedNew) {
-              fetchUserVehicles();
-            }
+            await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => AddVehicleScreen(vehicleTypeRequest, vehicleBrandRequest, vehicleModelRequest)
+              )
+            ).then((addedNew) {
+              if (addedNew!=null){
+                if (addedNew!=null && addedNew) {
+                  fetchUserVehicles();
+                }
+              }
+            });
           },
           backgroundColor: primary1,
           elevation: 0,
@@ -256,11 +273,12 @@ class _VehicleScreenState extends State<VehicleScreen> {
   }
 
   Future<void> fetchUserVehicles() async {
-    APICalls apiCalls = APICalls(path: userVehicleURL, body: {});
+    APICalls apiCalls = APICalls(path: myUserVehiclesURL, body: {});
 
     try {
       var response = await apiCalls.getData();
       if (response != null) {
+        // log('+++++');
         // print(response);
         userVehicleRequest = UserVehicleRequest.fromJSON(json: response);
       }
@@ -365,5 +383,51 @@ class _VehicleScreenState extends State<VehicleScreen> {
     if (mounted) {
       fetchUserVehicles();
     }
+  }
+
+  Future<bool> linkVehicle({
+    required String id,
+    required String name,
+    required String vehicleTypeId,
+    required String vehicleBrandId,
+    required String vehicleModelId,
+    required String registrationNumber,
+    required String qrcodeId,
+    required String trackerId,
+  }) async {
+    APICalls apiCalls = APICalls(path: userVehicleURL, body: {
+      "_id": id,
+      "name" : name,
+      "vehicleTypeId" : vehicleTypeId,
+      "vehicleBrandId" : vehicleBrandId,
+      "vehicleModelId" : vehicleModelId,
+      "registrationNumber" : registrationNumber,
+      "qrcodeId" : qrcodeId,
+      "trackerId" :trackerId,
+    });
+    bool vehicleLinked = false;
+    String status = '';
+    String message = '';
+
+    await apiCalls.putData()?.then((response) {
+      if (response!= null && response.containsKey('status')){
+        // print("==========");
+        // print(response);
+        vehicleLinked = response['status'].toLowerCase() == 'success';
+        status = response['status'];
+        if (status.toLowerCase() == 'failed'){
+          message = response['message'];
+        }
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(vehicleLinked ? 'Vehicle Linked' : '$status : $message'),
+          backgroundColor: vehicleLinked ? success1 : cancel1,
+        )
+      );
+    });
+
+    return vehicleLinked;
+
   }
 }

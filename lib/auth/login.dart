@@ -120,10 +120,10 @@ class _LoginPageState extends State<LoginPage> {
                         controller: _phoneController,
                         style: largeTextMedium,
                         decoration: const InputDecoration(
-                            border: InputBorder.none,
-                            hintStyle: normalTextRegular,
-                            hintText: 'Phone No.',
-                            counterText: ''),
+                          border: InputBorder.none,
+                          hintStyle: normalTextRegular,
+                          hintText: 'Phone No.',
+                          counterText: ''),
                         maxLength: 10,
                         keyboardType: TextInputType.number,
                         onSubmitted: (s) {
@@ -157,7 +157,7 @@ class _LoginPageState extends State<LoginPage> {
                           setState(() {
                             errorText = '';
                           });
-                          Navigator.push(
+                          Navigator.pushReplacement(
                             context,
                             MaterialPageRoute(
                               builder: (context) => LoginOTP(
@@ -192,13 +192,15 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<bool> sendOTP() async {
     APICalls apiCalls = APICalls(path: otpGenerateURL, body: {
-      "countryCode": _selectedCountry.phoneCode,
+      "countryCode": '+${_selectedCountry.phoneCode}',
       "phone": _phoneController.text
     });
     try {
       var response = await apiCalls.postData(withHeader: false);
+      print('login response');
+      print(response);
       otpData = GenerateOTPModel.fromJSON(json: response!);
-      // print(response?.body);
+
       return otpData.status == 'Success';
     } catch (e) {
       print('Exception while calling GENERATE OTP API: $e');

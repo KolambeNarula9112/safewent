@@ -50,13 +50,13 @@ class LoggedInScreen extends StatelessWidget {
               ElevatedButton(
                   onPressed: () {
                     if (isNewUser) {
-                      Navigator.push(
+                      Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
                             builder: (context) => const CreateAccountScreen()),
                       );
                     } else {
-                      Navigator.push(
+                      Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(builder: (context) => const Home()),
                       );

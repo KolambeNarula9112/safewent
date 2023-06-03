@@ -83,6 +83,11 @@ class _LinkVehicleScreenState extends State<LinkVehicleScreen> {
       setState(() {
         result = scanData;
       });
+      if (result!.code!.startsWith('http://safewent.com/sos-call/')){
+        controller.stopCamera();
+        Navigator.of(context).pop(result!.code!.substring(29));
+        // Navigator.push(context, MaterialPageRoute(builder: (context) => ScanDetailsScreen(qrcodeID: result!.code!.substring(29))));
+      }
       // log('====================');
       // log(result!.code!);
       // log('====================');

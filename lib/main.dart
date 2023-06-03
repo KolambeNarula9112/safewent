@@ -10,6 +10,7 @@ import 'package:softwent/styles/styles.dart';
 import 'auth/get_started.dart';
 import 'auth/logged_in.dart';
 import 'constants/constants.dart';
+import 'home/home.dart';
 
 void main() {
   runApp(const MyApp());
@@ -75,16 +76,14 @@ class _SplashState extends State<Splash> {
     if (Constants.tokenVal.isEmpty) {
       // ignore: use_build_context_synchronously
       Navigator.pushReplacement(
-          context, MaterialPageRoute(builder: (context) => LoginPage()));
+          context, MaterialPageRoute(builder: (context) => const LoginPage()));
     } else {
       // ignore: use_build_context_synchronously
       Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-              builder: (context) => LoggedInScreen(
-                    isNewUser: Constants.nameVal == 'Guest' || Constants.nameVal == '',
-                  )
-          )
+        context,
+        MaterialPageRoute(
+            builder: (context) => const Home()
+        )
       );
     }
   }

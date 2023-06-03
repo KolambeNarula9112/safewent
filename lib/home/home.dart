@@ -35,7 +35,7 @@ class _HomeState extends State<Home> {
   @override
   void initState() {
     fetchCart();
-    fetchWishlist();
+    // fetchWishlist();
     super.initState();
   }
 
@@ -226,28 +226,28 @@ class _HomeState extends State<Home> {
     }
   }
 
-  Future<void> fetchWishlist() async {
-    APICalls apiCalls = APICalls(path: wishlistURL, body: {});
-
-    try {
-      var response = await apiCalls.getData();
-      // print('token ${MyApp.token}');
-      // print('getBloodRequestsResponse:  $response');
-      if (response != null) {
-        print(response);
-        // bannerRequests = BannerRequests.fromJSON(json: response);
-        // print('blood requests ${bloodRequests.data.length}');
-        // print(bloodRequests.status);
-        // print(bloodRequests.data);
-
-      }
-    } catch (e) {
-      print('Exception while calling GET WISHLIST API: $e');
-    }
-    if (mounted) {
-      setState(() {
-        wishlistFetched = true;
-      });
-    }
-  }
+  // Future<void> fetchWishlist() async {
+  //   APICalls apiCalls = APICalls(path: wishlistURL, body: {});
+  //
+  //   try {
+  //     var response = await apiCalls.getData();
+  //     // print('token ${MyApp.token}');
+  //     // print('getBloodRequestsResponse:  $response');
+  //     if (response != null) {
+  //       print(response);
+  //       // bannerRequests = BannerRequests.fromJSON(json: response);
+  //       // print('blood requests ${bloodRequests.data.length}');
+  //       // print(bloodRequests.status);
+  //       // print(bloodRequests.data);
+  //
+  //     }
+  //   } catch (e) {
+  //     print('Exception while calling GET WISHLIST API: $e');
+  //   }
+  //   if (mounted) {
+  //     setState(() {
+  //       wishlistFetched = true;
+  //     });
+  //   }
+  // }
 }

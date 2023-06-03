@@ -94,9 +94,8 @@ class _QRViewExampleState extends State<QRViewExample> {
       setState(() {
         result = scanData;
       });
-      if (result!.code!.startsWith('http://safewent.com/sos-call/') &&
-          !pushed) {
-        pushed = true;
+      if (result!.code!.startsWith('http://safewent.com/sos-call/')) {
+        controller.stopCamera();
         Navigator.push(
             context,
             MaterialPageRoute(
