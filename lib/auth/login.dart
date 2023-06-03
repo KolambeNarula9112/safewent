@@ -192,7 +192,7 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<bool> sendOTP() async {
     APICalls apiCalls = APICalls(path: otpGenerateURL, body: {
-      "countryCode": '+${_selectedCountry.phoneCode}',
+      "countryCode": _selectedCountry.phoneCode,
       "phone": _phoneController.text
     });
     try {
