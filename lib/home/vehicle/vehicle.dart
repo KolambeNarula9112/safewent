@@ -212,10 +212,10 @@ class _VehicleScreenState extends State<VehicleScreen> {
                               },
                               itemBuilder: (BuildContext context) =>
                                   <PopupMenuEntry<int>>[
-                                // const PopupMenuItem(
-                                //   value: 0,
-                                //   child: Text('View'),
-                                // ),
+                                const PopupMenuItem(
+                                  value: 0,
+                                  child: Text('View'),
+                                ),
                                 const PopupMenuItem(
                                   value: 1,
                                   child: Text('Link QR Code'),

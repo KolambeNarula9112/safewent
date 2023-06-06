@@ -60,8 +60,7 @@ class _LoginPageState extends State<LoginPage> {
               SizedBox(
                 height: 5.w,
               ),
-              const Text("We will send you a confirmation code",
-                  style: smallTextSemiBold),
+              const Text("We will send you a confirmation code", style: smallTextSemiBold),
               SizedBox(
                 height: 5.h,
               ),
@@ -145,44 +144,45 @@ class _LoginPageState extends State<LoginPage> {
               ),
               // const Spacer(),
               ElevatedButton(
-                  onPressed: () async {
-                    if (_phoneController.text.length == 10) {
-                      await sendOTP().then((otpsent) {
-                        if (otpsent == null || !otpsent) {
-                          setState(() {
-                            errorText = 'Something went wrong';
-                          });
-                        }
-                        if (otpsent) {
-                          setState(() {
-                            errorText = '';
-                          });
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => LoginOTP(
-                                phone: _phoneController.text,
-                                countryCode: _selectedCountry.phoneCode,
-                              ),
+                onPressed: () async {
+                  if (_phoneController.text.length == 10) {
+                    await sendOTP().then((otpsent) {
+                      if (otpsent == null || !otpsent) {
+                        setState(() {
+                          errorText = 'Something went wrong';
+                        });
+                      }
+                      if (otpsent) {
+                        setState(() {
+                          errorText = '';
+                        });
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => LoginOTP(
+                              phone: _phoneController.text,
+                              countryCode: _selectedCountry.phoneCode,
                             ),
-                          );
-                        }
-                      });
-                    } else {
-                      setState(() {
-                        errorText = 'Invalid Phone Number!!!';
-                      });
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primary1,
-                    shape: const StadiumBorder(),
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                    textStyle: normalTextBold.copyWith(color: white),
-                    maximumSize: const Size.fromHeight(60),
-                  ),
-                  child: const Text('Send OTP')),
-              const Spacer()
+                          ),
+                        );
+                      }
+                    });
+                  } else {
+                    setState(() {
+                      errorText = 'Invalid Phone Number!!!';
+                    });
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primary1,
+                  shape: const StadiumBorder(),
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  textStyle: normalTextBold.copyWith(color: white),
+                  maximumSize: const Size.fromHeight(60),
+                ),
+                child: const Text('Send OTP'),
+              ),
+              const Spacer(),
             ],
           ),
         ),
@@ -192,7 +192,7 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<bool> sendOTP() async {
     APICalls apiCalls = APICalls(path: otpGenerateURL, body: {
-      "countryCode": _selectedCountry.phoneCode,
+      "countryCode": '+${_selectedCountry.phoneCode}',
       "phone": _phoneController.text
     });
     try {
@@ -200,7 +200,6 @@ class _LoginPageState extends State<LoginPage> {
       print('login response');
       print(response);
       otpData = GenerateOTPModel.fromJSON(json: response!);
-
       return otpData.status == 'Success';
     } catch (e) {
       print('Exception while calling GENERATE OTP API: $e');

@@ -3,20 +3,24 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:softwent/api/api_calls.dart';
+import 'package:softwent/api/api_urls.dart';
 import 'package:softwent/styles/styles.dart';
 import 'dart:io';
 
 class AddVehicleDocument extends StatefulWidget {
-  const AddVehicleDocument({Key? key}) : super(key: key);
+  const AddVehicleDocument({Key? key, required this.id}) : super(key: key);
+  final String id;
 
   @override
   State<AddVehicleDocument> createState() => _AddVehicleDocumentState();
 }
 
 class _AddVehicleDocumentState extends State<AddVehicleDocument> {
-  final TextEditingController vehicleNameTC = TextEditingController();
-  final TextEditingController vehicleNumberTC = TextEditingController();
-  final TextEditingController vehicleExpiryTC = TextEditingController();
+  final TextEditingController docNameTC = TextEditingController();
+  final TextEditingController docNumberTC = TextEditingController();
+  final TextEditingController docTypeTC = TextEditingController();
+  final TextEditingController docExpiryTC = TextEditingController();
   DateTime? expiryDate;
 
   final ImagePicker _imagePicker = ImagePicker();
@@ -26,9 +30,9 @@ class _AddVehicleDocumentState extends State<AddVehicleDocument> {
 
   @override
   void dispose() {
-    vehicleExpiryTC.dispose();
-    vehicleNumberTC.dispose();
-    vehicleNameTC.dispose();
+    docExpiryTC.dispose();
+    docNumberTC.dispose();
+    docNameTC.dispose();
     super.dispose();
   }
 
@@ -46,10 +50,10 @@ class _AddVehicleDocumentState extends State<AddVehicleDocument> {
             child: Column(
               children: [
                 TextField(
-                  controller: vehicleNameTC,
+                  controller: docNameTC,
                   decoration: const InputDecoration(
                     filled: true,
-                    hintText: 'Vehicle Name / Model',
+                    hintText: 'Document Name',
                     border: OutlineInputBorder(),
                   ),
                   maxLines: 1,
@@ -57,21 +61,21 @@ class _AddVehicleDocumentState extends State<AddVehicleDocument> {
                 const SizedBox(height: 20,),
 
                 TextField(
-                  controller: vehicleNumberTC,
+                  controller: docNumberTC,
                   decoration: const InputDecoration(
                     filled: true,
-                    hintText: 'Vehicle Number',
+                    hintText: 'Document Number / ID',
                     border: OutlineInputBorder(),
                   ),
                   maxLines: 1,
                 ),
                 const SizedBox(height: 20,),
                 TextField(
-                  controller: vehicleExpiryTC,
+                  controller: docExpiryTC,
                   readOnly: true,
                   decoration: const InputDecoration(
                     filled: true,
-                    hintText: 'Expiry Date',
+                    hintText: 'Document Expiry Date',
                     border: OutlineInputBorder(),
                   ),
                   maxLines: 1,
@@ -84,18 +88,29 @@ class _AddVehicleDocumentState extends State<AddVehicleDocument> {
                     ).then((expDate){
                       if (expDate != null){
                         expiryDate = expDate;
-                        vehicleExpiryTC.text = DateFormat('dd MMM yyyy').format(expiryDate!);
+                        docExpiryTC.text = DateFormat('dd MMM yyyy').format(expiryDate!);
                       }
                     });
                   },
                 ),
+                const SizedBox(height: 20,),
+                TextField(
+                  controller: docTypeTC,
+                  decoration: const InputDecoration(
+                    filled: true,
+                    hintText: 'Vehicle Type',
+                    border: OutlineInputBorder(),
+                  ),
+                  maxLines: 1,
+                ),
+
                 const SizedBox(height: 20,),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Column(
                       children: [
-                        const Text('Vehicle Image (Front)', style: smallTextMedium),
+                        const Text('Document Image (Front)', style: smallTextMedium),
                         const SizedBox(height: 10,),
                         GestureDetector(
                           onTap: ()async{
@@ -107,7 +122,6 @@ class _AddVehicleDocumentState extends State<AddVehicleDocument> {
                                 });
                               }
                             });
-
                           },
                           child: Container(
                             width: 50.w - 40,
@@ -134,7 +148,7 @@ class _AddVehicleDocumentState extends State<AddVehicleDocument> {
                     const SizedBox(width: 10,),
                     Column(
                       children: [
-                        const Text('Vehicle Image (Rear)', style: smallTextMedium,),
+                        const Text('Document Image (Rear)', style: smallTextMedium,),
                         const SizedBox(height: 10,),
                         GestureDetector(
                           onTap: ()async{
@@ -176,7 +190,20 @@ class _AddVehicleDocumentState extends State<AddVehicleDocument> {
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
         floatingActionButton: FloatingActionButton.extended(
-          onPressed: (){},
+          onPressed: ()async{
+            if (checkUploadDocument()){
+              await uploadDocument().then(
+                (uploaded){
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(uploaded ? 'Document Uploaded' : 'Something Went Wrong.')
+                    )
+                  );
+                  Navigator.of(context).pop(uploaded);
+                }
+              );
+            }
+          },
           elevation: 0,
           icon: const Icon(Icons.check),
           label: const Text('SAVE DOCUMENT'),
@@ -205,7 +232,6 @@ class _AddVehicleDocumentState extends State<AddVehicleDocument> {
                   children: [
                     IconButton(
                       onPressed: () async {
-
                         try {
                           await _imagePicker.pickImage(
                               source: ImageSource.gallery).then((value) {
@@ -276,4 +302,58 @@ class _AddVehicleDocumentState extends State<AddVehicleDocument> {
     print(img);
     return img;
   }
+
+  bool checkUploadDocument(){
+    bool ready = true;
+    String reason = '';
+    if (docNameTC.text.isEmpty){
+      ready = false;
+      reason = 'Document Name is required !';
+    } else if (docNumberTC.text.isEmpty){
+      ready = false;
+      reason = 'Document Number / ID is required !';
+    } else if (docExpiryTC.text.isEmpty){
+      ready = false;
+      reason = 'Document Expiry Date is required!';
+    } else if (frontimg == null){
+      ready = false;
+      reason = 'Document Front Image is required !';
+    } else if (backimg == null){
+      ready = false;
+      reason = 'Document Rear Image is required !';
+    }
+    if (!ready){
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(reason), backgroundColor: cancel1,));
+    }
+    return ready;
+  }
+
+  Future<bool> uploadDocument()async{
+    bool uploaded = false;
+
+    APICalls apiCalls = APICalls(path: vehicleDocumentURL, body: {
+      "name" : docNameTC.text,
+      "userVehicleId":widget.id,
+      "documentNumber" : docNumberTC.text,
+      "documentType" : docTypeTC.text,
+      "expiryDate" : expiryDate.toString(),
+    });
+
+    Map<String, dynamic> docResponse = {};
+    await apiCalls.postReqFormData(
+      files: {
+        "frontImg":frontimg!.path,
+        "backImg":backimg!.path,
+      }).then((response){
+        if (response!= null){
+          docResponse = response;
+        }
+    });
+    if (docResponse.containsKey('status') && docResponse['status']!= null){
+      uploaded = docResponse['status'];
+    }
+    print(docResponse);
+    return uploaded;
+  }
+
 }
