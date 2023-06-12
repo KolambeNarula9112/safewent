@@ -14,12 +14,32 @@ const String sosContactsURL = 'api/sosContacts';
 //GROUP
 const String groupURL = 'api/group';
 const String addGroupURL = 'api/addgroup';
+//=============================================================================================
 
 //STORE
 const String producesURL = 'api/products';
+const String applyDiscountURL = '/api/applydiscount';
+
+//CART
+const String cartURL = 'api/cart';
+// const String wishlistURL = 'api/wishlist';
+const String addressesURL = 'api/address';
+
+//ORDER
+const String orderURL = 'api/order';    //create order, get orders, update Orders
+const String myOrderURL = 'api/myorders';   //get MY Orders
+const String cancelOrderURL = 'api/cancelorder';
+
+//TRANSACTION
+const String transactionURL = 'api/transaction';
+
+const String wishlistURL = '/api/user/wishlist';
+//=============================================================================================
 
 //BANNER
 const String bannerURL = 'api/banner';
+
+//=============================================================================================
 
 //USER VEHICLE
 const String myUserVehiclesURL = 'api/uservehicle/myvehicles';
@@ -28,21 +48,17 @@ const String vehicleTypeURL = 'api/vehicletype';
 const String vehicleBrandURL = 'api/vehiclebrand';
 const String vehicleModelURL = 'api/vehiclemodel';
 
-//CART
-const String cartURL = 'api/cart';
-const String wishlistURL = 'api/wishlist';
-const String addressesURL = 'api/address';
+const String vehicleDocumentURL = 'api/document';
 
-//TRANSACTION
-const String transactionURL = 'api/transaction';
-
-//ORDER
-const String orderURL = 'api/order';    //create order, get orders, update Orders
-const String myOrderURL = 'api/myorders';   //get MY Orders
-const String cancelOrderURL = 'api/cancelorder';
+//=============================================================================================
 
 //REASONS
 const String reasonsURL = 'api/reasons';
 
 //SOS Call
 const String qrcodeSOSCallURL ='api/soscall';
+
+
+// search product - - GET: /products/search?q=<search text in here>
+//SEARCH
+const String searchURL = '/api/products/search';

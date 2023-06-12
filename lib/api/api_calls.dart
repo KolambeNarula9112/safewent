@@ -1,16 +1,12 @@
 import 'dart:convert';
-
 import 'package:http/http.dart' as http;
 import 'dart:convert' as convert;
-
 import 'package:softwent/constants/constants.dart';
-
 
 class APICalls {
   static const String baseURL = 'http://safewent.com:8000/';
-  // static const String baseURL = 'http://192.168.1.20:8000/';
-  static const String baseMediaURL =
-      'http://safewent.com:8000/api/assets/fetchmedia/';
+  // static const String baseURL = 'http://192.168.1.16:8000/';
+  static const String baseMediaURL = 'http://safewent.com:8000/api/assets/fetchmedia/';
 
   final String path;
   final Map<String, dynamic> body;
@@ -23,8 +19,7 @@ class APICalls {
   Future<Map<String, dynamic>?> getData({bool withHeader = true}) async {
     try {
       if (withHeader) {
-        response = await http.get(
-          Uri.parse(baseURL + path),
+        response = await http.get(Uri.parse(baseURL + path),
           headers: {
             'Authorization': 'Bearer ${Constants.tokenVal}',
             'Content-Type': 'application/json'
@@ -110,8 +105,8 @@ class APICalls {
     return null;
   }
 
-  Future<Map<String, dynamic>?> uploadFile(
-      {required bool withFiles,
+  Future<Map<String, dynamic>?> postReqFormData(
+      {bool withFiles = true,
       Map<String, String> files = const {'file': 'filepath'}}) async {
     http.MultipartRequest request =
         http.MultipartRequest("POST", Uri.parse(baseURL + path));

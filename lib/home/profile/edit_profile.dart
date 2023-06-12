@@ -380,12 +380,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     try {
       Map<String, dynamic>? response;
       if (img != null) {
-        response = await apiCalls.uploadFile(
+        response = await apiCalls.postReqFormData(
           withFiles: img != null,
           files: {'profilePhoto': img!.path},
         );
       } else {
-        response = await apiCalls.uploadFile(
+        response = await apiCalls.postReqFormData(
           withFiles: img != null,
         );
       }
