@@ -118,7 +118,10 @@ class _LoginOTPState extends State<LoginOTP> {
                     minWidth: 30,
                     shape: const CircleBorder(),
                     onPressed: () {
-                      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const LoginPage()));
+                      Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => const LoginPage()));
                     },
                     child: const Icon(
                       Icons.edit,
@@ -137,12 +140,12 @@ class _LoginOTPState extends State<LoginOTP> {
                   width: MediaQuery.of(context).size.width,
                   textFieldAlignment: MainAxisAlignment.spaceAround,
                   fieldWidth: 12.w,
-                  fieldHeight: 12.w,
+                  // fieldHeight: 22.w,
                   hasError: isOTPincorrect,
                   otpFieldStyle: OtpFieldStyle(
                     backgroundColor: isOTPincorrect ? cancel5 : transparent,
                   ),
-                  fieldStyle: FieldStyle.box,
+                  // fieldStyle: FieldStyle.box,
                   outlineBorderRadius: 15,
                   style: heading4,
                   onChanged: (pin) {

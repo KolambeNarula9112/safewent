@@ -17,20 +17,20 @@ void main() {
 }
 
 class MyApp extends StatelessWidget {
-
   const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return ResponsiveSizer(
       builder: (context, orientation, screenType) => MaterialApp(
-          title: 'SAFEWENT',
-          theme: ThemeData(
-            primarySwatch: Colors.green,
-          ),
-          home: const Splash(),
+        title: 'SAFEWENT',
+        theme: ThemeData(
+          primarySwatch: Colors.green,
+        ),
+        debugShowCheckedModeBanner: false,
+        home: const Splash(),
         routes: {
-            '/login' : (context) => const LoginPage(),
+          '/login': (context) => const LoginPage(),
         },
       ),
     );
@@ -48,28 +48,28 @@ class _SplashState extends State<Splash> {
   Future<void> isLoggedIn() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
-    if (prefs.containsKey(Constants.token)){
+    if (prefs.containsKey(Constants.token)) {
       Constants.tokenVal = prefs.getString(Constants.token)!;
     }
-    if (prefs.containsKey(Constants.name)){
+    if (prefs.containsKey(Constants.name)) {
       Constants.nameVal = prefs.getString(Constants.name)!;
     }
-    if (prefs.containsKey(Constants.countryCode)){
+    if (prefs.containsKey(Constants.countryCode)) {
       Constants.countryCodeVal = prefs.getString(Constants.countryCode)!;
     }
-    if (prefs.containsKey(Constants.email)){
+    if (prefs.containsKey(Constants.email)) {
       Constants.emailVal = prefs.getString(Constants.email)!;
     }
-    if (prefs.containsKey(Constants.bloodGroup)){
+    if (prefs.containsKey(Constants.bloodGroup)) {
       Constants.bloodGroupVal = prefs.getString(Constants.bloodGroup)!;
     }
-    if (prefs.containsKey(Constants.profilePic)){
+    if (prefs.containsKey(Constants.profilePic)) {
       Constants.profilePicVal = prefs.getString(Constants.profilePic)!;
     }
-    if (prefs.containsKey(Constants.phone)){
+    if (prefs.containsKey(Constants.phone)) {
       Constants.phoneVal = prefs.getString(Constants.phone)!;
     }
-    if (prefs.containsKey(Constants.userID)){
+    if (prefs.containsKey(Constants.userID)) {
       Constants.userIDVal = prefs.getString(Constants.userID)!;
     }
 
@@ -80,11 +80,7 @@ class _SplashState extends State<Splash> {
     } else {
       // ignore: use_build_context_synchronously
       Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-            builder: (context) => const Home()
-        )
-      );
+          context, MaterialPageRoute(builder: (context) => const Home()));
     }
   }
 
