@@ -16,7 +16,6 @@ import '../profile/profile.dart';
 import '../store/order_details/cart_details.dart';
 import 'package:badges/badges.dart' as badges;
 
-
 class BloodScreen extends StatefulWidget {
   const BloodScreen({Key? key}) : super(key: key);
 
@@ -60,12 +59,19 @@ class _BloodScreenState extends State<BloodScreen> {
             badges.Badge(
               showBadge: Constants.itemsInCart > 0,
               position: badges.BadgePosition.topEnd(top: 0, end: 0),
-              badgeContent: Text(Constants.itemsInCart.toString(), style: TextStyle(color: white),),
+              badgeContent: Text(
+                Constants.itemsInCart.toString(),
+                style: TextStyle(color: white),
+              ),
               child: IconButton(
-                onPressed: () async{
-                  await getCart().then((cart){
+                onPressed: () async {
+                  await getCart().then((cart) {
                     Constants.itemsInCart = cart.data.products.length;
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                CartDetailsScreen(cart: cart)));
                   });
                 },
                 icon: const Icon(Icons.shopping_cart, color: black, size: 20),
@@ -151,7 +157,10 @@ class _BloodScreenState extends State<BloodScreen> {
                               context,
                               MaterialPageRoute(
                                   builder: (context) =>
-                                      CreateBloodRequestScreen(created : ()async {await getBloodRequests();})));
+                                      CreateBloodRequestScreen(
+                                          created: () async {
+                                        await getBloodRequests();
+                                      })));
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: primary9,
@@ -165,8 +174,9 @@ class _BloodScreenState extends State<BloodScreen> {
                           Icons.add,
                           color: primary1,
                         ),
-                        label: Text('Request Blood',
-                            style: normalTextMedium.copyWith(color: primary1),
+                        label: Text(
+                          'Request Blood',
+                          style: normalTextMedium.copyWith(color: primary1),
                         ),
                       ),
                     ],
@@ -178,6 +188,7 @@ class _BloodScreenState extends State<BloodScreen> {
                           itemCount: bloodRequests.data.length,
                           shrinkWrap: true,
                           padding: EdgeInsets.all(5.w),
+                          reverse: true,
                           itemBuilder: (context, index) {
                             if (requiredBloodType == Blood.all ||
                                 bloodRequests.data[index].bloodGroup ==
@@ -221,13 +232,15 @@ class _BloodScreenState extends State<BloodScreen> {
                                     trailing: ElevatedButton(
                                       onPressed: () {
                                         canLaunchUrl(Uri(
-                                            scheme: 'tel',
-                                            path: '${bloodRequests.data[index].user.countryCode}${bloodRequests.data[index].user.phone}')
-                                        ).then((value) {
-                                          if (value){
+                                                scheme: 'tel',
+                                                path:
+                                                    '${bloodRequests.data[index].user.countryCode}${bloodRequests.data[index].user.phone}'))
+                                            .then((value) {
+                                          if (value) {
                                             launchUrl(Uri(
                                                 scheme: 'tel',
-                                                path: '${bloodRequests.data[index].user.countryCode}${bloodRequests.data[index].user.phone}'));
+                                                path:
+                                                    '${bloodRequests.data[index].user.countryCode}${bloodRequests.data[index].user.phone}'));
                                           }
                                         });
                                       },
@@ -253,7 +266,8 @@ class _BloodScreenState extends State<BloodScreen> {
                                       color: Colors.brown[(index + 1) * 100],
                                     ),
                                     child: StaticMap(
-                                      googleApiKey: 'AIzaSyBZFBvf9kj1_V5z1O9hGxFVwfhk9tYp5rs',
+                                      googleApiKey:
+                                          'AIzaSyBZFBvf9kj1_V5z1O9hGxFVwfhk9tYp5rs',
                                       width: 80.w,
                                       height: 20.h,
                                       zoom: 10,
@@ -262,12 +276,17 @@ class _BloodScreenState extends State<BloodScreen> {
                                           color: primary1,
                                           locations: [
                                             Location(
-                                                // 28.006618, 77.500901
-                                                double.tryParse(bloodRequests.data[index].locationLatitude)??28.006618,
-                                                double.tryParse(bloodRequests.data[index].locationLongitude)??77.500901,
+                                              // 28.006618, 77.500901
+                                              double.tryParse(bloodRequests
+                                                      .data[index]
+                                                      .locationLatitude) ??
+                                                  28.006618,
+                                              double.tryParse(bloodRequests
+                                                      .data[index]
+                                                      .locationLongitude) ??
+                                                  77.500901,
                                             ),
                                           ],
-
                                         ),
                                       ],
                                     ),

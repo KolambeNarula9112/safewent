@@ -60,7 +60,8 @@ class _LoginPageState extends State<LoginPage> {
               SizedBox(
                 height: 5.w,
               ),
-              const Text("We will send you a confirmation code", style: smallTextSemiBold),
+              const Text("We will send you a confirmation code",
+                  style: smallTextSemiBold),
               SizedBox(
                 height: 5.h,
               ),
@@ -119,10 +120,10 @@ class _LoginPageState extends State<LoginPage> {
                         controller: _phoneController,
                         style: largeTextMedium,
                         decoration: const InputDecoration(
-                          border: InputBorder.none,
-                          hintStyle: normalTextRegular,
-                          hintText: 'Phone No.',
-                          counterText: ''),
+                            border: InputBorder.none,
+                            hintStyle: normalTextRegular,
+                            hintText: 'Phone No.',
+                            counterText: ''),
                         maxLength: 10,
                         keyboardType: TextInputType.number,
                         onSubmitted: (s) {
@@ -192,7 +193,7 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<bool> sendOTP() async {
     APICalls apiCalls = APICalls(path: otpGenerateURL, body: {
-      "countryCode": '+${_selectedCountry.phoneCode}',
+      "countryCode": _selectedCountry.phoneCode,
       "phone": _phoneController.text
     });
     try {

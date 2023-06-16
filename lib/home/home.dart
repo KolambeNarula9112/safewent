@@ -3,6 +3,7 @@ import 'dart:io';
 // import 'package:circle_bottom_navigation_bar/widgets/tab_data.dart';
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar.dart';
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar_item.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:softwent/api/api_urls.dart';
@@ -32,10 +33,21 @@ class _HomeState extends State<Home> {
   int homeIndex = 0;
   bool cartFetched = false, wishlistFetched = false;
 
+  setUpFirebaseMessage() {
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      print("on messgae: ${message.data}");
+      if (message.data['type'] == "SosCall") {
+        print("on messgae: ${message.data}");
+      }
+      print('Got a message whilst in the foreground! ${message.data}');
+    });
+  }
+
   @override
   void initState() {
     fetchCart();
     // fetchWishlist();
+    setUpFirebaseMessage();
     super.initState();
   }
 
@@ -171,27 +183,42 @@ class _HomeState extends State<Home> {
         height: 70,
         items: [
           CurvedNavigationBarItem(
-            child: const Icon(Icons.directions_bus, color: gray10,),
+            child: const Icon(
+              Icons.directions_bus,
+              color: gray10,
+            ),
             label: 'Vehicle',
             labelStyle: normalTextRegular.copyWith(color: gray10),
           ),
           CurvedNavigationBarItem(
-            child: const Icon(Icons.people, color: gray10,),
+            child: const Icon(
+              Icons.people,
+              color: gray10,
+            ),
             label: 'Groups',
             labelStyle: normalTextRegular.copyWith(color: gray10),
           ),
           CurvedNavigationBarItem(
-            child: const Icon(Icons.qr_code_scanner, color: gray10,),
+            child: const Icon(
+              Icons.qr_code_scanner,
+              color: gray10,
+            ),
             label: 'Scan',
             labelStyle: normalTextRegular.copyWith(color: gray10),
           ),
           CurvedNavigationBarItem(
-            child: const Icon(Icons.water_drop, color: gray10,),
+            child: const Icon(
+              Icons.water_drop,
+              color: gray10,
+            ),
             label: 'Blood',
             labelStyle: normalTextRegular.copyWith(color: gray10),
           ),
           CurvedNavigationBarItem(
-            child: const Icon(Icons.store, color: gray10,),
+            child: const Icon(
+              Icons.store,
+              color: gray10,
+            ),
             label: 'Store',
             labelStyle: normalTextRegular.copyWith(color: gray10),
           ),
@@ -216,7 +243,7 @@ class _HomeState extends State<Home> {
   ];
 
   Future<void> fetchCart() async {
-    await getCart().then((cart){
+    await getCart().then((cart) {
       Constants.itemsInCart = cart.data.products.length;
     });
     if (mounted) {

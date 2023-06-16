@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -60,7 +61,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           padding: EdgeInsets.only(left: 5.w, right: 5.w, bottom: 8.h),
           child: Column(
             children: [
-
               Container(
                 height: 40.w,
                 width: 40.w,
@@ -68,13 +68,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   shape: BoxShape.circle,
                 ),
                 clipBehavior: Clip.hardEdge,
-                child: Image.network(
-                  Constants.baseMediaURL + Constants.profilePicVal,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, object, stacktrace){
-                      return const Icon(Icons.person, size: 150, color: Colors.white,);
-                  },
-                ),
+                child: Constants.profilePicVal == "NULL"
+                    ? Image.network(
+                        "https://img.freepik.com/free-icon/user_318-804790.jpg")
+                    : Image.network(
+                        Constants.baseMediaURL + Constants.profilePicVal,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, object, stacktrace) {
+                          return const Icon(
+                            Icons.person,
+                            size: 150,
+                            color: Colors.white,
+                          );
+                        },
+                      ),
               ),
 
               SizedBox(height: 1.h),
@@ -115,10 +122,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       context,
                       MaterialPageRoute(
                           builder: (context) => EditProfileScreen(
-                            updated: (){
-                              setState(() {});
-                            },
-                          )));
+                                updated: () {
+                                  setState(() {});
+                                },
+                              )));
                 },
               ),
               const Divider(
@@ -172,7 +179,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: normalTextSemiBold,
                 ),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: (){
+                onTap: () {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -299,11 +306,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: normalTextSemiBold.copyWith(color: cancel1),
                 ),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: ()async{
-                  SharedPreferences prefs = await SharedPreferences.getInstance();
-                  await prefs.clear().then((value)  {
-                    if(value){
-                      Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => route.isFirst);
+                onTap: () async {
+                  FirebaseMessaging.instance
+                      .unsubscribeFromTopic(Constants.userIDVal);
+                  SharedPreferences prefs =
+                      await SharedPreferences.getInstance();
+                  await prefs.clear().then((value) {
+                    if (value) {
+                      Navigator.pushNamedAndRemoveUntil(
+                          context, '/login', (route) => route.isFirst);
                     }
                   });
                 },

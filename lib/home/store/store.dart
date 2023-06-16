@@ -68,12 +68,19 @@ class _StoreScreenState extends State<StoreScreen> {
             badges.Badge(
               showBadge: Constants.itemsInCart > 0,
               position: badges.BadgePosition.topEnd(top: 0, end: 0),
-              badgeContent: Text(Constants.itemsInCart.toString(), style: const TextStyle(color: white),),
+              badgeContent: Text(
+                Constants.itemsInCart.toString(),
+                style: const TextStyle(color: white),
+              ),
               child: IconButton(
-                onPressed: () async{
-                  await getCart().then((cart){
+                onPressed: () async {
+                  await getCart().then((cart) {
                     Constants.itemsInCart = cart.data.products.length;
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                CartDetailsScreen(cart: cart)));
                   });
                 },
                 icon: const Icon(Icons.shopping_cart, color: black, size: 20),
@@ -144,7 +151,7 @@ class _StoreScreenState extends State<StoreScreen> {
               ],
             ),
           ),
-          if (bannerFetched)
+          if (bannerFetched && bannerRequests.data.length > 0)
             CarouselSlider(
               options: CarouselOptions(
                   viewportFraction: 1, autoPlay: true, height: 20.h),
@@ -154,12 +161,12 @@ class _StoreScreenState extends State<StoreScreen> {
                         decoration: BoxDecoration(
                             image: DecorationImage(
                               image: NetworkImage(
-                                  Constants.baseMediaURL + item.imageUrl
-                              ),
+                                  Constants.baseMediaURL + item.imageUrl),
                               fit: BoxFit.fitWidth,
                             ),
-                            borderRadius: const BorderRadius.all(Radius.circular(16),)
-                        ),
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(16),
+                            )),
                       ))
                   .toList(),
             ),
@@ -187,12 +194,9 @@ class _StoreScreenState extends State<StoreScreen> {
                               Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) =>
-                                      ProductDetailsScreen(
-                                        prodRequests.data[index]
-                                      )
-                                  )
-                              );
+                                      builder: (context) =>
+                                          ProductDetailsScreen(
+                                              prodRequests.data[index])));
                             },
                             child: Container(
                               // padding: const EdgeInsets.all(5),
@@ -204,7 +208,9 @@ class _StoreScreenState extends State<StoreScreen> {
                                           .data[index].images.isNotEmpty
                                       ? DecorationImage(
                                           image: NetworkImage(
-                                              Constants.baseMediaURL + prodRequests.data[index].images[0]
+                                              Constants.baseMediaURL +
+                                                  prodRequests
+                                                      .data[index].images[0]
                                               // "https://cdn.pixabay.com/photo/2015/04/23/22/00/tree-736885__480.jpg"
                                               ),
                                           fit: BoxFit.cover)
@@ -278,7 +284,6 @@ class _StoreScreenState extends State<StoreScreen> {
         // print('blood requests ${bloodRequests.data.length}');
         // print(bloodRequests.status);
         // print(bloodRequests.data);
-
       }
     } catch (e) {
       print('Exception while calling GET PRODUCTS API: $e');

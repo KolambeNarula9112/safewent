@@ -15,8 +15,6 @@ import '../../models/store/cart_model.dart';
 import '../../models/store/product_model.dart';
 import 'package:badges/badges.dart' as badges;
 
-
-
 class ProductDetailsScreen extends StatefulWidget {
   Product product;
   ProductDetailsScreen(this.product, {Key? key}) : super(key: key);
@@ -26,7 +24,6 @@ class ProductDetailsScreen extends StatefulWidget {
 }
 
 class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
-
   late CartModel updatedCart;
 
   String getAverageReview(Product prod) {
@@ -41,7 +38,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -73,18 +69,27 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             badges.Badge(
               showBadge: Constants.itemsInCart > 0,
               position: badges.BadgePosition.topEnd(top: 0, end: 0),
-              badgeContent: Text(Constants.itemsInCart.toString(), style: TextStyle(color: white),),
+              badgeContent: Text(
+                Constants.itemsInCart.toString(),
+                style: TextStyle(color: white),
+              ),
               child: IconButton(
-                onPressed: () async{
-                  await getCart().then((cart){
+                onPressed: () async {
+                  await getCart().then((cart) {
                     Constants.itemsInCart = cart.data.products.length;
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                CartDetailsScreen(cart: cart)));
                   });
                 },
                 icon: const Icon(Icons.shopping_cart, color: black, size: 20),
               ),
             ),
-          SizedBox(width: 10,),
+          SizedBox(
+            width: 10,
+          ),
         ],
       ),
       backgroundColor: white,
@@ -101,7 +106,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     options: CarouselOptions(
                         viewportFraction: 1, autoPlay: true, height: 20.h),
                     items: widget.product.images
-                        .map((e) => Image.network(APICalls.baseMediaURL + e))
+                        .map((e) => Image.network(Constants.baseMediaURL + e))
                         .toList(),
                   ),
                 ),
@@ -342,17 +347,15 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             onPressed: () async {
               // Constants.show();
               await addToCart().then((added) {
-                if (added){
+                if (added) {
                   setState(() {});
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text(
-                          'Product added to cart.'),
+                      content: Text('Product added to cart.'),
                       backgroundColor: success1,
                     ),
                   );
-                }
-                else{
+                } else {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text(
@@ -363,23 +366,21 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 }
               });
             },
-            label: Text('Add to Cart',style: normalTextBold.copyWith(color: primary1)),
+            label: Text('Add to Cart',
+                style: normalTextBold.copyWith(color: primary1)),
           ),
           FloatingActionButton.extended(
             backgroundColor: primary1,
             elevation: 0,
             onPressed: () async {
               await addToCart().then((added) {
-                if (added){
+                if (added) {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
                           builder: (context) =>
-                          CartDetailsScreen(cart: updatedCart)
-                      )
-                  );
-                }
-                else{
+                              CartDetailsScreen(cart: updatedCart)));
+                } else {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text(
@@ -390,7 +391,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 }
               });
             },
-            label: Text('Buy Now',style: normalTextBold.copyWith(color: white)),
+            label:
+                Text('Buy Now', style: normalTextBold.copyWith(color: white)),
           ),
         ],
       ),
@@ -400,32 +402,34 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   Future<bool> addToCart() async {
     CartModel cart = await getCart();
 
-    Map<String,dynamic> updateCartBody = {
-      'userid' : Constants.userIDVal,
-      'products' : List.generate(cart.data.products.length, (index) {
+    Map<String, dynamic> updateCartBody = {
+      'userid': Constants.userIDVal,
+      'products': List.generate(cart.data.products.length, (index) {
         return {
-          'id' : cart.data.products[index].id,
-          'qty' : cart.data.products[index].qty,
-          'updatedAt' : cart.data.products[index].updatedAt.toString()
+          'id': cart.data.products[index].id,
+          'qty': cart.data.products[index].qty,
+          'updatedAt': cart.data.products[index].updatedAt.toString()
         };
       })
     };
     bool isProductPresent = false;
 
-    for (int i = 0; i < updateCartBody['products'].length; i++){
-      if (updateCartBody['products'][i]['id'] == widget.product.id){
+    for (int i = 0; i < updateCartBody['products'].length; i++) {
+      if (updateCartBody['products'][i]['id'] == widget.product.id) {
         isProductPresent = true;
-        updateCartBody['products'][i]['qty'] = (int.tryParse(updateCartBody['products'][i]['qty'])! + 1 ).toString();
+        updateCartBody['products'][i]['qty'] =
+            (int.tryParse(updateCartBody['products'][i]['qty'])! + 1)
+                .toString();
         updateCartBody['products'][i]['updatedAt'] = DateTime.now().toString();
         break;
       }
     }
 
-    if (!isProductPresent){
+    if (!isProductPresent) {
       updateCartBody['products'].add({
-        'id' : widget.product.id,
-        'qty' : '1',
-        'updatedAt' : DateTime.now().toString(),
+        'id': widget.product.id,
+        'qty': '1',
+        'updatedAt': DateTime.now().toString(),
       });
     }
 
@@ -433,14 +437,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       path: cartURL,
       body: updateCartBody,
     );
-    try{
-      Map<String,dynamic>? response = await apiCalls.postData();
+    try {
+      Map<String, dynamic>? response = await apiCalls.postData();
       print('add cart response : $response');
       updatedCart = CartModel.fromJSON(json: response!);
       Constants.itemsInCart = updatedCart.data.products.length;
       return updatedCart.status == 'Success';
-    }
-    catch (e) {
+    } catch (e) {
       print('Exception while calling ADD TO CART API: $e');
       return false;
     }

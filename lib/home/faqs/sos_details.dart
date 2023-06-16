@@ -222,8 +222,8 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
                           SnackBar(
                             content: Text(
                               value
-                              ? 'SOS Details Updated Successfully.'
-                              : 'Something Went Wrong. Could not Update SOS Details.',
+                                  ? 'SOS Details Updated Successfully.'
+                                  : 'Something Went Wrong. Could not Update SOS Details.',
                             ),
                             backgroundColor: value ? success1 : cancel1,
                           ),
@@ -298,7 +298,7 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
                               color: cancel1,
                             ),
                             onPressed: () {
-                              setState((){
+                              setState(() {
                                 sosContacts.removeAt(i);
                               });
                             },
@@ -316,29 +316,26 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
     );
   }
 
-  getSOSDetails() async{
-    APICalls apiCalls = APICalls(
-      path: sosContactsURL,
-      body: {}
-    );
+  getSOSDetails() async {
+    APICalls apiCalls = APICalls(path: sosContactsURL, body: {});
 
     // try{
-      print(Constants.userIDVal);
-      print(Constants.tokenVal);
-      var response = await apiCalls.getData();
-      print("----------------");
-      print(response);
-      // print('token ${Constants.token}');
-      // print('get SOS Details Response:  $response');
-      if (response != null) {
-        sosDetailsModel = SOSDetailsModel.fromJSON(json: response);
+    print(Constants.userIDVal);
+    print(Constants.tokenVal);
+    var response = await apiCalls.getData();
+    print("----------------");
+    print(response);
+    // print('token ${Constants.token}');
+    // print('get SOS Details Response:  $response');
+    if (response != null) {
+      sosDetailsModel = SOSDetailsModel.fromJSON(json: response);
 
-        sosmsg.text = sosDetailsModel.data.messageText;
-        sosContacts = sosDetailsModel.data.contacts;
-        setState(() {
-          dataFetched = true;
-        });
-        }
+      sosmsg.text = sosDetailsModel.data.messageText;
+      sosContacts = sosDetailsModel.data.contacts;
+      setState(() {
+        dataFetched = true;
+      });
+    }
     // } catch (e){
     //   print('Exception while calling GET SOS DETAILS API: $e');
     //   return false;
@@ -383,7 +380,8 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
         .then((selectedContacts) {
       if (selectedContacts != null) {
         for (var element in (selectedContacts as UserContactsModel).contact) {
-          contactsToAdd.add(SOSContact(name: element.name, phone: element.phone));
+          contactsToAdd
+              .add(SOSContact(name: element.name, phone: element.phone));
         }
         setState(() {
           sosContacts.addAll(contactsToAdd);
@@ -392,12 +390,11 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
     });
   }
 
-  Future<bool> updateSOSDetails() async{
-    Map<String,dynamic> body = {
-      'id' : sosDetailsModel.data.id,
-      'messageText' : sosmsg.text,
-      'userid' : Constants.userIDVal,
-      'contacts' : jsonEncode(List.generate(sosContacts.length, (index) {
+  Future<bool> updateSOSDetails() async {
+    Map<String, dynamic> body = {
+      'messageText': sosmsg.text,
+      'userid': Constants.userIDVal,
+      'contacts': jsonEncode(List.generate(sosContacts.length, (index) {
         return {
           'name': sosContacts[index].name,
           'phone': sosContacts[index].phone,
@@ -414,27 +411,26 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
 
     // body['contacts'] = body['contacts'].toString();
 
-
-    print('qqqqqqqqqqq $body');
+    print('$body');
     APICalls apiCalls = APICalls(
-      // path: '$sosContactsURL/${Constants.userID}',
+        // path: '$sosContactsURL/${Constants.userID}',
         path: sosContactsURL,
-        body: body
-    );
+        body: body);
     // try{
 
-      var response = await apiCalls.putData();
-      if (response != null) {
-        print('updated SOS : $response');
-        if (response.isNotEmpty){
-          return response['status'];
-            // setState(() {
-            //   sosDetailsModel = SOSDetailsModel.fromJSON(json: response);
-            // });
-            // return sosDetailsModel.status;
-        }
+    var response = await apiCalls.postData();
+
+    if (response != null) {
+      print('updated SOS : $response');
+      if (response.isNotEmpty) {
+        return response['status'];
+        // setState(() {
+        //   sosDetailsModel = SOSDetailsModel.fromJSON(json: response);
+        // });
+        // return sosDetailsModel.status;
       }
-      return false;
+    }
+    return false;
     // }catch(e){
     //   print('Exception while calling PUT SOS DETAILS API: $e');
     //   return false;

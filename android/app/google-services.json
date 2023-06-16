@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "1008565761733",
+    "project_id": "safewent-f3979",
+    "storage_bucket": "safewent-f3979.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1008565761733:android:450c1984013edf66aba2ac",
+        "android_client_info": {
+          "package_name": "com.todquest.safewent"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1008565761733-8g1f1dp19b3dfivchf9dmk8h9hlrc02r.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAmSyGaYeefPUUvnBKmr4WboTVbXajIb2Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1008565761733-8g1f1dp19b3dfivchf9dmk8h9hlrc02r.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1008565761733-i33hhsr5qihdu2k622mh54e016te7ep9.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.todquest.safewent"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

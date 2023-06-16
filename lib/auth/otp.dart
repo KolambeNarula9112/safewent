@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:developer';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:otp_text_field/otp_field.dart';
 import 'package:otp_text_field/otp_field_style.dart';
@@ -273,6 +274,8 @@ class _LoginOTPState extends State<LoginOTP> {
       _prefs.setString(Constants.phone, Constants.phoneVal);
       _prefs.setString(Constants.userID, Constants.userIDVal);
       _prefs.setString(Constants.bloodGroup, Constants.bloodGroupVal);
+
+      FirebaseMessaging.instance.subscribeToTopic(Constants.userIDVal);
 
       return otpVerify.status == 'Success';
     } catch (e) {

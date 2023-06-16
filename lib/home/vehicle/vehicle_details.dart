@@ -54,7 +54,6 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
     super.initState();
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -129,190 +128,201 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
             ),
             Flexible(
               child: TabBarView(children: [
-
                 FutureBuilder<VehicleDocumentsModel>(
                   future: getVehicleDocuments(),
-                  builder: (context, snapshot){
+                  builder: (context, snapshot) {
                     if (snapshot.hasError) {
                       return Center(
-                        child: Text('ERROR WHILE FETCHING VEHICLE DOCUMENTS: ${snapshot.error}'),
+                        child: Text(
+                            'ERROR WHILE FETCHING VEHICLE DOCUMENTS: ${snapshot.error}'),
                       );
-                    }
-                    else if (!snapshot.hasData) {
-                      return const Center (
+                    } else if (!snapshot.hasData) {
+                      return const Center(
                         child: CircularProgressIndicator(),
                       );
-                    }
-                    else if (snapshot.hasData) {
-                      if (snapshot.data!.status){
-                        if (snapshot.data!.data.isNotEmpty){
+                    } else if (snapshot.hasData) {
+                      if (snapshot.data!.status) {
+                        if (snapshot.data!.data.isNotEmpty) {
                           return ListView.builder(
-                            padding: EdgeInsets.only(left: 5.w, right: 5.w, bottom: 9.h),
-                            itemCount: snapshot.data!.data.length,
-                            shrinkWrap: true,
-                            itemBuilder: (context, index) {
-                              return Container(
-                                padding: EdgeInsets.symmetric(vertical: 2.h),
-                                decoration: const BoxDecoration(
-                                  border: Border(bottom: BorderSide(color: gray8)),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      height: 7.h,
-                                      width: 20.w,
-                                      margin: EdgeInsets.only(right: 5.w),
-                                      color: pending3,
-                                      // decoration: BoxDecoration(
-                                      //   color: gray9,
-                                      //   borderRadius: BorderRadius.circular(8),
-                                      // ),
-                                      child: Image.network(Constants.baseMediaURL+snapshot.data!.data[index].frontImg)
-                                    ),
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          snapshot.data!.data[index].name,
-                                          style: normalTextSemiBold,
-                                        ),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 5, horizontal: 10),
-                                          decoration: BoxDecoration(
-                                            color: primary10,
-                                            borderRadius: BorderRadius.circular(5),
+                              padding: EdgeInsets.only(
+                                  left: 5.w, right: 5.w, bottom: 9.h),
+                              itemCount: snapshot.data!.data.length,
+                              shrinkWrap: true,
+                              itemBuilder: (context, index) {
+                                return Container(
+                                  padding: EdgeInsets.symmetric(vertical: 2.h),
+                                  decoration: const BoxDecoration(
+                                    border: Border(
+                                        bottom: BorderSide(color: gray8)),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                          height: 7.h,
+                                          width: 20.w,
+                                          margin: EdgeInsets.only(right: 5.w),
+                                          color: pending3,
+                                          // decoration: BoxDecoration(
+                                          //   color: gray9,
+                                          //   borderRadius: BorderRadius.circular(8),
+                                          // ),
+                                          child: Image.network(
+                                              Constants.baseMediaURL +
+                                                  snapshot.data!.data[index]
+                                                      .frontImg)),
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            snapshot.data!.data[index].name,
+                                            style: normalTextSemiBold,
                                           ),
-                                          child: Text(snapshot.data!.data[index].documentNumber,
-                                              style: smallTextMedium.copyWith(
-                                                  color: primary2)),
-                                        ),
-                                      ],
-                                    ),
-                                    Spacer(),
-                                    PopupMenuButton<int>(
-                                      itemBuilder: (context) => <PopupMenuEntry<int>>[
-                                        const PopupMenuItem(
-                                          value: 0,
-                                          child: Text('View Document'),
-                                        ),
-                                        const PopupMenuItem(
-                                          value: 1,
-                                          child: Text('Update Document'),
-                                        ),
-                                        const PopupMenuItem(
-                                          value: 2,
-                                          child: Text('Delete Document'),
-                                        ),
-                                      ],
-                                      onSelected: (val)async{
-                                        if (val == 0){
-                                          showVehicleDoc(snapshot.data!.data[index]);
-                                        }
-                                        else if (val == 1){
-
-                                        }
-                                        else if (val == 2){
-                                          await deleteDoc(snapshot.data!.data[index].id).then((deleted) {
-                                            if (deleted){
-                                              setState((){});
-                                            }
-                                          });
-                                        }
-                                      },
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }
-                            );
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 5, horizontal: 10),
+                                            decoration: BoxDecoration(
+                                              color: primary10,
+                                              borderRadius:
+                                                  BorderRadius.circular(5),
+                                            ),
+                                            child: Text(
+                                                snapshot.data!.data[index]
+                                                    .documentNumber,
+                                                style: smallTextMedium.copyWith(
+                                                    color: primary2)),
+                                          ),
+                                        ],
+                                      ),
+                                      Spacer(),
+                                      PopupMenuButton<int>(
+                                        itemBuilder: (context) =>
+                                            <PopupMenuEntry<int>>[
+                                          const PopupMenuItem(
+                                            value: 0,
+                                            child: Text('View Document'),
+                                          ),
+                                          const PopupMenuItem(
+                                            value: 1,
+                                            child: Text('Update Document'),
+                                          ),
+                                          const PopupMenuItem(
+                                            value: 2,
+                                            child: Text('Delete Document'),
+                                          ),
+                                        ],
+                                        onSelected: (val) async {
+                                          if (val == 0) {
+                                            showVehicleDoc(
+                                                snapshot.data!.data[index]);
+                                          } else if (val == 1) {
+                                          } else if (val == 2) {
+                                            await deleteDoc(snapshot
+                                                    .data!.data[index].id)
+                                                .then((deleted) {
+                                              if (deleted) {
+                                                setState(() {});
+                                              }
+                                            });
+                                          }
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              });
                         }
                         return const Center(
-                          child: Text('NO DOCUMENTS FOUND FOR SELECTED VEHICLE'),
+                          child:
+                              Text('NO DOCUMENTS FOUND FOR SELECTED VEHICLE'),
                         );
                       }
                       return const Center(
-                        child: Text('SOMETHING WENT WRONG...PLEASE TRY AGAIN LATER'),
+                        child: Text(
+                            'SOMETHING WENT WRONG...PLEASE TRY AGAIN LATER'),
                       );
-                    }
-                    else {
+                    } else {
                       return const Center(
-                        child: Text('SOMETHING WENT WRONG...PLEASE TRY AGAIN LATER'),
+                        child: Text(
+                            'SOMETHING WENT WRONG...PLEASE TRY AGAIN LATER'),
                       );
                     }
                   },
                 ),
-                ListView.builder(
-                    padding:
-                        EdgeInsets.only(left: 5.w, right: 5.w, bottom: 9.h),
-                    itemCount: 10,
-                    shrinkWrap: true,
-                    itemBuilder: (context, index) {
-                      return Container(
-                          padding: EdgeInsets.all(5.w),
-                          margin: EdgeInsets.only(top: 2.h),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: gray8),
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  ElevatedButton(
-                                      onPressed: () {},
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: primary1,
-                                        shape: const CircleBorder(),
-                                      ),
-                                      child: const Icon(
-                                        Icons.alarm_outlined,
-                                      )),
-                                  Text(
-                                    '9:31 AM 10:38 PM',
-                                    style: normalTextMedium.copyWith(
-                                        color: primary1),
-                                  ),
-                                  const Spacer(),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 5, horizontal: 10),
-                                    decoration: BoxDecoration(
-                                      color: primary10,
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    child: Text('6H 20M',
-                                        style: smallTextMedium.copyWith(
-                                            color: primary2)),
-                                  ),
-                                ],
-                              ),
-                              const Divider(
-                                color: gray8,
-                                thickness: 1,
-                              ),
-                              const Text(
-                                '2393 Hamilton Drive',
-                                style: normalTextMedium,
-                              ),
-                              SizedBox(
-                                height: 1.h,
-                              ),
-                              const Text(
-                                'Beaumont, TX 77701',
-                                style: smallTextMedium,
-                              ),
-                              SizedBox(
-                                height: 1.h,
-                              ),
-                              const Text(
-                                'Lat : 53.751959         Log : 14.238281',
-                                style: smallTextMedium,
-                              ),
-                            ],
-                          ));
-                    }),
+                Center(
+                  child: Text("Coming Soon"),
+                )
+                // ListView.builder(
+                //     padding:
+                //         EdgeInsets.only(left: 5.w, right: 5.w, bottom: 9.h),
+                //     itemCount: 10,
+                //     shrinkWrap: true,
+                //     itemBuilder: (context, index) {
+                //       return Container(
+                //           padding: EdgeInsets.all(5.w),
+                //           margin: EdgeInsets.only(top: 2.h),
+                //           decoration: BoxDecoration(
+                //             border: Border.all(color: gray8),
+                //             borderRadius: BorderRadius.circular(15),
+                //           ),
+                //           child: Column(
+                //             crossAxisAlignment: CrossAxisAlignment.start,
+                //             children: [
+                //               Row(
+                //                 children: [
+                //                   ElevatedButton(
+                //                       onPressed: () {},
+                //                       style: ElevatedButton.styleFrom(
+                //                         backgroundColor: primary1,
+                //                         shape: const CircleBorder(),
+                //                       ),
+                //                       child: const Icon(
+                //                         Icons.alarm_outlined,
+                //                       )),
+                //                   Text(
+                //                     '9:31 AM 10:38 PM',
+                //                     style: normalTextMedium.copyWith(
+                //                         color: primary1),
+                //                   ),
+                //                   const Spacer(),
+                //                   Container(
+                //                     padding: const EdgeInsets.symmetric(
+                //                         vertical: 5, horizontal: 10),
+                //                     decoration: BoxDecoration(
+                //                       color: primary10,
+                //                       borderRadius: BorderRadius.circular(5),
+                //                     ),
+                //                     child: Text('6H 20M',
+                //                         style: smallTextMedium.copyWith(
+                //                             color: primary2)),
+                //                   ),
+                //                 ],
+                //               ),
+                //               const Divider(
+                //                 color: gray8,
+                //                 thickness: 1,
+                //               ),
+                //               const Text(
+                //                 '2393 Hamilton Drive',
+                //                 style: normalTextMedium,
+                //               ),
+                //               SizedBox(
+                //                 height: 1.h,
+                //               ),
+                //               const Text(
+                //                 'Beaumont, TX 77701',
+                //                 style: smallTextMedium,
+                //               ),
+                //               SizedBox(
+                //                 height: 1.h,
+                //               ),
+                //               const Text(
+                //                 'Lat : 53.751959         Log : 14.238281',
+                //                 style: smallTextMedium,
+                //               ),
+                //             ],
+                //           ));
+                //     }),
               ]),
             ),
           ],
@@ -320,9 +330,14 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async{
-          await Navigator.push(context, MaterialPageRoute(builder: (context) => AddVehicleDocument(id: widget.userVehicle.id))).then((added){
-            if (added != null && added){
+        onPressed: () async {
+          await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) =>
+                          AddVehicleDocument(id: widget.userVehicle.id)))
+              .then((added) {
+            if (added != null && added) {
               setState(() {});
             }
           });
@@ -339,19 +354,20 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
     );
   }
 
-  Future<VehicleDocumentsModel> getVehicleDocuments()async{
-    APICalls apiCalls = APICalls(path: '$vehicleDocumentURL/${widget.userVehicle.id}', body: {});
-    Map<String,dynamic> vehicleDocs = {};
+  Future<VehicleDocumentsModel> getVehicleDocuments() async {
+    APICalls apiCalls = APICalls(
+        path: '$vehicleDocumentURL/${widget.userVehicle.id}', body: {});
+    Map<String, dynamic> vehicleDocs = {};
     await apiCalls.getData().then((response) {
       print(response);
-      if (response!=null){
+      if (response != null) {
         vehicleDocs = response;
       }
     });
     return VehicleDocumentsModel.fromJSON(json: vehicleDocs);
   }
 
-  showVehicleDoc(VehicleDocumentModel vehicle){
+  showVehicleDoc(VehicleDocumentModel vehicle) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -364,28 +380,40 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text('Document Name', style: normalTextBold),
-                  Text(vehicle.name, style: normalTextRegular,)
+                  Text(
+                    vehicle.name,
+                    style: normalTextRegular,
+                  )
                 ],
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text('Document Number / ID', style: normalTextBold),
-                  Text(vehicle.documentNumber, style: normalTextRegular,)
+                  Text(
+                    vehicle.documentNumber,
+                    style: normalTextRegular,
+                  )
                 ],
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text("Document type", style: normalTextBold),
-                  Text(vehicle.documentType, style: normalTextRegular,)
+                  Text(
+                    vehicle.documentType,
+                    style: normalTextRegular,
+                  )
                 ],
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text('Expiry Date', style: normalTextBold),
-                  Text(DateFormat('dd MMM yyyy').format(vehicle.expiryDate), style: normalTextRegular,)
+                  Text(
+                    DateFormat('dd MMM yyyy').format(vehicle.expiryDate),
+                    style: normalTextRegular,
+                  )
                 ],
               ),
               const Text('Front Image'),
@@ -396,26 +424,27 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
           ),
           actions: [
             ElevatedButton(
-                onPressed: (){Navigator.pop(context);},
-                child: const Text('OK')
-            ),
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                child: const Text('OK')),
           ],
         );
       },
-
     );
   }
 
-  Future<bool> deleteDoc(String id)async{
+  Future<bool> deleteDoc(String id) async {
     bool deleted = false;
     APICalls apiCalls = APICalls(path: '$vehicleDocumentURL/$id', body: {});
     await apiCalls.deleteData().then((response) {
       print(response);
-      if (response!= null && response.containsKey('status') && response['status'] != null){
+      if (response != null &&
+          response.containsKey('status') &&
+          response['status'] != null) {
         deleted = response['status'];
       }
     });
     return deleted;
   }
-
 }

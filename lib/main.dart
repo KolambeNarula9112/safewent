@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -10,10 +13,27 @@ import 'package:softwent/styles/styles.dart';
 import 'auth/get_started.dart';
 import 'auth/logged_in.dart';
 import 'constants/constants.dart';
+import 'firebase_options.dart';
 import 'home/home.dart';
 
-void main() {
-  runApp(const MyApp());
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // If you're going to use other Firebase services in the background, such as Firestore,
+  // make sure you call `initializeApp` before using other Firebase services.
+  if (message.data['type'] == "FollowUp") {}
+  print('Handling a background message ${message.data}');
+}
+
+bool isFlutterLocalNotificationsInitialized = false;
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // Set the background messaging handler early on, as a named top-level function
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+  runApp(MaterialApp(home: new MyApp()));
 }
 
 class MyApp extends StatelessWidget {
