@@ -94,13 +94,17 @@ class _QRViewExampleState extends State<QRViewExample> {
       setState(() {
         result = scanData;
       });
-      if (result!.code!.startsWith('http://safewent.com/sos-call/')) {
-        controller.stopCamera();
+      if (result!.code!.startsWith('http://safewent.com/sos-call/') &&
+          !pushed) {
+        // controller.stopCamera();
+        pushed = true;
         Navigator.push(
             context,
             MaterialPageRoute(
-                builder: (context) =>
-                    ScanDetailsScreen(qrcodeID: result!.code!.substring(29))));
+                builder: (context) => ScanDetailsScreen(
+                    qrcodeID: result!.code!.substring(29)))).then((value) {
+          pushed = false;
+        });
       }
     });
   }

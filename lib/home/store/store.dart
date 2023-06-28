@@ -103,54 +103,54 @@ class _StoreScreenState extends State<StoreScreen> {
       ),
       body: Column(
         children: [
-          Container(
-            width: 90.w,
-            height: 6.h,
-            margin: EdgeInsets.symmetric(vertical: 2.h, horizontal: 5.w),
-            padding: const EdgeInsets.all(5),
-            decoration: BoxDecoration(
-              color: background,
-              border: Border.all(color: gray9, width: 1),
-              borderRadius: BorderRadius.circular(32),
-            ),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 2.w,
-                ),
-                SizedBox(
-                  height: 6.h,
-                  width: 68.w,
-                  child: TextField(
-                    controller: searchFor,
-                    style: smallTextMedium,
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      hintStyle: smallTextRegular.copyWith(color: gray3),
-                      hintText: 'Search Products',
-                      icon: const Icon(Icons.search),
-                    ),
-                    keyboardType: TextInputType.emailAddress,
-                    onSubmitted: (s) {
-                      searchFor.text = s;
-                    },
-                  ),
-                ),
-                const Spacer(),
-                ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    shape: const CircleBorder(),
-                    backgroundColor: primary1,
-                  ),
-                  child: const Icon(
-                    Icons.filter_alt_outlined,
-                    color: white,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          // Container(
+          //   width: 90.w,
+          //   height: 6.h,
+          //   margin: EdgeInsets.symmetric(vertical: 2.h, horizontal: 5.w),
+          //   padding: const EdgeInsets.all(5),
+          //   decoration: BoxDecoration(
+          //     color: background,
+          //     border: Border.all(color: gray9, width: 1),
+          //     borderRadius: BorderRadius.circular(32),
+          //   ),
+          //   child: Row(
+          //     children: [
+          //       SizedBox(
+          //         width: 2.w,
+          //       ),
+          //       SizedBox(
+          //         height: 6.h,
+          //         width: 68.w,
+          //         child: TextField(
+          //           controller: searchFor,
+          //           style: smallTextMedium,
+          //           decoration: InputDecoration(
+          //             border: InputBorder.none,
+          //             hintStyle: smallTextRegular.copyWith(color: gray3),
+          //             hintText: 'Search Products',
+          //             icon: const Icon(Icons.search),
+          //           ),
+          //           keyboardType: TextInputType.emailAddress,
+          //           onSubmitted: (s) {
+          //             searchFor.text = s;
+          //           },
+          //         ),
+          //       ),
+          //       const Spacer(),
+          //       ElevatedButton(
+          //         onPressed: () {},
+          //         style: ElevatedButton.styleFrom(
+          //           shape: const CircleBorder(),
+          //           backgroundColor: primary1,
+          //         ),
+          //         child: const Icon(
+          //           Icons.filter_alt_outlined,
+          //           color: white,
+          //         ),
+          //       ),
+          //     ],
+          //   ),
+          // ),
           if (bannerFetched && bannerRequests.data.length > 0)
             CarouselSlider(
               options: CarouselOptions(

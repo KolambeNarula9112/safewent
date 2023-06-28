@@ -15,6 +15,7 @@ import '../../constants/constants.dart';
 import '../../constants/utils.dart';
 import '../../models/vehicles/user_vehicle.dart';
 import '../../styles/styles.dart';
+import '../notifications/notifications.dart';
 import '../profile/profile.dart';
 import '../store/order_details/cart_details.dart';
 import 'add_vehicle.dart';
@@ -65,30 +66,41 @@ class _VehicleScreenState extends State<VehicleScreen> {
           automaticallyImplyLeading: false,
           elevation: 0,
           actions: [
-            // IconButton(
-            //   onPressed: () {},
-            //   icon: const Icon(
-            //     Icons.notifications_none,
-            //     color: black,
-            //     size: 20,
-            //   ),
-            // ),
+            IconButton(
+              onPressed: () {
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const NotificationsScreen()));
+              },
+              icon: const Icon(
+                Icons.notifications_none,
+                color: black,
+                size: 20,
+              ),
+            ),
             if (Constants.itemsInCart > 0)
               badges.Badge(
                 showBadge: Constants.itemsInCart > 0,
                 position: badges.BadgePosition.topEnd(top: 0, end: 0),
-                badgeContent: Text(Constants.itemsInCart.toString(), style: TextStyle(color: white),),
+                badgeContent: Text(
+                  Constants.itemsInCart.toString(),
+                  style: TextStyle(color: white),
+                ),
                 child: IconButton(
-                  onPressed: () async{
-                    await getCart().then((cart){
+                  onPressed: () async {
+                    await getCart().then((cart) {
                       Constants.itemsInCart = cart.data.products.length;
-                      Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) =>
+                                  CartDetailsScreen(cart: cart)));
                     });
                   },
                   icon: const Icon(Icons.shopping_cart, color: black, size: 20),
                 ),
               ),
-
             IconButton(
               onPressed: () {
                 Navigator.push(
@@ -168,37 +180,41 @@ class _VehicleScreenState extends State<VehicleScreen> {
                                 if (i == 0) {
                                   //view
                                   Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                        VehicleDetailsScreen(
-                                          userVehicleRequest.data[index],
-                                          vehicleTypeRequest,
-                                          vehicleBrandRequest,
-                                          vehicleModelRequest
-                                        )
-                                    )
-                                  );
-                                }
-                                else if (i == 1) {
-                                  //link qr
-                                  await Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                          builder: (context) => const LinkVehicleScreen()
-                                      )
-                                  ).then((qrcode) async {
-                                    if (qrcode != null){
+                                          builder: (context) =>
+                                              VehicleDetailsScreen(
+                                                  userVehicleRequest
+                                                      .data[index],
+                                                  vehicleTypeRequest,
+                                                  vehicleBrandRequest,
+                                                  vehicleModelRequest)));
+                                } else if (i == 1) {
+                                  //link qr
+                                  await Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                              builder: (context) =>
+                                                  const LinkVehicleScreen()))
+                                      .then((qrcode) async {
+                                    if (qrcode != null) {
                                       // log('vehicle index: $index');
                                       await linkVehicle(
-                                          id: userVehicleRequest.data[index].id,
-                                          name: getVehicleModelName(userVehicleRequest.data[index].vehicleModelId),
-                                          vehicleTypeId: userVehicleRequest.data[index].vehicleTypeId,
-                                          vehicleBrandId: userVehicleRequest.data[index].vehicleBrandId,
-                                          vehicleModelId: userVehicleRequest.data[index].vehicleModelId,
-                                          registrationNumber: userVehicleRequest.data[index].registrationNumber,
-                                          qrcodeId: qrcode,
-                                          trackerId: userVehicleRequest.data[index].trackerId,
+                                        id: userVehicleRequest.data[index].id,
+                                        name: getVehicleModelName(
+                                            userVehicleRequest
+                                                .data[index].vehicleModelId),
+                                        vehicleTypeId: userVehicleRequest
+                                            .data[index].vehicleTypeId,
+                                        vehicleBrandId: userVehicleRequest
+                                            .data[index].vehicleBrandId,
+                                        vehicleModelId: userVehicleRequest
+                                            .data[index].vehicleModelId,
+                                        registrationNumber: userVehicleRequest
+                                            .data[index].registrationNumber,
+                                        qrcodeId: qrcode,
+                                        trackerId: userVehicleRequest
+                                            .data[index].trackerId,
                                       );
                                     }
                                   });
@@ -245,13 +261,14 @@ class _VehicleScreenState extends State<VehicleScreen> {
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () async {
             await Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => AddVehicleScreen(vehicleTypeRequest, vehicleBrandRequest, vehicleModelRequest)
-              )
-            ).then((addedNew) {
-              if (addedNew!=null){
-                if (addedNew!=null && addedNew) {
+                context,
+                MaterialPageRoute(
+                    builder: (context) => AddVehicleScreen(
+                        vehicleTypeRequest,
+                        vehicleBrandRequest,
+                        vehicleModelRequest))).then((addedNew) {
+              if (addedNew != null) {
+                if (addedNew != null && addedNew) {
                   fetchUserVehicles();
                 }
               }
@@ -324,7 +341,6 @@ class _VehicleScreenState extends State<VehicleScreen> {
         // print('blood requests ${bloodRequests.data.length}');
         // print(bloodRequests.status);
         // print(bloodRequests.data);
-
       }
     } catch (e) {
       print('Exception while calling GET VEHICLE BRAND API: $e');
@@ -375,7 +391,6 @@ class _VehicleScreenState extends State<VehicleScreen> {
         // print('blood requests ${bloodRequests.data.length}');
         // print(bloodRequests.status);
         // print(bloodRequests.data);
-
       }
     } catch (e) {
       print('Exception while calling DELETE USER VEHICLE API: $e');
@@ -397,37 +412,34 @@ class _VehicleScreenState extends State<VehicleScreen> {
   }) async {
     APICalls apiCalls = APICalls(path: userVehicleURL, body: {
       "_id": id,
-      "name" : name,
-      "vehicleTypeId" : vehicleTypeId,
-      "vehicleBrandId" : vehicleBrandId,
-      "vehicleModelId" : vehicleModelId,
-      "registrationNumber" : registrationNumber,
-      "qrcodeId" : qrcodeId,
-      "trackerId" :trackerId,
+      "name": name,
+      "vehicleTypeId": vehicleTypeId,
+      "vehicleBrandId": vehicleBrandId,
+      "vehicleModelId": vehicleModelId,
+      "registrationNumber": registrationNumber,
+      "qrcodeId": qrcodeId,
+      "trackerId": trackerId,
     });
     bool vehicleLinked = false;
     String status = '';
     String message = '';
 
     await apiCalls.putData()?.then((response) {
-      if (response!= null && response.containsKey('status')){
+      if (response != null && response.containsKey('status')) {
         // print("==========");
         // print(response);
         vehicleLinked = response['status'].toLowerCase() == 'success';
         status = response['status'];
-        if (status.toLowerCase() == 'failed'){
+        if (status.toLowerCase() == 'failed') {
           message = response['message'];
         }
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(vehicleLinked ? 'Vehicle Linked' : '$status : $message'),
-          backgroundColor: vehicleLinked ? success1 : cancel1,
-        )
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(vehicleLinked ? 'Vehicle Linked' : '$status : $message'),
+        backgroundColor: vehicleLinked ? success1 : cancel1,
+      ));
     });
 
     return vehicleLinked;
-
   }
 }

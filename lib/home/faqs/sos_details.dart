@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:fast_contacts/fast_contacts.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -67,120 +68,6 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
       body: Padding(
         padding: EdgeInsets.all(5.w),
         child: dataFetched
-// <<<<<<< HEAD
-//             ?
-//         Column(
-//           crossAxisAlignment: CrossAxisAlignment.start,
-//           children: [
-//             Text(
-//               'SOS Message',
-//               style: extraSmallTextMedium.copyWith(color: gray3),
-//             ),
-//             Container(
-//               width: 90.w,
-//               height: 20.h,
-//               margin: EdgeInsets.symmetric(vertical: 2.h),
-//               padding: EdgeInsets.all(2.h),
-//               decoration: BoxDecoration(
-//                 color: background,
-//                 border: Border.all(color: gray9, width: 1),
-//                 borderRadius: BorderRadius.circular(10),
-//               ),
-//               child: TextField(
-//                 controller: sosmsg,
-//                 style: smallTextMedium,
-//                 decoration: InputDecoration(
-//                   border: InputBorder.none,
-//                   hintStyle: smallTextRegular.copyWith(color: gray3),
-//                   hintText: 'SOS Message Here',
-//                 ),
-//                 keyboardType: TextInputType.text,
-//                 onSubmitted: (s) {
-//                   sosmsg.text = s;
-//                 },
-//                 maxLines: 5,
-//               ),
-//             ),
-//             ElevatedButton(
-//               onPressed: ()async {
-//                 // Constants.show();
-//                 await updateSOSDetails().then((sosUpdated) {
-//                   if (sosUpdated){
-//                     ScaffoldMessenger.of(context).showSnackBar(
-//                       SnackBar(
-//                         content: Text(
-//                           'SOS Details Updated Successfully!',
-//                           style: normalTextMedium.copyWith(color: white),
-//                         ),
-//                         backgroundColor: success1,
-//                       ),
-//                     );
-//                   } else {
-//                     ScaffoldMessenger.of(context).showSnackBar(
-//                       SnackBar(
-//                         content: Text(
-//                           'Something Went Wrong!!!',
-//                           style: normalTextMedium.copyWith(color: white),
-//                         ),
-//                         backgroundColor: cancel1,
-//                       ),
-//                     );
-//                   }
-//                 });
-//               },
-//               style: ElevatedButton.styleFrom(
-//                 shape: const StadiumBorder(),
-//                 backgroundColor: primary9,
-//                 minimumSize: const Size.fromHeight(50),
-//                 elevation: 0,
-//               ),
-//               child: Text(
-//                 'Update',
-//                 style: normalTextBold.copyWith(color: primary1),
-//               ),
-//             ),
-//             SizedBox(height: 2.h,),
-//             const Text(
-//               'SOS Contacts',
-//               style: heading5,
-//             ),
-//             SizedBox(height: 2.h,),
-//             ListTile(
-//               contentPadding: EdgeInsets.zero,
-//               leading: CircleAvatar(
-//                   radius: 10.w,
-//                   backgroundColor: primary1,
-//                   child: IconButton(
-//                     onPressed: ()async {
-//                       await checkGetContacts();
-//                     },
-//                     icon: const Icon(Icons.add, color: white, ),
-//                   ),
-//                 ),
-//               title: const Text('Add New Member', style: normalTextSemiBold,),
-//             ),
-//             Flexible(
-//               child: ListView.builder(
-//                 itemCount: sosContacts.contact.length,
-//                 shrinkWrap: true,
-//                 itemBuilder: (context, i){
-//                   return ListTile(
-//                     contentPadding: EdgeInsets.zero,
-//                     leading: CircleAvatar(
-//                       radius: 10.w,
-//                       backgroundColor: cancel3,
-//                       child: Text(sosContacts.contact[i].name[0]??'', style: heading3,),
-//                     ),
-//                     title: Text(sosContacts.contact[i].name, style: smallTextSemiBold,),
-//                     subtitle: Text(sosContacts.contact[i].phone,style: extraSmallTextSemiBold.copyWith(color: gray3),),
-//                     trailing: IconButton(
-//                       icon: const Icon(Icons.remove_circle, color: cancel1,),
-//                       onPressed: (){
-//                         setState(() {
-//                           sosContacts.contact.removeAt(i);
-//                         });
-//                       },
-// =======
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -197,7 +84,6 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
                       color: background,
                       border: Border.all(color: gray9, width: 1),
                       borderRadius: BorderRadius.circular(10),
-// >>>>>>> 5f7234dfad825902cbaf5d9bf5aff8cb244a6f29
                     ),
                     child: TextField(
                       controller: sosmsg,
@@ -259,7 +145,8 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
                       backgroundColor: primary1,
                       child: IconButton(
                         onPressed: () async {
-                          await checkGetContacts();
+                          getContacts();
+                          // await checkGetContacts();
                         },
                         icon: const Icon(
                           Icons.add,
@@ -332,6 +219,7 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
 
       sosmsg.text = sosDetailsModel.data.messageText;
       sosContacts = sosDetailsModel.data.contacts;
+      print("Sos Contacts : $sosContacts");
       setState(() {
         dataFetched = true;
       });
@@ -375,19 +263,23 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
   }
 
   getContacts() async {
-    await Navigator.push(context,
-            MaterialPageRoute(builder: (context) => AddContactsScreen()))
-        .then((selectedContacts) {
-      if (selectedContacts != null) {
-        for (var element in (selectedContacts as UserContactsModel).contact) {
-          contactsToAdd
-              .add(SOSContact(name: element.name, phone: element.phone));
+    List<Contact>? selectedContacts = await Navigator.push(
+        context, MaterialPageRoute(builder: (context) => AddContactsScreen()));
+    // .then((selectedContacts) {
+    if (selectedContacts != null) {
+      contactsToAdd = [];
+      for (var element in selectedContacts) {
+        if (element.phones.isNotEmpty) {
+          contactsToAdd.add(SOSContact(
+              name: element.displayName,
+              phone: element.phones[0].number.replaceAll(' ', '')));
         }
-        setState(() {
-          sosContacts.addAll(contactsToAdd);
-        });
       }
-    });
+      setState(() {
+        sosContacts.addAll(contactsToAdd);
+      });
+    }
+    // });
   }
 
   Future<bool> updateSOSDetails() async {

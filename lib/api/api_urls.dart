@@ -24,10 +24,11 @@ const String applyDiscountURL = '/api/applydiscount';
 const String cartURL = 'api/cart';
 // const String wishlistURL = 'api/wishlist';
 const String addressesURL = 'api/address';
+const String myaddressesURL = 'api/my-address';
 
 //ORDER
-const String orderURL = 'api/order';    //create order, get orders, update Orders
-const String myOrderURL = 'api/myorders';   //get MY Orders
+const String orderURL = 'api/order'; //create order, get orders, update Orders
+const String myOrderURL = 'api/myorders'; //get MY Orders
 const String cancelOrderURL = 'api/cancelorder';
 
 //TRANSACTION
@@ -56,8 +57,8 @@ const String vehicleDocumentURL = 'api/document';
 const String reasonsURL = 'api/reasons';
 
 //SOS Call
-const String qrcodeSOSCallURL ='api/soscall';
-
+const String qrcodeSOSCallURL = 'api/soscall';
+const String getMySOSCallURL = 'api/my-soscall';
 
 // search product - - GET: /products/search?q=<search text in here>
 //SEARCH

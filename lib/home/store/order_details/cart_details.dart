@@ -420,7 +420,7 @@ class _CartDetailsScreenState extends State<CartDetailsScreen> {
   }
 
   getAddresses() async {
-    APICalls apiCalls = APICalls(path: addressesURL, body: {});
+    APICalls apiCalls = APICalls(path: myaddressesURL, body: {});
     // try{
     var response = await apiCalls.getData();
     print('GET ADDRESSES : $response');

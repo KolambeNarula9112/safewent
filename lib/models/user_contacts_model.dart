@@ -1,28 +1,29 @@
-class UserContactsModel{
-  final List<UserContact> contact;
+// import 'package:fast_contacts/fast_contacts.dart';
 
-  const UserContactsModel({required this.contact});
+// class UserContactsModel {
+//   final List<Contact> contact;
 
-  factory UserContactsModel.fromJSON({required List<dynamic> contacts}){
-    List<UserContact> ct = [];
-    for (var element in contacts) {
-      ct.add(UserContact.fromJSON(json: element));
-    }
-    return UserContactsModel(contact: ct);
-  }
-}
+//   const UserContactsModel({required this.contact});
 
-class UserContact{
-  final String name;
-  final String phone;
+//   factory UserContactsModel.fromJSON({required List<dynamic> contacts}) {
+//     List<UserContact> ct = [];
+//     for (var element in contacts) {
+//       ct.add(UserContact.fromJSON(json: element));
+//     }
+//     return UserContactsModel(contact: ct);
+//   }
+// }
 
-  const UserContact({required this.name, required this.phone});
-  
-  factory UserContact.fromJSON({required Map<String, dynamic> json}){
-    return UserContact(
-      name: json.containsKey('name') ? json['name'] ?? 'NULL' : 'NULL' ,
-      phone: json.containsKey('phone') ? json['phone'] ?? 'NULL' : 'NULL' ,
-    );
-  }
-  
-}
+// class UserContact {
+//   final String name;
+//   final String phone;
+
+//   const UserContact({required this.name, required this.phone});
+
+//   factory UserContact.fromJSON({required Map<String, dynamic> json}) {
+//     return UserContact(
+//       name: json.containsKey('name') ? json['name'] ?? 'NULL' : 'NULL',
+//       phone: json.containsKey('phone') ? json['phone'] ?? 'NULL' : 'NULL',
+//     );
+//   }
+// }

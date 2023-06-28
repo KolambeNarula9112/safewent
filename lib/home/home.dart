@@ -34,6 +34,12 @@ class _HomeState extends State<Home> {
   bool cartFetched = false, wishlistFetched = false;
 
   setUpFirebaseMessage() {
+    FirebaseMessaging.instance
+        .subscribeToTopic(Constants.userIDVal)
+        .then((value) {
+      print("SUBSCRIBED :${Constants.userIDVal} ");
+    });
+
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       print("on messgae: ${message.data}");
       if (message.data['type'] == "SosCall") {
@@ -96,24 +102,24 @@ class _HomeState extends State<Home> {
       //
       //           SizedBox(width: 2.w,),
       //
-      //           SizedBox(
-      //             height: 6.h,
-      //             width: 68.w,
-      //             child: TextField(
-      //               controller: searchFor,
-      //               style: smallTextMedium,
-      //               decoration: InputDecoration(
-      //                 border: InputBorder.none,
-      //                 hintStyle: smallTextRegular.copyWith(color: gray3),
-      //                 hintText: 'Search Products',
-      //                 icon: const Icon(Icons.search),
-      //               ),
-      //               keyboardType: TextInputType.emailAddress,
-      //               onSubmitted: (s) {
-      //                 searchFor.text = s;
-      //               },
-      //             ),
-      //           ),
+      // SizedBox(
+      //   height: 6.h,
+      //   width: 68.w,
+      //   child: TextField(
+      //     controller: searchFor,
+      //     style: smallTextMedium,
+      //     decoration: InputDecoration(
+      //       border: InputBorder.none,
+      //       hintStyle: smallTextRegular.copyWith(color: gray3),
+      //       hintText: 'Search Products',
+      //       icon: const Icon(Icons.search),
+      //     ),
+      //     keyboardType: TextInputType.emailAddress,
+      //     onSubmitted: (s) {
+      //       searchFor.text = s;
+      //     },
+      //   ),
+      // ),
       //           const Spacer(),
       //           ElevatedButton(
       //             onPressed: () {  },

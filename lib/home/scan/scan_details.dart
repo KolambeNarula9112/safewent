@@ -16,7 +16,7 @@ class ScanDetailsScreen extends StatelessWidget {
 
   String scannedUserID = '';
 
-  String scannedReasonText = '';
+  String scannedReasonId = '';
 
   String scannedVehicleNumber = '';
 
@@ -27,8 +27,11 @@ class ScanDetailsScreen extends StatelessWidget {
         backgroundColor: white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.keyboard_arrow_left, color: black,),
-          onPressed: (){
+          icon: const Icon(
+            Icons.keyboard_arrow_left,
+            color: black,
+          ),
+          onPressed: () {
             Navigator.pop(context);
           },
         ),
@@ -40,40 +43,61 @@ class ScanDetailsScreen extends StatelessWidget {
           children: [
             FutureBuilder<ScanResultSOSModel>(
               future: getScanResultDetails(),
-              builder: (context, snapshot){
-                if (snapshot.hasError){
-                  return Text('Error while fetching Vehicle Details: ${snapshot.error}');
-                }
-                else if (!snapshot.hasData){
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Text(
+                      'Error while fetching Vehicle Details: ${snapshot.error}');
+                } else if (!snapshot.hasData) {
                   return const CircularProgressIndicator();
-                }
-                else if (snapshot.hasData){
-                  if (snapshot.data!.status == 'success'){
-                    scannedVehicleNumber = snapshot.data!.vehicle.registrationNumber;
+                } else if (snapshot.hasData) {
+                  if (snapshot.data!.status == 'success') {
+                    scannedVehicleNumber =
+                        snapshot.data!.vehicle.registrationNumber;
                     scannedUserID = snapshot.data!.user.id;
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                          padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 1.h),
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 6.w, vertical: 1.h),
                           decoration: BoxDecoration(
                             color: gray10,
                             border: Border.all(color: gray3, width: 1),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Text(snapshot.data!.vehicle.registrationNumber, style: heading4,),
+                          child: Text(
+                            snapshot.data!.vehicle.registrationNumber,
+                            style: heading4,
+                          ),
                         ),
-                        SizedBox(height: 2.h,),
-                        const Text('This Vehicle belongs to', style: heading3,),
-                        SizedBox(height: 2.h,),
+                        SizedBox(
+                          height: 2.h,
+                        ),
+                        const Text(
+                          'This Vehicle belongs to',
+                          style: heading3,
+                        ),
+                        SizedBox(
+                          height: 2.h,
+                        ),
                         ListTile(
                           tileColor: white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          leading: CircleAvatar(radius: 8.w, backgroundColor: cancel3,),
-                          title: Text(snapshot.data!.user.name, style: smallTextSemiBold,),
-                          subtitle: Text(snapshot.data!.user.phone,style: extraSmallTextSemiBold.copyWith(color: gray3),),
+                          leading: CircleAvatar(
+                            radius: 8.w,
+                            backgroundColor: cancel3,
+                          ),
+                          title: Text(
+                            snapshot.data!.user.name,
+                            style: smallTextSemiBold,
+                          ),
+                          subtitle: Text(
+                            snapshot.data!.user.phone,
+                            style:
+                                extraSmallTextSemiBold.copyWith(color: gray3),
+                          ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -81,17 +105,27 @@ class ScanDetailsScreen extends StatelessWidget {
                                 radius: 15,
                                 backgroundColor: primary1,
                                 child: IconButton(
-                                  onPressed: (){},
-                                  icon: const Icon(Icons.phone, color: white, size: 15,),
+                                  onPressed: () {},
+                                  icon: const Icon(
+                                    Icons.phone,
+                                    color: white,
+                                    size: 15,
+                                  ),
                                 ),
                               ),
-                              SizedBox(width: 2.w,),
+                              SizedBox(
+                                width: 2.w,
+                              ),
                               CircleAvatar(
                                 radius: 15,
                                 backgroundColor: primary1,
                                 child: IconButton(
-                                  onPressed: (){},
-                                  icon: const Icon(Icons.alarm_rounded, color: white, size: 15, ),
+                                  onPressed: () {},
+                                  icon: const Icon(
+                                    Icons.alarm_rounded,
+                                    color: white,
+                                    size: 15,
+                                  ),
                                 ),
                               ),
                               /*ElevatedButton(
@@ -114,15 +148,21 @@ class ScanDetailsScreen extends StatelessWidget {
                       ],
                     );
                   }
-                  return const Text('Could Not Fetch Details. Something went Wrong...Please try again later.');
-                }
-                else {
-                  return const Text('Something Went Wrong. Could not find vehicle Details');
+                  return const Text(
+                      'Could Not Fetch Details. Something went Wrong...Please try again later.');
+                } else {
+                  return const Text(
+                      'Something Went Wrong. Could not find vehicle Details');
                 }
               },
             ),
-            SizedBox(height: 3.h,),
-            Text('Mark Vehicle',style: smallTextMedium.copyWith(color: gray3),),
+            SizedBox(
+              height: 3.h,
+            ),
+            Text(
+              'Mark Vehicle',
+              style: smallTextMedium.copyWith(color: gray3),
+            ),
             // Container(
             //   width: 90.w,
             //   height: 7.h,
@@ -156,63 +196,56 @@ class ScanDetailsScreen extends StatelessWidget {
             // ),
             FutureBuilder<ReasonsModel>(
               future: getReasons(),
-              builder: (context, snapshot){
-                if (snapshot.hasError){
-                  return Text('Error while fetching Reasons: ${snapshot.error}');
-                }
-                else if (!snapshot.hasData){
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Text(
+                      'Error while fetching Reasons: ${snapshot.error}');
+                } else if (!snapshot.hasData) {
                   return const CircularProgressIndicator();
-                }
-                else if (snapshot.hasData){
-                  String selectedReason = snapshot.data!.data[0].reasonText;
-                  scannedReasonText = selectedReason;
-                  List<String> reasons = <String>[];
-                  for(Reason reason in snapshot.data!.data){
-                    reasons.add(reason.reasonText);
-                  }
-                  if (snapshot.data!.status){
-                    return StatefulBuilder(
-                        builder: (context, setReason){
-                          return Container(
-                            width: 90.w,
-                            height: 7.h,
-                            margin: EdgeInsets.symmetric(vertical: 1.h),
-                            padding: EdgeInsets.all(1.h),
-                            decoration: BoxDecoration(
-                              color: background,
-                              border: Border.all(color: gray9, width: 1),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton(
-                                value: selectedReason,
-                                style: smallTextRegular.copyWith(color: gray3),
-                                items: reasons.map<DropdownMenuItem<String>>((String value) {
-                                  return DropdownMenuItem<String>(
-                                    value: value,
-                                    child: Text(value),
-                                  );
-                                }).toList(),
-                                onChanged: (value) {
-                                  if (value != null){
-                                    setReason(() {
-                                      selectedReason = value;
-                                    });
-                                    scannedReasonText = selectedReason;
-                                  }
-                                },
-                              ),
-                            ),
-                          );
-                        }
+                } else if (snapshot.hasData) {
+                  // String selectedReason = snapshot.data!.data[0].id;
+                  // scannedReasonText = selectedReason;
+                  // List<String> reasons = <String>[];
+                  // for (Reason reason in snapshot.data!.data) {
+                  //   reasons.add(reason.reasonText);
+                  // }
+                  if (snapshot.data!.status) {
+                    return Container(
+                      width: 90.w,
+                      height: 7.h,
+                      margin: EdgeInsets.symmetric(vertical: 1.h),
+                      padding: EdgeInsets.all(1.h),
+                      decoration: BoxDecoration(
+                        color: background,
+                        border: Border.all(color: gray9, width: 1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton(
+                          value: scannedReasonId,
+                          style: smallTextRegular.copyWith(color: gray3),
+                          items: snapshot.data!.data
+                              .map<DropdownMenuItem<String>>((Reason value) {
+                            return DropdownMenuItem<String>(
+                              value: value.id,
+                              child: Text(value.reasonText),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            if (value != null) {
+                              scannedReasonId = value;
+                            }
+                          },
+                        ),
+                      ),
                     );
                   }
                   return const Flexible(
-                    child: Text('Could Not Fetch Reasons. Something went wrong. Please try again later.')
-                  );
-                }
-                else {
-                  return const Text('Something Went Wrong. Could not Fetch reasons');
+                      child: Text(
+                          'Could Not Fetch Reasons. Something went wrong. Please try again later.'));
+                } else {
+                  return const Text(
+                      'Something Went Wrong. Could not Fetch reasons');
                 }
               },
             ),
@@ -224,47 +257,53 @@ class ScanDetailsScreen extends StatelessWidget {
         backgroundColor: cancel1,
         elevation: 0,
         onPressed: () async {
-          if (scannedReasonText.isNotEmpty && scannedUserID.isNotEmpty && scannedVehicleNumber.isNotEmpty){
-            showDialog(
-                context: context,
-                barrierDismissible: false,
-                builder: (context){
-                  return const Center(child: CircularProgressIndicator(),);
-                }
-            );
+          if (scannedUserID.isNotEmpty && scannedVehicleNumber.isNotEmpty) {
+            // showDialog(
+            //     context: context,
+            //     barrierDismissible: false,
+            //     builder: (context) {
+            //       return const Center(
+            //         child: CircularProgressIndicator(),
+            //       );
+            //     });
             await makeSOSCall().then((value) {
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(value ? 'SOS Call made successfully.' : 'Something Went Wrong'),
-                  backgroundColor: value ? success1 : cancel1,
-                )
-              );
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text(value
+                    ? 'SOS Call made successfully.'
+                    : 'Something Went Wrong'),
+                backgroundColor: value ? success1 : cancel1,
+              ));
             });
           }
         },
-        label : Text('SOS Call', style: normalTextBold.copyWith(color: white),),
+        label: Text(
+          'SOS Call',
+          style: normalTextBold.copyWith(color: white),
+        ),
         extendedPadding: EdgeInsets.symmetric(horizontal: 30.w),
       ),
     );
   }
 
-  Future<ReasonsModel> getReasons()async{
+  Future<ReasonsModel> getReasons() async {
     ReasonsModel reasons = ReasonsModel.fromJSON(json: {});
     APICalls apiCalls = APICalls(path: reasonsURL, body: {});
     await apiCalls.getData().then((response) {
-      if (response != null){
+      if (response != null) {
         reasons = ReasonsModel.fromJSON(json: response);
       }
+
+      scannedReasonId = reasons.data[0].id;
     });
     return reasons;
   }
 
-  Future<ScanResultSOSModel> getScanResultDetails () async {
+  Future<ScanResultSOSModel> getScanResultDetails() async {
     ScanResultSOSModel scanResult = ScanResultSOSModel.fromJSON(json: {});
-    APICalls apiCalls = APICalls(path: '$qrcodeSOSCallURL/$qrcodeID', body : {});
+    APICalls apiCalls = APICalls(path: '$qrcodeSOSCallURL/$qrcodeID', body: {});
     await apiCalls.getData().then((response) {
-      if (response != null){
+      if (response != null) {
         log('SCAN RESULTS:');
         log(response.toString());
         scanResult = ScanResultSOSModel.fromJSON(json: response);
@@ -273,18 +312,19 @@ class ScanDetailsScreen extends StatelessWidget {
     return scanResult;
   }
 
-  Future<bool> makeSOSCall () async {
+  Future<bool> makeSOSCall() async {
     bool sosCallMade = false;
-    APICalls apiCalls = APICalls(path: qrcodeSOSCallURL, body : {
+    APICalls apiCalls = APICalls(path: qrcodeSOSCallURL, body: {
       "creatorNumber": Constants.phoneVal,
       "creatorName": Constants.nameVal,
-      "reasonText": scannedReasonText,
+      "reasonId": scannedReasonId,
       "vehicleNumber": scannedVehicleNumber,
       "user": scannedUserID
     });
     await apiCalls.postData().then((response) {
-      if (response != null && response.containsKey('status')){
-        sosCallMade = response['status'] == 'success';
+      print("Response : $response");
+      if (response != null && response.containsKey('status')) {
+        sosCallMade = response['status'] == 'Success';
       }
     });
     return sosCallMade;
@@ -296,37 +336,45 @@ class ReasonsModel {
   final String message;
   final List<Reason> data;
 
-  const ReasonsModel({
-    required this.status, required this.message, required this.data
-  });
+  const ReasonsModel(
+      {required this.status, required this.message, required this.data});
 
-  factory ReasonsModel.fromJSON({required Map<String,dynamic> json}){
+  factory ReasonsModel.fromJSON({required Map<String, dynamic> json}) {
     List<Reason> data = <Reason>[];
-    if (json.containsKey('data') && json['data'] != null && json['data'].length > 0 ){
-      for (var reason in json['data']){
+    if (json.containsKey('data') &&
+        json['data'] != null &&
+        json['data'].length > 0) {
+      for (var reason in json['data']) {
         data.add(Reason.fromJSON(json: reason));
       }
     }
     return ReasonsModel(
-      status: json.containsKey('status') ? json['status']?? false : false,
-      message: json.containsKey('message') ? json['message']?? 'NULL' : 'NULL',
-      data : data
-    );
+        status: json.containsKey('status') ? json['status'] ?? false : false,
+        message:
+            json.containsKey('message') ? json['message'] ?? 'NULL' : 'NULL',
+        data: data);
   }
 }
 
-class Reason{
+class Reason {
   final String id;
   final String reasonText;
   final String notificationText;
 
-  const Reason({required this.id, required this.reasonText, required this.notificationText});
+  const Reason(
+      {required this.id,
+      required this.reasonText,
+      required this.notificationText});
 
-  factory Reason.fromJSON({required Map<String,dynamic> json}){
+  factory Reason.fromJSON({required Map<String, dynamic> json}) {
     return Reason(
-      id: json.containsKey('_id') ? json['_id']?? 'NULL' : 'NULL',
-      reasonText: json.containsKey('reasonText') ? json['reasonText']?? 'NULL' : 'NULL',
-      notificationText: json.containsKey('notificationText') ? json['notificationText']?? 'NULL' : 'NULL',
+      id: json.containsKey('_id') ? json['_id'] ?? 'NULL' : 'NULL',
+      reasonText: json.containsKey('reasonText')
+          ? json['reasonText'] ?? 'NULL'
+          : 'NULL',
+      notificationText: json.containsKey('notificationText')
+          ? json['notificationText'] ?? 'NULL'
+          : 'NULL',
     );
   }
 }

@@ -85,13 +85,13 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Align(
-                alignment: Alignment.center,
-                child: CircleAvatar(
-                  backgroundColor: cancel1,
-                  radius: 20.w,
-                ),
-              ),
+              // Align(
+              //   alignment: Alignment.center,
+              //   child: CircleAvatar(
+              //     backgroundColor: cancel1,
+              //     radius: 20.w,
+              //   ),
+              // ),
               Text(
                 'Vehicle Type',
                 style: smallTextMedium.copyWith(color: gray3),

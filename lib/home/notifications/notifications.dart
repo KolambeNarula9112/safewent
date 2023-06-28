@@ -1,9 +1,50 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:softwent/models/notification/sos_call_model.dart';
 import 'package:softwent/styles/styles.dart';
 
-class NotificationsScreen extends StatelessWidget {
+import '../../api/api_calls.dart';
+import '../../api/api_urls.dart';
+
+class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({Key? key}) : super(key: key);
+
+  @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  bool dataFetched = false;
+  List<SosCalls> allSosCalls = [];
+
+  fetchMySosCalls() async {
+    APICalls apiCalls = APICalls(path: getMySOSCallURL, body: {});
+
+    try {
+      var response = await apiCalls.getData();
+      print(response);
+      if (response != null) {
+        for (int i = 0; i < response['data'].length; i++) {
+          allSosCalls.add(SosCalls.fromJSON(json: response['data'][i]));
+        }
+        allSosCalls = allSosCalls.reversed.toList();
+      }
+    } catch (e) {
+      print('Exception while calling GET USER VEHICLE API: $e');
+    }
+    if (mounted) {
+      setState(() {
+        dataFetched = true;
+      });
+    }
+  }
+
+  @override
+  initState() {
+    fetchMySosCalls();
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -13,12 +54,18 @@ class NotificationsScreen extends StatelessWidget {
         elevation: 0,
         leadingWidth: 8.w,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: black,),
-          onPressed: (){
+          icon: const Icon(
+            Icons.arrow_back,
+            color: black,
+          ),
+          onPressed: () {
             Navigator.pop(context);
           },
         ),
-        title: const Text('Notification', style: heading5,),
+        title: const Text(
+          'SOS Calls',
+          style: heading5,
+        ),
       ),
       backgroundColor: white,
       body: SingleChildScrollView(
@@ -26,206 +73,59 @@ class NotificationsScreen extends StatelessWidget {
           padding: EdgeInsets.all(5.w),
           child: Column(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Today', style: smallTextSemiBold,),
-                  ElevatedButton(
-                    onPressed: (){},
-                    style: ElevatedButton.styleFrom(
-                      shape: const StadiumBorder(),
-                      backgroundColor: primary9,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              if (dataFetched && allSosCalls.isNotEmpty)
+                for (int i = 0; i < allSosCalls.length; i++)
+                  Container(
+                    width: 90.w,
+                    padding: EdgeInsets.symmetric(vertical: 1.h),
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(color: gray9, width: 1),
+                      ),
                     ),
-                    child: Text('Clear', style: smallTextMedium.copyWith(color: primary2),),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          height: 10.w,
+                          width: 10.w,
+                          margin: EdgeInsets.only(right: 2.w),
+                          decoration: BoxDecoration(
+                            color: gray9,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(
+                            Icons.call,
+                            color: gray4,
+                          ),
+                        ),
+                        SizedBox(
+                          width: 75.w,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                allSosCalls[i].reasonText,
+                                style: normalTextSemiBold,
+                              ),
+                              Text(
+                                allSosCalls[i].notificationText,
+                                style: smallTextMedium.copyWith(color: gray3),
+                              ),
+                              Align(
+                                alignment: Alignment.bottomRight,
+                                child: Text(
+                                    DateFormat.yMd().add_jm().format(
+                                        allSosCalls[i].createdAt.toLocal()),
+                                    style: extraSmallTextMedium.copyWith(
+                                        color: gray3)),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ],
-              ),
-              Container(
-                width: 90.w,
-                height: 10.h,
-                padding: EdgeInsets.symmetric(vertical: 1.h),
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: gray9, width: 1),),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      height: 10.w,
-                      width: 10.w,
-                      margin: EdgeInsets.only(right: 2.w),
-                      decoration: BoxDecoration(
-                        color: gray9,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(Icons.notifications_none, color: gray4,),
-                    ),
-                    SizedBox(
-                      width: 75.w,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text('Order Placed', style: normalTextSemiBold,),
-                              Text('10 Min Ago', style: extraSmallTextMedium.copyWith(color: gray3)),
-                            ],
-                          ),
-                          Text(
-                            'Your order for some product is successfully placed',
-                            style: smallTextMedium.copyWith(color: gray3),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                width: 90.w,
-                height: 10.h,
-                padding: EdgeInsets.symmetric(vertical: 1.h),
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: gray9, width: 1),),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      height: 10.w,
-                      width: 10.w,
-                      margin: EdgeInsets.only(right: 2.w),
-                      decoration: BoxDecoration(
-                        color: gray9,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(Icons.notifications_none, color: gray4,),
-                    ),
-                    SizedBox(
-                      width: 75.w,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text('Order Placed', style: normalTextSemiBold.copyWith(color: primary1),),
-                              Text('10 Min Ago', style: extraSmallTextMedium.copyWith(color: gray3)),
-                            ],
-                          ),
-                          Text(
-                            'Your order for some product is successfully placed',
-                            style: smallTextMedium.copyWith(color: gray3),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Yesterday', style: smallTextSemiBold,),
-                  ElevatedButton(
-                    onPressed: (){},
-                    style: ElevatedButton.styleFrom(
-                      shape: const StadiumBorder(),
-                      backgroundColor: primary9,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                    ),
-                    child: Text('Clear', style: smallTextMedium.copyWith(color: primary2),),
-                  ),
-                ],
-              ),
-              Container(
-                width: 90.w,
-                height: 10.h,
-                padding: EdgeInsets.symmetric(vertical: 1.h),
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: gray9, width: 1),),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      height: 10.w,
-                      width: 10.w,
-                      margin: EdgeInsets.only(right: 2.w),
-                      decoration: BoxDecoration(
-                        color: gray9,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(Icons.notifications_none, color: gray4,),
-                    ),
-                    SizedBox(
-                      width: 75.w,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text('Order Placed', style: normalTextSemiBold,),
-                              Text('10 Min Ago', style: extraSmallTextMedium.copyWith(color: gray3)),
-                            ],
-                          ),
-                          Text(
-                            'Your order for some product is successfully placed',
-                            style: smallTextMedium.copyWith(color: gray3),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                width: 90.w,
-                height: 10.h,
-                padding: EdgeInsets.symmetric(vertical: 1.h),
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: gray9, width: 1),),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      height: 10.w,
-                      width: 10.w,
-                      margin: EdgeInsets.only(right: 2.w),
-                      decoration: BoxDecoration(
-                        color: gray9,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(Icons.notifications_none, color: gray4,),
-                    ),
-                    SizedBox(
-                      width: 75.w,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text('Order Placed', style: normalTextSemiBold.copyWith(color: primary1),),
-                              Text('10 Min Ago', style: extraSmallTextMedium.copyWith(color: gray3)),
-                            ],
-                          ),
-                          Text(
-                            'Your order for some product is successfully placed',
-                            style: smallTextMedium.copyWith(color: gray3),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ],
           ),
         ),

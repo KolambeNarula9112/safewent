@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:softwent/models/user_contacts_model.dart';
 import 'dart:convert' as convert;
 
@@ -43,6 +45,10 @@ class SOSData {
 
   factory SOSData.fromJSON({required Map<String, dynamic> json}) {
     List<SOSContact> cts = <SOSContact>[];
+
+    if (json['contacts'] is String && json['contacts'] != "[]") {
+      json['contacts'] = jsonDecode(json['contacts']);
+    }
 
     if (json.containsKey('contacts') &&
         json['contacts'] is List &&
