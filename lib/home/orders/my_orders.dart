@@ -206,7 +206,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                                                       .orders[onum]
                                                       .products[pnum]
                                                       .description,
-                                                  maxLines: 5,
+                                                  maxLines: 3,
                                                   style: smallTextRegular,
                                                   overflow:
                                                       TextOverflow.ellipsis,

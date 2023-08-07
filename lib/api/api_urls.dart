@@ -35,6 +35,7 @@ const String cancelOrderURL = 'api/cancelorder';
 const String transactionURL = 'api/transaction';
 
 const String wishlistURL = '/api/user/wishlist';
+const String deleteUserURL = 'api/user/delete';
 //=============================================================================================
 
 //BANNER

@@ -362,7 +362,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     Map<String, dynamic>? response;
     try {
       if (img != null) {
-        response = await apiCalls.postReqFormData(withFiles: true, files: {'profilePhoto': img!.path});
+        response = await apiCalls.postReqFormData(
+            withFiles: true, files: {'profilePhoto': img!.path});
       } else {
         response = await apiCalls.postData();
       }

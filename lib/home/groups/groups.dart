@@ -11,10 +11,10 @@ import '../../constants/constants.dart';
 import '../../constants/utils.dart';
 // import '../../food.dart';
 import '../../styles/styles.dart';
+import '../notifications/notifications.dart';
 import '../profile/profile.dart';
 import '../store/order_details/cart_details.dart';
 import 'package:badges/badges.dart' as badges;
-
 
 class GroupsScreen extends StatefulWidget {
   const GroupsScreen({Key? key}) : super(key: key);
@@ -54,10 +54,10 @@ class _GroupsScreenState extends State<GroupsScreen> {
             // ),
             IconButton(
               onPressed: () {
-                log(Constants.tokenVal);
-                // setState(() {
-                //   n++;
-                // });
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const NotificationsScreen()));
               },
               icon: const Icon(
                 Icons.notifications_none,
@@ -69,12 +69,19 @@ class _GroupsScreenState extends State<GroupsScreen> {
               badges.Badge(
                 showBadge: Constants.itemsInCart > 0,
                 position: badges.BadgePosition.topEnd(top: 0, end: 0),
-                badgeContent: Text(Constants.itemsInCart.toString(), style: TextStyle(color: white),),
+                badgeContent: Text(
+                  Constants.itemsInCart.toString(),
+                  style: TextStyle(color: white),
+                ),
                 child: IconButton(
-                  onPressed: () async{
-                    await getCart().then((cart){
+                  onPressed: () async {
+                    await getCart().then((cart) {
                       Constants.itemsInCart = cart.data.products.length;
-                      Navigator.push(context, MaterialPageRoute(builder: (context) => CartDetailsScreen(cart: cart)));
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) =>
+                                  CartDetailsScreen(cart: cart)));
                     });
                   },
                   icon: const Icon(Icons.shopping_cart, color: black, size: 20),
@@ -109,9 +116,12 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   SvgPicture.asset(
                     'assets/svg/noGroups.svg',
                     height: 20.h,
-                    colorFilter: const ColorFilter.mode(primary8, BlendMode.modulate),
+                    colorFilter:
+                        const ColorFilter.mode(primary8, BlendMode.modulate),
                   ),
-                  const SizedBox(height: 10,),
+                  const SizedBox(
+                    height: 10,
+                  ),
                   Text(
                     'Coming Soon...',
                     style: heading4.copyWith(color: primary1),
@@ -184,7 +194,6 @@ class _GroupsScreenState extends State<GroupsScreen> {
         //           );
         //         }),
 
-
         // floatingActionButton: FloatingActionButton.extended(
         //   onPressed: () async {
         //     await addGroupDialog().then((groupName) async {
@@ -228,57 +237,61 @@ class _GroupsScreenState extends State<GroupsScreen> {
     APICalls apiCalls = APICalls(path: groupURL, body: {});
     await apiCalls.getData().then((response) {
       log(response.toString());
-      if (response != null && response.containsKey('status') ){
+      if (response != null && response.containsKey('status')) {
         groupsfetched = response['status'].toLowerCase() == 'success';
       }
     });
     return groupsfetched;
   }
 
-  Future<String> addGroupDialog () async {
+  Future<String> addGroupDialog() async {
     String grpnam = '';
     await showDialog<String>(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        String groupname = '';
-        return AlertDialog(
-          title: const Text('ADD GROUP'),
-          content: TextField(
-            decoration: const InputDecoration(
-              filled: true,
-              border: OutlineInputBorder(),
-              hintText: 'Enter Group Name Here'
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          String groupname = '';
+          return AlertDialog(
+            title: const Text('ADD GROUP'),
+            content: TextField(
+              decoration: const InputDecoration(
+                  filled: true,
+                  border: OutlineInputBorder(),
+                  hintText: 'Enter Group Name Here'),
+              maxLength: 50,
+              onChanged: (s) {
+                groupname = s;
+              },
             ),
-            maxLength: 50,
-            onChanged: (s){groupname=s;},
-          ),
-          actions: [
-            ElevatedButton(
-              onPressed: () { Navigator.of(context).pop(groupname); },
-              child: const Text('CONFIRM'),
-            ),
-            ElevatedButton(
-              onPressed: () { Navigator.of(context).pop(''); },
-              child: const Text('CANCEL'),
-            ),
-          ],
-        );
-      }
-    ).then((value) {
-      if (value != null){
+            actions: [
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.of(context).pop(groupname);
+                },
+                child: const Text('CONFIRM'),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.of(context).pop('');
+                },
+                child: const Text('CANCEL'),
+              ),
+            ],
+          );
+        }).then((value) {
+      if (value != null) {
         grpnam = value;
       }
     });
     return grpnam;
   }
 
-  Future<bool> addGroup(String groupname)async{
+  Future<bool> addGroup(String groupname) async {
     bool groupAdded = false;
-    APICalls apiCalls = APICalls(path: addGroupURL, body: {"name" : groupname});
+    APICalls apiCalls = APICalls(path: addGroupURL, body: {"name": groupname});
     await apiCalls.getData().then((response) {
       log(response.toString());
-      if (response != null && response.containsKey('status') ){
+      if (response != null && response.containsKey('status')) {
         groupAdded = response['status'].toLowerCase() == 'success';
       }
     });

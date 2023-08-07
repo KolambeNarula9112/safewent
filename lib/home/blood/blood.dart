@@ -12,6 +12,7 @@ import '../../api/api_urls.dart';
 
 import '../../constants/constants.dart';
 import '../../constants/utils.dart';
+import '../notifications/notifications.dart';
 import '../profile/profile.dart';
 import '../store/order_details/cart_details.dart';
 import 'package:badges/badges.dart' as badges;
@@ -44,17 +45,21 @@ class _BloodScreenState extends State<BloodScreen> {
         automaticallyImplyLeading: false,
         backgroundColor: white,
         elevation: 0,
-        title: Text('BLOOD REQUIREMENTS',
-            style: heading5.copyWith(color: primary1)),
+        title: Text('BLOOD REQUEST', style: heading5.copyWith(color: primary1)),
         actions: [
-          // IconButton(
-          //   onPressed: () {},
-          //   icon: const Icon(
-          //     Icons.notifications_none,
-          //     color: black,
-          //     size: 20,
-          //   ),
-          // ),
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => const NotificationsScreen()));
+            },
+            icon: const Icon(
+              Icons.notifications_none,
+              color: black,
+              size: 20,
+            ),
+          ),
           if (Constants.itemsInCart > 0)
             badges.Badge(
               showBadge: Constants.itemsInCart > 0,
@@ -328,29 +333,29 @@ class _BloodScreenState extends State<BloodScreen> {
   Future<bool> getBloodRequests() async {
     APICalls apiCalls = APICalls(path: bloodRequestsURL, body: {});
 
-    try {
-      var response = await apiCalls.getData();
-      // print('token ${MyApp.token}');
-      // print('getBloodRequestsResponse:  $response');
-      if (response != null) {
-        bloodRequests = BloodRequests.fromJSON(json: response);
-        // print('blood requests ${bloodRequests.data.length}');
-        // print(bloodRequests.status);
-        // print(bloodRequests.data);
+    // try {
+    var response = await apiCalls.getData();
+    // print('token ${MyApp.token}');
+    print('getBloodRequestsResponse:  $response');
+    if (response != null) {
+      bloodRequests = BloodRequests.fromJSON(json: response);
+      // print('blood requests ${bloodRequests.data.length}');
+      // print(bloodRequests.status);
+      // print(bloodRequests.data);
+      setState(() {
+        dataFetched = true;
+      });
+      if (bloodRequests.data.isEmpty) {
         setState(() {
-          dataFetched = true;
+          isBloodRequestsAvaialableForSelectedBloodGroup = false;
         });
-        if (bloodRequests.data.isEmpty) {
-          setState(() {
-            isBloodRequestsAvaialableForSelectedBloodGroup = false;
-          });
-        }
-        return bloodRequests.status;
       }
-      return false;
-    } catch (e) {
-      print('Exception while calling GET BLOOD REQUESTS API: $e');
-      return false;
+      return bloodRequests.status;
     }
+    return false;
+    // } catch (e) {
+    //   print('Exception while calling GET BLOOD REQUESTS API: $e');
+    //   return false;
+    // }
   }
 }

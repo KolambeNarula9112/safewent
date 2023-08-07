@@ -31,7 +31,6 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
-
   // late Razorpay _razorpay;
   //
   // String transactionID = '';
@@ -78,19 +77,24 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   @override
   Widget build(BuildContext context) {
-
-    int tax = (0.18*widget.amount).ceil();
+    int tax = (0.18 * widget.amount).ceil();
     int total = widget.amount + widget.shippingCost + tax - widget.discount;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Checkout', style: heading5,),
+        title: const Text(
+          'Checkout',
+          style: heading5,
+        ),
         backgroundColor: gray10,
         elevation: 0,
         leadingWidth: 30,
         leading: IconButton(
-          icon: const Icon(Icons.chevron_left, color: gray3,),
-          onPressed: (){
+          icon: const Icon(
+            Icons.chevron_left,
+            color: gray3,
+          ),
+          onPressed: () {
             Navigator.pop(context);
           },
         ),
@@ -100,48 +104,87 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Order Details',style: normalTextBold,),
-            SizedBox(height: 2.h,),
+            const Text(
+              'Order Details',
+              style: normalTextBold,
+            ),
+            SizedBox(
+              height: 2.h,
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Amount', style: smallTextMedium,),
-                Text('Rs ${widget.amount}', style: normalTextSemiBold,),
+                const Text(
+                  'Amount',
+                  style: smallTextMedium,
+                ),
+                Text(
+                  'Rs ${widget.amount}',
+                  style: normalTextSemiBold,
+                ),
               ],
             ),
-            SizedBox(height: 1.h,),
+            SizedBox(
+              height: 1.h,
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Shipping Cost', style: smallTextMedium,),
-                Text('Rs. ${widget.shippingCost}', style: normalTextSemiBold,),
+                const Text(
+                  'Shipping Cost',
+                  style: smallTextMedium,
+                ),
+                Text(
+                  'Rs. ${widget.shippingCost}',
+                  style: normalTextSemiBold,
+                ),
               ],
             ),
-            SizedBox(height: 1.h,),
-
+            SizedBox(
+              height: 1.h,
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Tax', style: smallTextMedium,),
-                Text('Rs. $tax', style: normalTextSemiBold,),
+                const Text(
+                  'Tax',
+                  style: smallTextMedium,
+                ),
+                Text(
+                  'Rs. $tax',
+                  style: normalTextSemiBold,
+                ),
               ],
             ),
             const Divider(),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Coupon Code', style: smallTextMedium.copyWith(color: primary1),),
-                Text('- Rs ${widget.discount}', style: normalTextSemiBold.copyWith(color: primary1),),
+                Text(
+                  'Coupon Code',
+                  style: smallTextMedium.copyWith(color: primary1),
+                ),
+                Text(
+                  '- Rs ${widget.discount}',
+                  style: normalTextSemiBold.copyWith(color: primary1),
+                ),
               ],
             ),
             const Divider(),
-            SizedBox(height: 1.h,),
-
+            SizedBox(
+              height: 1.h,
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Total', style: smallTextSemiBold,),
-                Text('Rs. $total', style: largeTextBold,),
+                const Text(
+                  'Total',
+                  style: smallTextSemiBold,
+                ),
+                Text(
+                  'Rs. $total',
+                  style: largeTextBold,
+                ),
               ],
             ),
           ],
@@ -150,25 +193,27 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: primary1,
-        onPressed: () async{
-          await createTransaction(total: total).then((trxID)async {
-            if (trxID != ''){
-
+        onPressed: () async {
+          await createTransaction(total: total).then((trxID) async {
+            if (trxID != '') {
               // transactionID = trxID;
               // print('transactionID: $transactionID');
 
               ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Transaction Request Created Successfully'),
-                    backgroundColor: success1,
-                  ),
+                const SnackBar(
+                  content: Text('Transaction Request Created Successfully'),
+                  backgroundColor: success1,
+                ),
               );
-              await createOrder(trxID).then((orderCreated) async{
-                if(orderCreated){
+              await createOrder(trxID).then((orderCreated) async {
+                if (orderCreated) {
                   await clearCart().then((cleared) {
-                    if (cleared){
-                      ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Order Confirmed. Payment Recieved. Cart Cleared'), backgroundColor: cancel1,));
+                    if (cleared) {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        content: Text(
+                            'Order Confirmed. Payment Recieved. Cart Cleared'),
+                        backgroundColor: cancel1,
+                      ));
                       Navigator.pop(context);
                       Navigator.pop(context);
                     }
@@ -178,14 +223,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
               // await opencheck(total);
               // Navigator.push(context, MaterialPageRoute(builder: (context) => OrderPlacedScreen()));
-            }else{
-              ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Something went Wrong. Please try again later'), backgroundColor: cancel1,));
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                content: Text('Something went Wrong. Please try again later'),
+                backgroundColor: cancel1,
+              ));
             }
           });
-
         },
-        label : Text('Place Order', style: normalTextBold.copyWith(color: white),),
+        label: Text(
+          'Place Order',
+          style: normalTextBold.copyWith(color: white),
+        ),
         extendedPadding: EdgeInsets.symmetric(horizontal: 30.w),
       ),
     );
@@ -243,29 +292,31 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   //   }
   // }
 
-  Future<String> createTransaction({required int total, String couponCode = ''}) async{
-    Map<String,dynamic> createTransactionbody;
-    if (couponCode.isNotEmpty){
+  Future<String> createTransaction(
+      {required int total, String couponCode = ''}) async {
+    Map<String, dynamic> createTransactionbody;
+    if (couponCode.isNotEmpty) {
       createTransactionbody = {
-        "productsList" : widget.productsList,
+        "productsList": widget.productsList,
         "amount": total,
-        'couponCode' : couponCode,
+        'couponCode': couponCode,
       };
-    }else{
+    } else {
       createTransactionbody = {
-        "productsList" : widget.productsList,
+        "productsList": widget.productsList,
         "amount": total,
       };
     }
-    APICalls apiCalls = APICalls(path: transactionURL, body: createTransactionbody);
-    try{
+    APICalls apiCalls =
+        APICalls(path: transactionURL, body: createTransactionbody);
+    try {
       var response = await apiCalls.postData();
       print('CREATE TRANSACTION RESPONSE: ${response!['data']['_id']}');
-      if (response.isNotEmpty??false){
+      if (response.isNotEmpty ?? false) {
         print('1');
-        if (response.containsKey('data')){
+        if (response.containsKey('data')) {
           print(2);
-          if (response['data'] != null){
+          if (response['data'] != null) {
             print(3);
             if (response['data'].containsKey('_id')) {
               print(4);
@@ -282,53 +333,51 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         return '';
       }
       return '';
-    }
-    catch(e){
+    } catch (e) {
       print('Exception while calling CREATE TRANSACTION API : $e');
     }
     return '';
   }
 
-  Future<bool> clearCart()async {
+  Future<bool> clearCart() async {
     bool cleared = false;
 
-    Map<String,dynamic> clearCartBody = {
-      'userid' : Constants.userIDVal,
-      'products' : [],
+    Map<String, dynamic> clearCartBody = {
+      'userid': Constants.userIDVal,
+      'products': [],
     };
     APICalls apiCalls = APICalls(
       path: cartURL,
       body: clearCartBody,
     );
-    try{
-      Map<String,dynamic>? response = await apiCalls.postData();
+    try {
+      Map<String, dynamic>? response = await apiCalls.postData();
       print('add cart response : $response');
       cleared = response!['status'] == 'Success';
-    }
-    catch (e) {
+    } catch (e) {
       print('Exception while calling ADD TO CART API: $e');
     }
     return cleared;
   }
 
-  Future<bool> createOrder(String trxID)async {
+  Future<bool> createOrder(String trxID) async {
     bool orderCreated = false;
-    Map<String,dynamic> body = {
-      'productList':widget.productsList,
+    Map<String, dynamic> body = {
+      'productList': widget.productsList,
       'transactionid': trxID,
       'orderAmount': widget.amount.toString(),
       'shippingAddressId': widget.address,
+      'customerId': Constants.userIDVal
     };
     APICalls apiCalls = APICalls(path: orderURL, body: body);
-    try{
+    try {
       var response = await apiCalls.postData();
       print('CREATE ORDER RESPONSE : $response');
 
-      if (response!= null && response.isNotEmpty){
+      if (response != null && response.isNotEmpty) {
         orderCreated = response['status'] == 'Success';
       }
-
-    }catch(e){
+    } catch (e) {
       print('CREATE ORDER ERROR: $e');
     }
 

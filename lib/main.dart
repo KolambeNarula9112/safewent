@@ -21,7 +21,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   // If you're going to use other Firebase services in the background, such as Firestore,
   // make sure you call `initializeApp` before using other Firebase services.
-  if (message.data['type'] == "FollowUp") {}
+  // if (message.data['type'] == "FollowUp") {}
   print('Handling a background message ${message.data}');
 }
 
@@ -33,7 +33,7 @@ Future<void> main() async {
   // Set the background messaging handler early on, as a named top-level function
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-  runApp(MaterialApp(home: new MyApp()));
+  runApp(new MyApp());
 }
 
 class MyApp extends StatelessWidget {

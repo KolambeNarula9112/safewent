@@ -8,6 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:softwent/home/orders/my_orders.dart';
 import 'package:softwent/home/profile/edit_profile.dart';
 
+import '../../api/api_calls.dart';
+import '../../api/api_urls.dart';
 import '../../constants/constants.dart';
 import '../../main.dart';
 import '../../styles/styles.dart';
@@ -21,6 +23,22 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  Future<void> deleteAccount() async {
+    APICalls apiCalls = APICalls(
+        // path: '$sosContactsURL/${Constants.userID}',
+        path: '$deleteUserURL/${Constants.userIDVal}',
+        body: {});
+    try {
+      var response = await apiCalls.deleteData(withHeader: true);
+
+      if (response != null) {
+        print('Delete User : $response');
+      }
+    } catch (e) {
+      print('Exception while calling PUT SOS DETAILS API: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -184,6 +202,73 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       context,
                       MaterialPageRoute(
                           builder: (context) => const MyOrdersScreen()));
+                },
+              ),
+              const Divider(
+                thickness: 1,
+              ),
+              ListTile(
+                leading: Container(
+                  height: 12.w,
+                  width: 12.w,
+                  margin: EdgeInsets.only(right: 2.w, bottom: 2.w, top: 2.w),
+                  decoration: BoxDecoration(
+                    color: cancel5,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.delete,
+                    color: cancel1,
+                  ),
+                ),
+                title: Text(
+                  'Delete Account',
+                  style: normalTextSemiBold.copyWith(color: cancel1),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () async {
+                  showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return AlertDialog(
+                          title: const Text('Delete Account?'),
+                          content: const Text(
+                            'Are you sure you want to delete your account?',
+                          ),
+                          actions: <Widget>[
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                textStyle:
+                                    Theme.of(context).textTheme.labelLarge,
+                              ),
+                              child: const Text('No'),
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                              },
+                            ),
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                textStyle:
+                                    Theme.of(context).textTheme.labelLarge,
+                              ),
+                              child: const Text('Yes'),
+                              onPressed: () async {
+                                await deleteAccount();
+                                FirebaseMessaging.instance
+                                    .unsubscribeFromTopic(Constants.userIDVal);
+                                SharedPreferences prefs =
+                                    await SharedPreferences.getInstance();
+                                await prefs.clear().then((value) {
+                                  if (value) {
+                                    Navigator.pushNamedAndRemoveUntil(context,
+                                        '/login', (route) => route.isFirst);
+                                  }
+                                });
+                              },
+                            ),
+                          ],
+                        );
+                      });
                 },
               ),
               const Divider(

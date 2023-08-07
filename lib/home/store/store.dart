@@ -11,6 +11,7 @@ import '../../constants/utils.dart';
 import '../../models/store/banner_model.dart';
 import '../../models/store/product_model.dart';
 import '../../styles/styles.dart';
+import '../notifications/notifications.dart';
 import '../orders/display_order_details.dart';
 import '../profile/profile.dart';
 import 'order_details/cart_details.dart';
@@ -56,14 +57,19 @@ class _StoreScreenState extends State<StoreScreen> {
         automaticallyImplyLeading: false,
         elevation: 0,
         actions: [
-          // IconButton(
-          //   onPressed: () {},
-          //   icon: const Icon(
-          //     Icons.notifications_none,
-          //     color: black,
-          //     size: 20,
-          //   ),
-          // ),
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => const NotificationsScreen()));
+            },
+            icon: const Icon(
+              Icons.notifications_none,
+              color: black,
+              size: 20,
+            ),
+          ),
           if (Constants.itemsInCart > 0)
             badges.Badge(
               showBadge: Constants.itemsInCart > 0,
