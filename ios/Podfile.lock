@@ -1,6 +1,4 @@
 PODS:
-  - fast_contacts (0.0.1):
-    - Flutter
   - Firebase/CoreOnly (10.10.0):
     - FirebaseCore (= 10.10.0)
   - Firebase/Messaging (10.10.0):
@@ -98,7 +96,6 @@ PODS:
     - Flutter
 
 DEPENDENCIES:
-  - fast_contacts (from `.symlinks/plugins/fast_contacts/ios`)
   - firebase_core (from `.symlinks/plugins/firebase_core/ios`)
   - firebase_messaging (from `.symlinks/plugins/firebase_messaging/ios`)
   - Flutter (from `Flutter`)
@@ -131,8 +128,6 @@ SPEC REPOS:
     - Toast
 
 EXTERNAL SOURCES:
-  fast_contacts:
-    :path: ".symlinks/plugins/fast_contacts/ios"
   firebase_core:
     :path: ".symlinks/plugins/firebase_core/ios"
   firebase_messaging:
@@ -163,7 +158,6 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/url_launcher_ios/ios"
 
 SPEC CHECKSUMS:
-  fast_contacts: d5f0da976a40f8fd07a9ff730c2e9bee8c3898dd
   Firebase: facd334e557a979bd03a0b58d90fd56b52b8aba0
   firebase_core: 85b6664038311940ad60584eaabc73103c61f5de
   firebase_messaging: db0dab2713aafcf69591a1dc4ee8af7d8bba2abd
