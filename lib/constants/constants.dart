@@ -35,6 +35,8 @@ class Constants {
   static String profilePicVal = '';
   static String tokenVal = '';
   static String phoneVal = '';
+  static String cityVal = '';
+  static String zipyVal = '';
   static String countryCodeVal = '';
   static String bloodGroupVal = 'Select Blood Group';
   static String userIDVal = '';
@@ -52,6 +54,8 @@ class Constants {
     print('name: $nameVal');
     print('email: $emailVal');
     print('profilePic : $profilePicVal');
+    print('cityVal : $cityVal');
+    print('zipyVal : $zipyVal');
     print('token: $tokenVal');
     print('phone: $phoneVal');
     print('countryCode: $countryCodeVal');

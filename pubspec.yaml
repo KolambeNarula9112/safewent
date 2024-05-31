@@ -33,31 +33,36 @@ dependencies:
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: 
-  responsive_sizer: 
-  country_pickers: 
-  otp_text_field: 
-  lottie:
-  image_picker: 
-  flutter_svg: 
-  flutter_rating_bar: 
-  intl:
-  http: 
-  permission_handler: 
-  carousel_slider:
-  qr_code_scanner: 
-  shared_preferences: 
-  razorpay_flutter: 
-  draw_graph: 
-  curved_labeled_navigation_bar: 
-  url_launcher: 
   badges: 
-  google_maps_flutter: 
-  #  location_picker_flutter_map: ^1.2.0
-  map_location_picker: ^1.2.8+3
-  google_static_maps_controller: 
+  carousel_slider:
+  country_pickers: 
+  cupertino_icons:
+  curved_labeled_navigation_bar: 
+  draw_graph: 
+  flutter_svg: 
+  flutter_rating_bar:
   firebase_core:
   firebase_messaging: 
+  flutter_form_builder:
+  google_static_maps_controller: 
+  google_maps_flutter:
+  http: 
+  image_picker: 
+  intl:
+  lottie:
+  map_location_picker: 
+  otp_text_field: 
+  permission_handler:
+  qr_code_scanner: 
+  responsive_sizer: 
+  razorpay_flutter:
+  shared_preferences:   
+  url_launcher: 
+
+   
+  #  location_picker_flutter_map: ^1.2.0
+  
+  
 
 dev_dependencies:
   flutter_test:

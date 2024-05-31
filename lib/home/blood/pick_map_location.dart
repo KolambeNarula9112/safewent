@@ -21,12 +21,11 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Container(
-          //   child: PlacesAutocomplete(
-
+          //   child:
+          //   PlacesAutocomplete(
           //     searchController: _controller,
           //     apiKey: "AIzaSyBZFBvf9kj1_V5z1O9hGxFVwfhk9tYp5rs",
           //     mounted: mounted,
-          //     showBackButton: true,
           //     topCardMargin: EdgeInsets.zero,
           //     onGetDetailsByPlaceId: (PlacesDetailsResponse? result) {
           //       if (result != null) {
@@ -42,4 +41,3 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
     );
   }
 }
-

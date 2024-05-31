@@ -24,6 +24,8 @@ class CreateAccountScreen extends StatefulWidget {
 class _CreateAccountScreenState extends State<CreateAccountScreen> {
   final TextEditingController name = TextEditingController();
   final TextEditingController email = TextEditingController();
+  final TextEditingController city = TextEditingController();
+  final TextEditingController zip = TextEditingController();
 
   final ImagePicker _imagePicker = ImagePicker();
 
@@ -37,6 +39,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     // TODO: implement dispose
     name.dispose();
     email.dispose();
+    city.dispose();
+    zip.dispose();
     super.dispose();
   }
 
@@ -178,36 +182,95 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                   ),
                 ),
               ),
+              Row(
+                children: [
+                  Container(
+                    width: 38.w,
+                    height: 7.h,
+                    margin: EdgeInsets.symmetric(vertical: 0.h),
+                    padding: EdgeInsets.all(1.h),
+                    decoration: BoxDecoration(
+                      color: background,
+                      border: Border.all(color: gray9, width: 1),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: TextField(
+                      controller: city,
+                      style: smallTextMedium,
+                      decoration: InputDecoration(
+                        border: InputBorder.none,
+                        hintStyle: smallTextRegular.copyWith(color: gray3),
+                        hintText: 'Enter City name',
+                      ),
+                      keyboardType: TextInputType.text,
+                      onSubmitted: (s) {
+                        city.text = s;
+                      },
+                    ),
+                  ),
+                  SizedBox(
+                    width: 4.w,
+                  ),
+                  Column(
+                    children: [
+                      Container(
+                        width: 38.w,
+                        height: 7.h,
+                        margin: EdgeInsets.symmetric(vertical: 0.h),
+                        padding: EdgeInsets.all(1.h),
+                        decoration: BoxDecoration(
+                          color: background,
+                          border: Border.all(color: gray9, width: 1),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: TextField(
+                          controller: zip,
+                          style: smallTextMedium,
+                          decoration: InputDecoration(
+                            border: InputBorder.none,
+                            hintStyle: smallTextRegular.copyWith(color: gray3),
+                            hintText: 'Enter Zip code',
+                          ),
+                          keyboardType: TextInputType.text,
+                          onSubmitted: (s) {
+                            zip.text = s;
+                          },
+                        ),
+                      ),
+                    ],
+                  )
+                ],
+              ),
               SizedBox(
-                height: 10.h,
+                height: 8.h,
               ),
               ElevatedButton(
-                  onPressed: () async {
-                    await checkCreateProfile().then((profileUpdated) {
-                      if (profileUpdated) {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) =>
-                                  const AccountCreatedScreen()),
-                        );
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content: Text(
-                                  'Something Went Wrong, Profile was not updated!')),
-                        );
-                      }
-                    });
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primary1,
-                    shape: const StadiumBorder(),
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                    textStyle: normalTextBold.copyWith(color: white),
-                    minimumSize: const Size.fromHeight(60),
-                  ),
-                  child: const Text('Create Account')),
+                onPressed: () async {
+                  await checkCreateProfile().then((profileUpdated) {
+                    if (profileUpdated) {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => const AccountCreatedScreen()),
+                      );
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                            content: Text(
+                                'Something Went Wrong, Profile was not updated!')),
+                      );
+                    }
+                  });
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primary1,
+                  shape: const StadiumBorder(),
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  textStyle: normalTextBold.copyWith(color: white),
+                  minimumSize: const Size.fromHeight(60),
+                ),
+                child: const Text('Create Account'),
+              ),
             ],
           ),
         ),
@@ -339,6 +402,14 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
         const SnackBar(content: Text('Blood Group not selected!')),
       );
       return false;
+    } else if (city.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('City not added!')),
+      );
+    } else if (zip.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('City not added!')),
+      );
     }
     // else if(img == null){
     //   ScaffoldMessenger.of(context).
@@ -358,6 +429,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       'name': name.text,
       'email': email.text,
       'bloodGroup': bloodGroup,
+      'city': city.text,
+      'zip': zip.text,
     });
     Map<String, dynamic>? response;
     try {
@@ -374,6 +447,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
         Constants.emailVal = editProfileModel.email;
         Constants.bloodGroupVal = editProfileModel.bloodGroup;
         Constants.profilePicVal = editProfileModel.profilePicture;
+        Constants.cityVal = editProfileModel.city;
+        Constants.zipyVal = editProfileModel.zip;
       }
 
       return editProfileModel.status;
