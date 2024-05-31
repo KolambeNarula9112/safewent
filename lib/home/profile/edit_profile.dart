@@ -414,7 +414,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
       return editProfileModel.status;
     } catch (e) {
-      print('Exception while calling GENERATE OTP API: $e');
+      debugPrint('Exception while calling GENERATE OTP API: $e');
       return false;
     }
   }
