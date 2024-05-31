@@ -17,27 +17,35 @@ class APICalls {
 
   APICalls({required this.path, required this.body});
 
-  Future<Map<String, dynamic>?> getData({bool withHeader = true}) async {
+ Future<Map<String, dynamic>?> getData({bool withHeader = true}) async {
     try {
+      http.Response response;
       if (withHeader) {
         response = await http.get(
           Uri.parse(baseURL + path),
           headers: {
             'Authorization': 'Bearer ${Constants.tokenVal}',
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
           },
         );
       } else {
-        response = await http.get(Uri.parse(baseURL + path),
-            headers: {'Content-Type': 'application/json'});
+        response = await http.get(
+          Uri.parse(baseURL + path),
+          headers: {'Content-Type': 'application/json'},
+        );
       }
-      return convert.json.decode((response?.body)!);
+      
+      return {
+        'statusCode': response.statusCode,
+        'body': jsonDecode(response.body),
+      };
     } catch (e) {
       print(
           '========\nGET REQUEST ERROR: URL: $baseURL$path\nREQUEST BODY: $body\nERROR: $e\n==========');
     }
     return null;
   }
+
 
   Future<Map<String, dynamic>?> postData({bool withHeader = true}) async {
     try {

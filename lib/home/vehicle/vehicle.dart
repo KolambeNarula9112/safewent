@@ -1,8 +1,10 @@
 import 'dart:developer';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:softwent/api/api_urls.dart';
 import 'package:softwent/home/vehicle/link_vehicle.dart';
 import 'package:softwent/home/vehicle/vehicle_details.dart';
@@ -54,6 +56,17 @@ class _VehicleScreenState extends State<VehicleScreen> {
       }
     }
     return "";
+  }
+
+  Future<void> logout() async {
+    await FirebaseMessaging.instance.unsubscribeFromTopic(Constants.userIDVal);
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.clear().then((value) {
+      if (value) {
+        Navigator.pushNamedAndRemoveUntil(
+            context, '/login', (route) => route.isFirst);
+      }
+    });
   }
 
   @override
@@ -333,18 +346,27 @@ class _VehicleScreenState extends State<VehicleScreen> {
 
     try {
       var response = await apiCalls.getData();
-      // print('token ${MyApp.token}');
-      // print('getBloodRequestsResponse:  $response');
+
       if (response != null) {
-        print(response);
-        vehicleBrandRequest = VehicleBrandRequest.fromJSON(json: response);
-        // print('blood requests ${bloodRequests.data.length}');
-        // print(bloodRequests.status);
-        // print(bloodRequests.data);
+        int statusCode = response['statusCode'];
+        var responseBody = response['body'];
+        // statusCode = 401;
+        if (statusCode == 401) {
+          await logout();
+          debugPrint("Unauthorized access. Logging out.");
+        } else if (statusCode == 200) {
+          debugPrint("vehiclebrand: $responseBody");
+          vehicleBrandRequest =
+              VehicleBrandRequest.fromJSON(json: responseBody);
+          debugPrint("vehiclebrand: $responseBody");
+        } else {
+          debugPrint('Failed to fetch vehicle brand data, status code: $statusCode');
+        }
       }
     } catch (e) {
       print('Exception while calling GET VEHICLE BRAND API: $e');
     }
+
     if (mounted) {
       setState(() {
         vehicleBrandFetched = true;

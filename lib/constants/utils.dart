@@ -7,8 +7,11 @@ Future<CartModel> getCart() async{
   try{
     Map<String,dynamic>? response = await apiCalls.getData();
     // print('get cart response: $response');
+    print("cartmodel :$response");
     return CartModel.fromJSON(json: response!);
+    
   }catch(e){
+    
     print('Exception while calling GET CART API');
     return CartModel.fromJSON(json: {});
   }

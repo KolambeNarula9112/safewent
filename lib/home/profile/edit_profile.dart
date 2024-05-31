@@ -29,10 +29,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   XFile? img;
 
-  String bloodGroup = Constants.bloodGroupVal != 'NULL' ? Constants.bloodGroupVal : 'Select Blood Group';//Constants.bloodGroupVal;
-  final TextEditingController name = TextEditingController(text: Constants.nameVal);
-  final TextEditingController email = TextEditingController(text: Constants.emailVal);
-  final TextEditingController phone = TextEditingController(text: Constants.phoneVal);
+  String bloodGroup = Constants.bloodGroupVal != 'NULL'
+      ? Constants.bloodGroupVal
+      : 'Select Blood Group';//Constants.bloodGroupVal;
+  final TextEditingController name =
+      TextEditingController(text: Constants.nameVal);
+  final TextEditingController email =
+      TextEditingController(text: Constants.emailVal);
+  final TextEditingController phone =
+      TextEditingController(text: Constants.phoneVal);
 
   @override
   void dispose() {
