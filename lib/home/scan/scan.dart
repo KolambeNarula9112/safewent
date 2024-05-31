@@ -50,7 +50,7 @@ class _ScanScreenState extends State<ScanScreen> {
               child: (result != null)
                   ? Text(
                       'Barcode Type: ${(result!.format)}   Data: ${result!.code}')
-                  : Text('Scan a code'),
+                  : const Text('Scan a code'),
             ),
           )
         ],

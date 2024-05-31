@@ -257,13 +257,13 @@ class _LoginOTPState extends State<LoginOTP> {
       loading = true;
     });
     APICalls apiCalls = APICalls(path: otpVerifyURL, body: {
-      "countryCode": '+${widget.countryCode}',
+      "countryCode": '${widget.countryCode}',
       "phone": widget.phone,
       "otp": otp
     });
     try {
       var response = await apiCalls.postData(withHeader: false);
-      print('123456');
+      // print('123456');
       print(response);
       otpVerify = OTPVerifyModel.fromJSON(json: response!);
 

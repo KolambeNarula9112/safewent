@@ -7,7 +7,7 @@ class EditProfileModel{
   final String bloodGroup;
   final String profilePicture;
   final String city;
-  final String zip;
+  final String zipcode;
 
   EditProfileModel({
     required this.status,
@@ -18,7 +18,7 @@ class EditProfileModel{
     required this.bloodGroup,
     required this.profilePicture,
     required this.city,
-    required this.zip
+    required this.zipcode
   });
 
   factory EditProfileModel.fromJSON({required Map<String, dynamic> json}){
@@ -47,8 +47,8 @@ class EditProfileModel{
           city : json.containsKey('city')
         ? json['city']?? 'NULL'
         : 'NULL',
-          zip : json.containsKey('zip')
-        ? json['zip']?? 'NULL'
+          zipcode : json.containsKey('zipcode')
+        ? json['zipcode']?? 'NULL'
         : 'NULL',
     );
   }

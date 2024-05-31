@@ -231,7 +231,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                             hintStyle: smallTextRegular.copyWith(color: gray3),
                             hintText: 'Enter Zip code',
                           ),
-                          keyboardType: TextInputType.text,
+                          keyboardType: TextInputType.number,
                           onSubmitted: (s) {
                             zip.text = s;
                           },
@@ -406,10 +406,11 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('City not added!')),
       );
+      return false;
     } else if (zip.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('City not added!')),
-      );
+        const SnackBar(content: Text('ZipCode not added!')),
+      );return false;
     }
     // else if(img == null){
     //   ScaffoldMessenger.of(context).
@@ -430,7 +431,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       'email': email.text,
       'bloodGroup': bloodGroup,
       'city': city.text,
-      'zip': zip.text,
+      'zipcode': zip.text,
     });
     Map<String, dynamic>? response;
     try {
@@ -448,7 +449,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
         Constants.bloodGroupVal = editProfileModel.bloodGroup;
         Constants.profilePicVal = editProfileModel.profilePicture;
         Constants.cityVal = editProfileModel.city;
-        Constants.zipyVal = editProfileModel.zip;
+        Constants.zipyVal = editProfileModel.zipcode;
       }
 
       return editProfileModel.status;

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:map_location_picker/map_location_picker.dart';
+// import 'package:map_location_picker/map_location_picker.dart';
 
 
 class MapLocationPickerScreen extends StatefulWidget {
@@ -10,7 +10,7 @@ class MapLocationPickerScreen extends StatefulWidget {
 }
 
 class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
-  Prediction? initialValue;
+  // Prediction? initialValue;
 
   final TextEditingController _controller = TextEditingController();
   @override
