@@ -10,14 +10,11 @@ import '../../models/vehicles/vehicle_type_model.dart';
 import '../../styles/styles.dart';
 
 class AddVehicleScreen extends StatefulWidget {
-  VehicleTypeRequest vehicleTypeRequest;
-  VehicleBrandRequest vehicleBrandRequest;
-  VehicleModelRequest vehicleModelRequest;
+  final VehicleTypeRequest vehicleTypeRequest;
+  final VehicleBrandRequest vehicleBrandRequest;
+  final VehicleModelRequest vehicleModelRequest;
 
-  AddVehicleScreen(this.vehicleTypeRequest, this.vehicleBrandRequest,
-      this.vehicleModelRequest,
-      {Key? key})
-      : super(key: key);
+  AddVehicleScreen(this.vehicleTypeRequest, this.vehicleBrandRequest, this.vehicleModelRequest, {Key? key}) : super(key: key);
 
   @override
   State<AddVehicleScreen> createState() => _AddVehicleScreenState();
@@ -41,8 +38,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
         filteredVehicleBrands.add(widget.vehicleBrandRequest.data[i]);
       }
     }
-    vehicleBrandId =
-        filteredVehicleBrands.isNotEmpty ? filteredVehicleBrands[0].id : '';
+    vehicleBrandId = filteredVehicleBrands.isNotEmpty ? filteredVehicleBrands[0].id : '';
     updateVehicleModel();
   }
 
@@ -53,17 +49,21 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
         filteredVehicleModels.add(widget.vehicleModelRequest.data[i]);
       }
     }
-    vehicleModelId =
-        filteredVehicleModels.isNotEmpty ? filteredVehicleModels[0].id : '';
+    vehicleModelId = filteredVehicleModels.isNotEmpty ? filteredVehicleModels[0].id : '';
   }
 
   @override
   void initState() {
-    vehicleTypeId = widget.vehicleTypeRequest.data[0].id;
+    super.initState();
+
+    if (widget.vehicleTypeRequest.data.isNotEmpty) {
+      vehicleTypeId = widget.vehicleTypeRequest.data[0].id;
+    } else {
+      vehicleTypeId = ''; // Handle empty list case
+    }
+
     updateVehicleBrand();
     updateVehicleModel();
-
-    super.initState();
   }
 
   @override
@@ -85,13 +85,6 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Align(
-              //   alignment: Alignment.center,
-              //   child: CircleAvatar(
-              //     backgroundColor: cancel1,
-              //     radius: 20.w,
-              //   ),
-              // ),
               Text(
                 'Vehicle Type',
                 style: smallTextMedium.copyWith(color: gray3),
@@ -108,7 +101,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton(
-                    value: vehicleTypeId,
+                    value: vehicleTypeId.isNotEmpty ? vehicleTypeId : null,
                     style: smallTextRegular.copyWith(color: gray3),
                     items: widget.vehicleTypeRequest.data
                         .map<DropdownMenuItem<String>>((VehicleType vhType) {
@@ -142,7 +135,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                   border: Border.all(color: gray9, width: 1),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: DropdownButtonHideUnderline(
+                 child: DropdownButtonHideUnderline(
                   child: DropdownButton(
                     value: vehicleBrandId,
                     style: smallTextRegular.copyWith(color: gray3),
@@ -180,7 +173,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton(
-                    value: vehicleModelId,
+                    value: vehicleModelId.isNotEmpty ? vehicleModelId : null,
                     style: smallTextRegular.copyWith(color: gray3),
                     items: filteredVehicleModels
                         .map<DropdownMenuItem<String>>((VehicleModel vhModel) {
