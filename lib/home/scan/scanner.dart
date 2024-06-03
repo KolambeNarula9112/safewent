@@ -49,10 +49,8 @@ class _QRViewExampleState extends State<QRViewExample> {
                   Padding(
                     padding: const EdgeInsets.all(20),
                     child: result != null
-                        ? Flexible(
-                            child: Text(
-                                'Barcode Type: ${describeEnum(result!.format)} Data: ${result!.code}'),
-                          )
+                        ? Text(
+                            'Barcode Type: ${describeEnum(result!.format)} Data: ${result!.code}')
                         : const Text('Scan a code'),
                   ),
                 ],

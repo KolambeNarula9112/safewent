@@ -233,11 +233,19 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
     await apiCalls.getData().then((response) {
       if (response != null) {
         reasons = ReasonsModel.fromJSON(json: response);
+        if (reasons != null && reasons!.data.isNotEmpty) {
+          scannedReasonId = reasons!.data[0].id;
+          setState(() {
+            reasonsFetched = true;
+          });
+        } else {
+          // Show snackbar if no data is found
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('No reasons found.'),
+            backgroundColor: Colors.green,
+          ));
+        }
       }
-      scannedReasonId = reasons!.data[0].id;
-      setState(() {
-        reasonsFetched = true;
-      });
     });
   }
 
@@ -264,6 +272,7 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
       "reasonId": scannedReasonId,
       "vehicleNumber": scanResult!.vehicle.registrationNumber,
       "user": scanResult!.user.id
+      
     });
     await apiCalls.postData().then((response) {
       print("Response : $response");

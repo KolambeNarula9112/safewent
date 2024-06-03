@@ -17,6 +17,9 @@ import '../profile/profile.dart';
 import 'order_details/cart_details.dart';
 import 'package:badges/badges.dart' as badges;
 
+import 'package:flutter/material.dart';
+import 'package:carousel_slider/carousel_slider.dart';
+
 class StoreScreen extends StatefulWidget {
   const StoreScreen({Key? key}) : super(key: key);
 
@@ -27,13 +30,12 @@ class StoreScreen extends StatefulWidget {
 class _StoreScreenState extends State<StoreScreen> {
   TextEditingController searchFor = TextEditingController();
   bool dataFetched = false, bannerFetched = false;
-  late ProductRequests prodRequests;
+  ProductRequests? prodRequests;
   late BannerRequests bannerRequests;
 
   @override
   initState() {
     super.initState();
-
     fetchBanner();
     fetchProducts();
   }
@@ -52,8 +54,9 @@ class _StoreScreenState extends State<StoreScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: white,
-        title: Text('STORE', style: heading5.copyWith(color: primary1)),
+        backgroundColor: Colors.white,
+        title: const Text('STORE',
+            style: TextStyle(color: Colors.black, fontSize: 20)),
         automaticallyImplyLeading: false,
         elevation: 0,
         actions: [
@@ -64,11 +67,8 @@ class _StoreScreenState extends State<StoreScreen> {
                   MaterialPageRoute(
                       builder: (context) => const NotificationsScreen()));
             },
-            icon: const Icon(
-              Icons.notifications_none,
-              color: black,
-              size: 20,
-            ),
+            icon: const Icon(Icons.notifications_none,
+                color: Colors.black, size: 20),
           ),
           if (Constants.itemsInCart > 0)
             badges.Badge(
@@ -76,7 +76,7 @@ class _StoreScreenState extends State<StoreScreen> {
               position: badges.BadgePosition.topEnd(top: 0, end: 0),
               badgeContent: Text(
                 Constants.itemsInCart.toString(),
-                style: const TextStyle(color: white),
+                style: const TextStyle(color: Colors.white),
               ),
               child: IconButton(
                 onPressed: () async {
@@ -89,7 +89,8 @@ class _StoreScreenState extends State<StoreScreen> {
                                 CartDetailsScreen(cart: cart)));
                   });
                 },
-                icon: const Icon(Icons.shopping_cart, color: black, size: 20),
+                icon: const Icon(Icons.shopping_cart,
+                    color: Colors.black, size: 20),
               ),
             ),
           IconButton(
@@ -99,179 +100,139 @@ class _StoreScreenState extends State<StoreScreen> {
                   MaterialPageRoute(
                       builder: (context) => const ProfileScreen()));
             },
-            icon: const Icon(
-              Icons.person,
-              color: black,
-              size: 20,
-            ),
+            icon: const Icon(Icons.person, color: Colors.black, size: 20),
           ),
         ],
       ),
       body: Column(
         children: [
-          // Container(
-          //   width: 90.w,
-          //   height: 6.h,
-          //   margin: EdgeInsets.symmetric(vertical: 2.h, horizontal: 5.w),
-          //   padding: const EdgeInsets.all(5),
-          //   decoration: BoxDecoration(
-          //     color: background,
-          //     border: Border.all(color: gray9, width: 1),
-          //     borderRadius: BorderRadius.circular(32),
-          //   ),
-          //   child: Row(
-          //     children: [
-          //       SizedBox(
-          //         width: 2.w,
-          //       ),
-          //       SizedBox(
-          //         height: 6.h,
-          //         width: 68.w,
-          //         child: TextField(
-          //           controller: searchFor,
-          //           style: smallTextMedium,
-          //           decoration: InputDecoration(
-          //             border: InputBorder.none,
-          //             hintStyle: smallTextRegular.copyWith(color: gray3),
-          //             hintText: 'Search Products',
-          //             icon: const Icon(Icons.search),
-          //           ),
-          //           keyboardType: TextInputType.emailAddress,
-          //           onSubmitted: (s) {
-          //             searchFor.text = s;
-          //           },
-          //         ),
-          //       ),
-          //       const Spacer(),
-          //       ElevatedButton(
-          //         onPressed: () {},
-          //         style: ElevatedButton.styleFrom(
-          //           shape: const CircleBorder(),
-          //           backgroundColor: primary1,
-          //         ),
-          //         child: const Icon(
-          //           Icons.filter_alt_outlined,
-          //           color: white,
-          //         ),
-          //       ),
-          //     ],
-          //   ),
-          // ),
           if (bannerFetched && bannerRequests.data.length > 0)
             CarouselSlider(
               options: CarouselOptions(
                   viewportFraction: 1, autoPlay: true, height: 20.h),
-              items: bannerRequests.data
-                  .map((item) => Container(
-                        margin: const EdgeInsets.only(left: 20, right: 20),
-                        decoration: BoxDecoration(
-                            image: DecorationImage(
-                              image: NetworkImage(
-                                  Constants.baseMediaURL + item.imageUrl),
-                              fit: BoxFit.fitWidth,
-                            ),
-                            borderRadius: const BorderRadius.all(
-                              Radius.circular(16),
-                            )),
-                      ))
-                  .toList(),
+              items: bannerRequests.data.map((item) {
+                String imageUrl = Constants.baseMediaURL + item.imageUrl;
+                print('Banner image URL: $imageUrl'); // Logging the URL
+                return Container(
+                  margin: const EdgeInsets.only(left: 20, right: 20),
+                  decoration: BoxDecoration(
+                    image: DecorationImage(
+                      image: NetworkImage(imageUrl),
+                      fit: BoxFit.cover,
+                    ),
+                    borderRadius: const BorderRadius.all(Radius.circular(16)),
+                  ),
+                );
+              }).toList(),
             ),
           if (dataFetched)
             Flexible(
               child: GridView.builder(
-                  controller: ScrollController(),
-                  padding: EdgeInsets.all(5.w),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      mainAxisSpacing: 20,
-                      crossAxisSpacing: 20,
-                      childAspectRatio: 5 / 7),
-                  shrinkWrap: true,
-                  itemCount: prodRequests.data.length,
-                  itemBuilder: (BuildContext context, int index) {
-                    return Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                controller: ScrollController(),
+                padding: EdgeInsets.all(5.w),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 20,
+                  crossAxisSpacing: 20,
+                  childAspectRatio: 5 / 7,
+                ),
+                itemCount: prodRequests?.data.length,
+                itemBuilder: (BuildContext context, int index) {
+                  if (prodRequests == null ||
+                      prodRequests!.data == null ||
+                      index >= prodRequests!.data!.length) {
+                    // Return an empty container or placeholder if prodRequests is null or data is null
+                    return Container(
+                      color: Colors.green,
+                    );
+                  }
+                  String imageUrl = Constants.baseMediaURL +
+                      (prodRequests!.data[index].images.isNotEmpty
+                          ? prodRequests!.data[index].images[0]
+                          : '');
+                  print('Product image URL: $imageUrl'); // Logging the URL
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (prodRequests!.data[index].images.isNotEmpty)
                         AspectRatio(
                           aspectRatio: 1,
                           child: GestureDetector(
                             onTap: () {
                               Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) =>
-                                          ProductDetailsScreen(
-                                              prodRequests.data[index])));
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => ProductDetailsScreen(
+                                        prodRequests!.data[index])),
+                              );
                             },
                             child: Container(
-                              // padding: const EdgeInsets.all(5),
                               decoration: BoxDecoration(
-                                  color: background,
-                                  border: Border.all(color: gray9, width: 1),
-                                  borderRadius: BorderRadius.circular(10),
-                                  image: prodRequests
-                                          .data[index].images.isNotEmpty
-                                      ? DecorationImage(
-                                          image: NetworkImage(
-                                              Constants.baseMediaURL +
-                                                  prodRequests
-                                                      .data[index].images[0]
-                                              // "https://cdn.pixabay.com/photo/2015/04/23/22/00/tree-736885__480.jpg"
-                                              ),
-                                          fit: BoxFit.cover)
-                                      : const DecorationImage(
-                                          image: AssetImage(
-                                              'assets/images/logo.png'),
-                                          fit: BoxFit.cover)),
+                                color: Colors.grey[200],
+                                border: Border.all(
+                                    color: Colors.grey[400]!, width: 1),
+                                borderRadius: BorderRadius.circular(10),
+                                image: (prodRequests?.data[index].images ?? [])
+                                        .isNotEmpty
+                                    ? DecorationImage(
+                                        image: NetworkImage(imageUrl),
+                                        fit: BoxFit.cover,
+                                      )
+                                    : const DecorationImage(
+                                        image: AssetImage(
+                                            'assets/images/logo.png'),
+                                        fit: BoxFit.cover,
+                                      ),
+                              ),
                             ),
                           ),
                         ),
-                        Text(
-                          prodRequests.data[index].name,
-                          style: normalTextMedium,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        if (double.parse(prodRequests.data[index].price) >
-                            double.parse(
-                                prodRequests.data[index].discountedPrice))
-                          Row(
-                            children: [
-                              Text('₹ ${prodRequests.data[index].price}',
-                                  style: smallTextBold.copyWith(
-                                      decoration: TextDecoration.lineThrough,
-                                      color: const Color(0xff747577))),
-                              const SizedBox(
-                                width: 8,
-                              ),
-                              Text(
-                                  '₹ ${prodRequests.data[index].discountedPrice}',
-                                  style: smallTextBold),
-                            ],
-                          )
-                        else
-                          Text('₹ ${prodRequests.data[index].discountedPrice}',
-                              style: smallTextBold),
+                      Text(
+                        prodRequests?.data[index].name ?? '',
+                        style: TextStyle(fontSize: 16),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (double.parse(prodRequests!.data[index].price) >
+                          double.parse(
+                              prodRequests?.data[index].discountedPrice ?? ''))
                         Row(
                           children: [
-                            const Icon(
-                              Icons.star,
-                              color: pending1,
-                            ),
                             Text(
-                              getAverageReview(prodRequests.data[index]),
-                              style: smallTextMedium,
-                            )
+                              '₹ ${prodRequests?.data[index].price}',
+                              style: const TextStyle(
+                                  decoration: TextDecoration.lineThrough,
+                                  color: Colors.grey),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                                '₹ ${prodRequests?.data[index].discountedPrice}',
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold)),
                           ],
-                        ),
-                      ],
-                    );
-                  }),
+                        )
+                      else
+                        Text('₹ ${prodRequests?.data[index].discountedPrice}',
+                            style:
+                                const TextStyle(fontWeight: FontWeight.bold)),
+                      Row(
+                        children: [
+                          const Icon(Icons.star, color: Colors.orange),
+                          Text(
+                            getAverageReview(prodRequests!.data[index]),
+                            style: TextStyle(fontSize: 14),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
             )
           else
             const Center(
               child: CircularProgressIndicator(),
-            )
+            ),
         ],
       ),
     );
@@ -281,16 +242,14 @@ class _StoreScreenState extends State<StoreScreen> {
     APICalls apiCalls = APICalls(path: producesURL, body: {});
 
     try {
-      var response = await apiCalls.getData();
-      // print('token ${MyApp.token}');
-      // print('getBloodRequestsResponse:  $response');
-      if (response != null) {
-        print(response);
-        prodRequests = ProductRequests.fromJSON(json: response);
-        // print('blood requests ${bloodRequests.data.length}');
-        // print(bloodRequests.status);
-        // print(bloodRequests.data);
-      }
+      var response = await apiCalls.getData().then((value) {
+        if (value != null) {
+          print('Products response: $value'); // Logging the response
+          prodRequests = ProductRequests.fromJSON(json: value);
+          print(
+              'Parsed product requests: $prodRequests'); // Logging parsed product requests
+        }
+      });
     } catch (e) {
       print('Exception while calling GET PRODUCTS API: $e');
     }
@@ -306,14 +265,9 @@ class _StoreScreenState extends State<StoreScreen> {
 
     try {
       var response = await apiCalls.getData();
-      // print('token ${MyApp.token}');
-      // print('getBloodRequestsResponse:  $response');
       if (response != null) {
-        print(response);
+        print('Banner response: $response'); // Logging the response
         bannerRequests = BannerRequests.fromJSON(json: response);
-        // print('blood requests ${bloodRequests.data.length}');
-        // print(bloodRequests.status);
-        // print(bloodRequests.data);
       }
     } catch (e) {
       print('Exception while calling GET BANNERS API: $e');

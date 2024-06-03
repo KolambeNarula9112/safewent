@@ -238,11 +238,14 @@ class _LoginOTPState extends State<LoginOTP> {
                         textStyle: normalTextBold.copyWith(color: white),
                         minimumSize: const Size.fromHeight(60),
                       ),
-                      child: const Text('Verify')),
+                      child: const Text(
+                        'Verify',
+                        style: TextStyle(color: white),
+                      )),
                 ],
               ),
               if (loading)
-                Center(
+                const Center(
                   child: CircularProgressIndicator(),
                 )
             ],

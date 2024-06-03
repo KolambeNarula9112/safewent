@@ -69,7 +69,10 @@ class LoggedInScreen extends StatelessWidget {
                     textStyle: normalTextBold.copyWith(color: white),
                     minimumSize: const Size.fromHeight(60),
                   ),
-                  child: const Text('Continue')),
+                  child: const Text(
+                    'Continue',
+                    style: TextStyle(color: white),
+                  )),
             ],
           ),
         ),

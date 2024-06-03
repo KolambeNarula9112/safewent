@@ -181,7 +181,7 @@ class _LoginPageState extends State<LoginPage> {
                   textStyle: normalTextBold.copyWith(color: white),
                   maximumSize: const Size.fromHeight(60),
                 ),
-                child: const Text('Send OTP'),
+                child: const Text('Send OTP',style: TextStyle(color: white),),
               ),
               const Spacer(),
             ],

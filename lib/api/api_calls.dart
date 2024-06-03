@@ -7,7 +7,7 @@ class APICalls {
   static const String baseURL = 'http://safewent.com:8000/';
   // static const String baseURL = 'http://192.168.1.16:8000/';
   static const String baseMediaURL =
-      'http://safewent.com:8000/api/assets/fetchmedia/';
+      'http://safewent.com:8000/api/fetchmedia/';
 
   final String path;
   final Map<String, dynamic> body;

@@ -10,20 +10,30 @@ class ProductRequests {
   });
 
   factory ProductRequests.fromJSON({required Map<String, dynamic> json}) {
-    List<Product> products = [];
-    if (json.containsKey('data')) {
-      json['data'].forEach((prod) {
-        products.add(Product.fromJSON(json: prod));
-      });
-    }
+  List<Product> products = [];
 
-    return ProductRequests(
-      status: json.containsKey('status') ? json['status'] ?? false : false,
-      message: json.containsKey('message') ? json['message'] ?? 'NULL' : 'NULL',
-      data: products,
-    );
+  if (json['body'].containsKey('data')) {
+    print('Data found in JSON');
+    products = List.from(json['body']['data']).map((e) => Product.fromJSON(json: e)).toList();
+    // json['data'].forEach((prod) {
+    //   print('Product JSON: $prod');
+    //   products.add(Product.fromJSON(json: prod));
+    // });
+  } else {
+    print('No data key in JSON');
   }
-}
+
+  var productRequests = ProductRequests(
+    status: json.containsKey('status') ? json['status'] ?? false : false,
+    message: json.containsKey('message') ? json['message'] ?? 'NULL' : 'NULL',
+    data: products,
+  );
+
+  print("Data: ${productRequests.data}");
+
+  return productRequests;
+}}
+
 
 class Product {
   final String id;
@@ -53,24 +63,24 @@ class Product {
   });
 
   factory Product.fromJSON({required Map<String, dynamic> json}) {
+    String productId = json.containsKey('_id') ? json['_id'] : "NULL";
+    print("Creating Product with ID: $productId");
     List<Review> reviews = [];
     for (int i = 0; i < json['reviews'].length; i++) {
       reviews.add(Review.fromJSON(json: json['reviews'][i]));
     }
     return Product(
-      id: json.containsKey('_id') ? json['_id'] ?? "NULL" : "NULL",
-      name: json.containsKey('name') ? json['name'] ?? "NULL" : "NULL",
-      description: json.containsKey('description')
-          ? json['description'] ?? "NULL"
-          : "NULL",
+      id: json.containsKey('_id') ? json['_id'] : "NULL",
+      name: json.containsKey('name') ? json['name'] : "NULL",
+      description:
+          json.containsKey('description') ? json['description'] : "NULL",
       price: json.containsKey('price') ? json['price'].toString() : "NULL",
       discountedPrice: json.containsKey('discountedPrice')
           ? json['discountedPrice'].toString()
           : "NULL",
       images: json.containsKey('images') ? json['images'] : [],
       reviews: reviews,
-      createdBy:
-          json.containsKey('createdBy') ? json['createdBy'] ?? "NULL" : "NULL",
+      createdBy: json.containsKey('createdBy') ? json['createdBy'] : "NULL",
       createdAt: json.containsKey('createdAt')
           ? json['createdAt'] != null
               ? DateTime.parse(json['createdAt'])
