@@ -186,7 +186,7 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
                       );
                     }).toList(),
                     onChanged: (value) {
-                      print(value);
+                      print("value:$value");
                       if (value != null) {
                         setState(() {
                           scannedReasonId = value;
@@ -235,6 +235,7 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
         reasons = ReasonsModel.fromJSON(json: response);
         if (reasons != null && reasons!.data.isNotEmpty) {
           scannedReasonId = reasons!.data[0].id;
+           print("Initial Scanned ReasonId: $scannedReasonId");
           setState(() {
             reasonsFetched = true;
           });
@@ -250,6 +251,7 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
   }
 
   Future<void> getScanResultDetails() async {
+    debugPrint('!@# ${widget.qrcodeID}');
     APICalls apiCalls =
         APICalls(path: '$qrcodeSOSCallURL/${widget.qrcodeID}', body: {});
     await apiCalls.getData().then((response) {
@@ -266,6 +268,7 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
 
   Future<bool> makeSOSCall() async {
     bool sosCallMade = false;
+    print("Scanned ReasonId for SOS Call: $scannedReasonId");
     APICalls apiCalls = APICalls(path: qrcodeSOSCallURL, body: {
       "creatorNumber": Constants.phoneVal,
       "creatorName": Constants.nameVal,

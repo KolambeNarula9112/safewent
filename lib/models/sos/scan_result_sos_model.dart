@@ -3,25 +3,39 @@ class ScanResultSOSModel {
   final VehicleDetailsModel vehicle;
   final UserDetailsModel user;
 
-  const ScanResultSOSModel(
-      {required this.status, required this.vehicle, required this.user});
+  const ScanResultSOSModel({
+    required this.status,
+    required this.vehicle,
+    required this.user,
+  });
 
   factory ScanResultSOSModel.fromJSON({required Map<String, dynamic> json}) {
-    VehicleDetailsModel vehicleDetailsModel =
-        VehicleDetailsModel.fromJSON(json: {});
+    print("JSON Data: $json");
+
+    VehicleDetailsModel vehicleDetailsModel = VehicleDetailsModel.fromJSON(json: {});
     UserDetailsModel userDetailsModel = UserDetailsModel.fromJSON(json: {});
 
-    if (json.containsKey('data') && json['data'] != null) {
-      if (json['data'].containsKey('vehical') &&
-          json['data']['vehical'] != null) {
-        vehicleDetailsModel =
-            VehicleDetailsModel.fromJSON(json: json['data']['vehical']);
-      }
+    if (json.containsKey('body') && json['body'] != null) {
+      if (json['body'].containsKey('data') && json['body']['data'] != null) {
+        print("Data found");
+        if (json['body']['data'].containsKey('vehicle') && json['body']['data']['vehicle'] != null) {
+          print("Vehicle details found");
+          vehicleDetailsModel = VehicleDetailsModel.fromJSON(json: json['body']['data']['vehicle']);
+        } else {
+          print("No vehicle details found");
+        }
 
-      if (json['data'].containsKey('user') && json['data']['user'] != null) {
-        userDetailsModel =
-            UserDetailsModel.fromJSON(json: json['data']['user']);
+        if (json['body']['data'].containsKey('user') && json['body']['data']['user'] != null) {
+          print("User details found");
+          userDetailsModel = UserDetailsModel.fromJSON(json: json['body']['data']['user']);
+        } else {
+          print("No user details found or user is null");
+        }
+      } else {
+        print("No data found in JSON");
       }
+    } else {
+      print("No data found in JSON");
     }
 
     return ScanResultSOSModel(
@@ -32,7 +46,6 @@ class ScanResultSOSModel {
   }
 }
 
-// 1684920646982_1
 class VehicleDetailsModel {
   final String id;
   final String userid;
@@ -58,36 +71,38 @@ class VehicleDetailsModel {
     required this.qrcodeId,
   });
 
-  factory VehicleDetailsModel.fromJSON({required Map<String, dynamic> json}) {
+factory VehicleDetailsModel.fromJSON({required Map<String, dynamic> json}) {
+  print("Vehicle JSON Data: $json");
+
+  if (json.isNotEmpty) {
     return VehicleDetailsModel(
-      id: json.containsKey('id') ? json['id'] ?? 'NULL' : 'NULL',
-      userid: json.containsKey('userid') ? json['userid'] ?? 'NULL' : 'NULL',
-      vehicleTypeId: json.containsKey('vehicleTypeId')
-          ? json['vehicleTypeId'] ?? 'NULL'
-          : 'NULL',
-      vehicleBrandId: json.containsKey('vehicleBrandId')
-          ? json['vehicleBrandId'] ?? 'NULL'
-          : 'NULL',
-      vehicleModelId: json.containsKey('vehicleModelId')
-          ? json['vehicleModelId'] ?? 'NULL'
-          : 'NULL',
-      registrationNumber: json.containsKey('registrationNumber')
-          ? json['registrationNumber'] ?? 'NULL'
-          : 'NULL',
-      createdBy:
-          json.containsKey('createdBy') ? json['createdBy'] ?? 'NULL' : 'NULL',
-      createdAt: json.containsKey('createdAt')
-          ? DateTime.tryParse(json['createdAt']) ?? DateTime(2000)
-          : DateTime(2000),
-      updatedAt: json.containsKey('updatedAt')
-          ? DateTime.tryParse(json['updatedAt']) ?? DateTime(2000)
-          : DateTime(2000),
-      qrcodeId:
-          json.containsKey('qrcodeId') ? json['qrcodeId'] ?? 'NULL' : 'NULL',
+      id: json['_id'] ?? 'NULL',
+      userid: json['userid'] ?? 'NULL',
+      vehicleTypeId: json['vehicleTypeId'] ?? 'NULL',
+      vehicleBrandId: json['vehicleBrandId'] ?? 'NULL',
+      vehicleModelId: json['vehicleModelId'] ?? 'NULL',
+      registrationNumber: json['registrationNumber'] ?? 'NULL',
+      createdBy: json['createdBy'] ?? 'NULL',
+      createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime(2000),
+      updatedAt: DateTime.tryParse(json['updatedAt'] ?? '') ?? DateTime(2000),
+      qrcodeId: json['qrcodeId'] ?? 'NULL',
+    );
+  } else {
+    print("No vehicle details found in JSON");
+    return VehicleDetailsModel(
+      id: json['_id'] ?? 'NULL',
+      userid: json['userid'] ?? 'NULL',
+      vehicleTypeId: json['vehicleTypeId'] ?? 'NULL',
+      vehicleBrandId: json['vehicleBrandId'] ?? 'NULL',
+      vehicleModelId: json['vehicleModelId'] ?? 'NULL',
+      registrationNumber: json['registrationNumber'] ?? 'NULL',
+      createdBy: json['createdBy'] ?? 'NULL',
+      createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime(2000),
+      updatedAt: DateTime.tryParse(json['updatedAt'] ?? '') ?? DateTime(2000),
+      qrcodeId: json['qrcodeId'] ?? 'NULL',
     );
   }
-}
-
+}}
 class UserDetailsModel {
   final String countryCode;
   final String isContactVerfied;
@@ -112,28 +127,18 @@ class UserDetailsModel {
   });
 
   factory UserDetailsModel.fromJSON({required Map<String, dynamic> json}) {
+    print("User JSON Data: $json");
+
     return UserDetailsModel(
-      countryCode: json.containsKey('countryCode')
-          ? json['countryCode'] ?? 'NULL'
-          : 'NULL',
-      isContactVerfied: json.containsKey('isContactVerfied')
-          ? json['isContactVerfied'] ?? 'NULL'
-          : 'NULL',
-      isEmailVerified: json.containsKey('isEmailVerified')
-          ? json['isEmailVerified'] ?? 'NULL'
-          : 'NULL',
-      id: json.containsKey('_id') ? json['_id'] ?? 'NULL' : 'NULL',
-      name: json.containsKey("name") && json["name"] != null
-          ? json["name"]
-          : "NA",
-      email: json.containsKey('email') ? json['email'] ?? 'NULL' : 'NULL',
-      phone: json.containsKey('phone') ? json['phone'] ?? 'NULL' : 'NULL',
-      createdAt: json.containsKey('createdAt')
-          ? DateTime.tryParse(json['createdAt']) ?? DateTime(2000)
-          : DateTime(2000),
-      updatedAt: json.containsKey('updatedAt')
-          ? DateTime.tryParse(json['updatedAt']) ?? DateTime(2000)
-          : DateTime(2000),
+      countryCode: json['countryCode'] ?? 'NULL',
+      isContactVerfied: json['isContactVerfied'] ?? 'NULL',
+      isEmailVerified: json['isEmailVerified'] ?? 'NULL',
+      id: json['_id'] ?? 'NULL',
+      name: json['name'] ?? 'NULL', 
+      email: json['email'] ?? 'NULL',
+      phone: json['phone'] ?? 'NULL',
+      createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime(2000),
+      updatedAt: DateTime.tryParse(json['updatedAt'] ?? '') ?? DateTime(2000),
     );
   }
 }
