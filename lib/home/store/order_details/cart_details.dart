@@ -10,7 +10,6 @@ import '../../../api/api_urls.dart';
 import '../../../models/store/cart_model.dart';
 import '../../../models/store/product_model.dart';
 import '../../../styles/styles.dart';
-
 class CartDetailsScreen extends StatefulWidget {
   CartDetailsScreen({Key? key, required this.cart}) : super(key: key);
   CartModel cart;
@@ -28,14 +27,13 @@ class _CartDetailsScreenState extends State<CartDetailsScreen> {
   List<String> productCost = [];
 
   late GetAddressModel addresses;
-  late GetAddressData selectedAddress;
+  GetAddressData? selectedAddress;
 
   @override
   void initState() {
-    // TODO: implement initState
+    super.initState();
     fetchProducts();
     getAddresses();
-    super.initState();
   }
 
   @override
@@ -231,11 +229,11 @@ class _CartDetailsScreenState extends State<CartDetailsScreen> {
                             ),
                           ),
                           title: Text(
-                            selectedAddress.streetAdd,
+                            selectedAddress?.streetAdd ?? '',
                             style: normalTextMedium,
                           ),
                           subtitle: Text(
-                            '${selectedAddress.city}, ${selectedAddress.state}',
+                            '${selectedAddress?.city}, ${selectedAddress?.state}',
                             style: smallTextMedium.copyWith(color: gray4),
                           ),
                           trailing: IconButton(
@@ -301,42 +299,6 @@ class _CartDetailsScreenState extends State<CartDetailsScreen> {
               SizedBox(
                 height: 2.h,
               ),
-              // const Text('Coupon Code', style: normalTextBold,),
-              // SizedBox(height: 2.h,),
-              // Row(
-              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              //   children: [
-              //     Container(
-              //       width: 65.w,
-              //       height: 5.h,
-              //       padding: const EdgeInsets.symmetric(horizontal: 10),
-              //       decoration: BoxDecoration(
-              //         color: background,
-              //         border: Border.all(color: gray9, width: 1),
-              //         borderRadius: BorderRadius.circular(10),
-              //       ),
-              //       child: TextField(
-              //         style: smallTextMedium,
-              //         decoration: InputDecoration(
-              //           border: InputBorder.none,
-              //           hintStyle: smallTextRegular.copyWith(color: gray3),
-              //           hintText: 'Enter Coupon Code',
-              //         ),
-              //         keyboardType: TextInputType.emailAddress,
-              //         onSubmitted: (s) {
-              //         },
-              //       ),
-              //     ),
-              //     ElevatedButton(
-              //       onPressed:(){},
-              //       style: ElevatedButton.styleFrom(
-              //         shape: const StadiumBorder(),
-              //         backgroundColor: primary1,
-              //       ),
-              //       child: Text('Add', style: normalTextBold.copyWith(color: white),),
-              //     ),
-              //   ],
-              // ),
             ],
           ),
         ),
@@ -362,7 +324,7 @@ class _CartDetailsScreenState extends State<CartDetailsScreen> {
                             widget.cart.data.products.length, (index) {
                           return widget.cart.data.products[index].id;
                         }),
-                        address: selectedAddress.id,
+                        address: selectedAddress?.id ?? '',
                       )));
         },
         label: Text(
@@ -377,41 +339,36 @@ class _CartDetailsScreenState extends State<CartDetailsScreen> {
   Future<void> fetchProducts() async {
     APICalls apiCalls = APICalls(path: producesURL, body: {});
 
-    // try {
-    var response = await apiCalls.getData();
-    // print('token ${MyApp.token}');
-    // print('getBloodRequestsResponse:  $response');
-    if (response != null) {
-      print(response);
-      ProductRequests allProducts = ProductRequests.fromJSON(json: response);
+    try {
+      var response = await apiCalls.getData();
+      print('Products response: $response'); // Logging the response
+      if (response != null) {
+        ProductRequests allProducts = ProductRequests.fromJSON(json: response);
 
-      for (int i = 0; i < widget.cart.data.products.length; i++) {
-        for (int j = 0; j < allProducts.data.length; j++) {
-          if (widget.cart.data.products[i].id == allProducts.data[j].id) {
-            productNames.add(allProducts.data[j].name);
-            if (allProducts.data[j].images.isNotEmpty) {
-              productImage.add(allProducts.data[j].images[0]);
-            } else {
-              productImage.add('');
+        for (int i = 0; i < widget.cart.data.products.length; i++) {
+          for (int j = 0; j < allProducts.data.length; j++) {
+            if (widget.cart.data.products[i].id == allProducts.data[j].id) {
+              productNames.add(allProducts.data[j].name);
+              if (allProducts.data[j].images.isNotEmpty) {
+                productImage.add(allProducts.data[j].images[0]);
+              } else {
+                productImage.add('');
+              }
+              if (double.parse(allProducts.data[j].discountedPrice) <
+                  double.parse(allProducts.data[j].price)) {
+                productCost.add(allProducts.data[j].discountedPrice);
+              } else {
+                productCost.add(allProducts.data[j].price);
+              }
+              break;
             }
-            if (double.parse(allProducts.data[j].discountedPrice) <
-                double.parse(allProducts.data[j].price)) {
-              productCost.add(allProducts.data[j].discountedPrice);
-            } else {
-              productCost.add(allProducts.data[j].price);
-            }
-            break;
           }
         }
+        print('Parsed product requests: $productNames, $productImage, $productCost'); // Logging parsed product requests
       }
-
-      // print('blood requests ${bloodRequests.data.length}');
-      // print(bloodRequests.status);
-      // print(bloodRequests.data);
+    } catch (e) {
+      print('Exception while calling GET PRODUCTS API: $e');
     }
-    // } catch (e) {
-    //   print('Exception while calling GET PRODUCTS API: $e');
-    // }
     if (mounted) {
       setState(() {
         productsFetched = true;
@@ -421,21 +378,22 @@ class _CartDetailsScreenState extends State<CartDetailsScreen> {
 
   getAddresses() async {
     APICalls apiCalls = APICalls(path: myaddressesURL, body: {});
-    // try{
-    var response = await apiCalls.getData();
-    print('GET ADDRESSES : $response');
-    addresses = GetAddressModel.fromJSON(json: response!);
-    if (addresses.data.isNotEmpty) {
-      selectedAddress = addresses.data[0];
+    try {
+      var response = await apiCalls.getData();
+      print('GET ADDRESSES : $response');
+      if (response != null) {
+        addresses = GetAddressModel.fromJSON(json: response);
+        if (addresses.data.isNotEmpty) {
+          selectedAddress = addresses.data[0];
+        }
+        if (mounted) {
+          setState(() {
+            addressesFetched = true;
+          });
+        }
+      }
+    } catch (e) {
+      print('Exception while calling GET ADDRESS API: $e');
     }
-    if (mounted) {
-      setState(() {
-        addressesFetched = true;
-      });
-    }
-    // }
-    // catch(e){
-    //   print('Exception while calling GET ADDRESS API : $e');
-    // }
   }
 }
