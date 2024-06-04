@@ -66,7 +66,7 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      scanResult!.vehicle.registrationNumber,
+                      scanResult!.vehical.registrationNumber,
                       style: heading4,
                     ),
                   ),
@@ -273,7 +273,7 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
       "creatorNumber": Constants.phoneVal,
       "creatorName": Constants.nameVal,
       "reasonId": scannedReasonId,
-      "vehicleNumber": scanResult!.vehicle.registrationNumber,
+      "vehicleNumber": scanResult!.vehical.registrationNumber,
       "user": scanResult!.user.id
       
     });

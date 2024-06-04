@@ -1,33 +1,38 @@
 class ScanResultSOSModel {
   final String status;
-  final VehicleDetailsModel vehicle;
+  final VehicleDetailsModel vehical;
   final UserDetailsModel user;
 
   const ScanResultSOSModel({
     required this.status,
-    required this.vehicle,
+    required this.vehical,
     required this.user,
   });
 
   factory ScanResultSOSModel.fromJSON({required Map<String, dynamic> json}) {
     print("JSON Data: $json");
 
-    VehicleDetailsModel vehicleDetailsModel = VehicleDetailsModel.fromJSON(json: {});
+    VehicleDetailsModel vehicleDetailsModel =
+        VehicleDetailsModel.fromJSON(json: {});
     UserDetailsModel userDetailsModel = UserDetailsModel.fromJSON(json: {});
 
     if (json.containsKey('body') && json['body'] != null) {
       if (json['body'].containsKey('data') && json['body']['data'] != null) {
         print("Data found");
-        if (json['body']['data'].containsKey('vehicle') && json['body']['data']['vehicle'] != null) {
+        if (json['body']['data'].containsKey('vehical') &&
+            json['body']['data']['vehical'] != null) {
           print("Vehicle details found");
-          vehicleDetailsModel = VehicleDetailsModel.fromJSON(json: json['body']['data']['vehicle']);
+          vehicleDetailsModel = VehicleDetailsModel.fromJSON(
+              json: json['body']['data']['vehical']);
         } else {
           print("No vehicle details found");
         }
 
-        if (json['body']['data'].containsKey('user') && json['body']['data']['user'] != null) {
+        if (json['body']['data'].containsKey('user') &&
+            json['body']['data']['user'] != null) {
           print("User details found");
-          userDetailsModel = UserDetailsModel.fromJSON(json: json['body']['data']['user']);
+          userDetailsModel =
+              UserDetailsModel.fromJSON(json: json['body']['data']['user']);
         } else {
           print("No user details found or user is null");
         }
@@ -40,7 +45,7 @@ class ScanResultSOSModel {
 
     return ScanResultSOSModel(
       status: json.containsKey('status') ? json['status'] ?? 'NULL' : 'NULL',
-      vehicle: vehicleDetailsModel,
+      vehical: vehicleDetailsModel,
       user: userDetailsModel,
     );
   }
@@ -71,24 +76,9 @@ class VehicleDetailsModel {
     required this.qrcodeId,
   });
 
-factory VehicleDetailsModel.fromJSON({required Map<String, dynamic> json}) {
-  print("Vehicle JSON Data: $json");
+  factory VehicleDetailsModel.fromJSON({required Map<String, dynamic> json}) {
+    print("Vehicle JSON Data: $json");
 
-  if (json.isNotEmpty) {
-    return VehicleDetailsModel(
-      id: json['_id'] ?? 'NULL',
-      userid: json['userid'] ?? 'NULL',
-      vehicleTypeId: json['vehicleTypeId'] ?? 'NULL',
-      vehicleBrandId: json['vehicleBrandId'] ?? 'NULL',
-      vehicleModelId: json['vehicleModelId'] ?? 'NULL',
-      registrationNumber: json['registrationNumber'] ?? 'NULL',
-      createdBy: json['createdBy'] ?? 'NULL',
-      createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime(2000),
-      updatedAt: DateTime.tryParse(json['updatedAt'] ?? '') ?? DateTime(2000),
-      qrcodeId: json['qrcodeId'] ?? 'NULL',
-    );
-  } else {
-    print("No vehicle details found in JSON");
     return VehicleDetailsModel(
       id: json['_id'] ?? 'NULL',
       userid: json['userid'] ?? 'NULL',
@@ -102,7 +92,8 @@ factory VehicleDetailsModel.fromJSON({required Map<String, dynamic> json}) {
       qrcodeId: json['qrcodeId'] ?? 'NULL',
     );
   }
-}}
+}
+
 class UserDetailsModel {
   final String countryCode;
   final String isContactVerfied;
@@ -134,7 +125,7 @@ class UserDetailsModel {
       isContactVerfied: json['isContactVerfied'] ?? 'NULL',
       isEmailVerified: json['isEmailVerified'] ?? 'NULL',
       id: json['_id'] ?? 'NULL',
-      name: json['name'] ?? 'NULL', 
+      name: json['name'] ?? 'NULL',
       email: json['email'] ?? 'NULL',
       phone: json['phone'] ?? 'NULL',
       createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime(2000),
