@@ -9,7 +9,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../constants/constants.dart';
 import '../../models/sos/scan_result_sos_model.dart';
 import '../../styles/styles.dart';
-
 class ScanDetailsScreen extends StatefulWidget {
   ScanDetailsScreen({Key? key, required this.qrcodeID}) : super(key: key);
 
@@ -28,6 +27,7 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
 
   @override
   initState() {
+    super.initState();
     getScanResultDetails();
     getReasons();
   }
@@ -133,20 +133,6 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
                             ),
                           ),
                         ),
-                        /*ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: primary1,
-                                  shape: const CircleBorder(),
-                                ),
-                                onPressed: (){},
-                                child: const Icon(Icons.phone, color: white,),
-                              ),
-                              MaterialButton(
-                                shape: const CircleBorder(),
-                                color: primary1,
-                                onPressed: (){},
-                                child: const Icon(Icons.telegram, color: white,),
-                              ),*/
                       ],
                     ),
                   ),
@@ -163,7 +149,7 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
               'Mark Vehicle',
               style: smallTextMedium.copyWith(color: gray3),
             ),
-            if (reasonsFetched && reasons!.data.isNotEmpty)
+            if (reasonsFetched && reasons != null && reasons!.data.isNotEmpty)
               Container(
                 width: 90.w,
                 height: 7.h,
@@ -175,24 +161,24 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: DropdownButtonHideUnderline(
-                  child: DropdownButton(
-                    value: scannedReasonId,
+                  child: DropdownButton<String>(
+                    value: scannedReasonId.isNotEmpty ? scannedReasonId : null,
                     style: smallTextRegular.copyWith(color: gray3),
-                    items: reasons!.data
-                        .map<DropdownMenuItem<String>>((Reason value) {
+                    items: reasons!.data.map<DropdownMenuItem<String>>((Reason value) {
+                      print("ReasonText: ${value.reasonText}"); // Print each reasonText
                       return DropdownMenuItem<String>(
                         value: value.id,
                         child: Text(value.reasonText),
                       );
                     }).toList(),
-                    onChanged: (value) {
-                      print("value:$value");
+                    onChanged: (String? value) {
+                      print("Dropdown selected value: $value");
                       if (value != null) {
                         setState(() {
                           scannedReasonId = value;
+                          print("Updated Scanned ReasonId: $scannedReasonId");
                         });
                       }
-                      print("Scanned ReasonId: $scannedReasonId");
                     },
                   ),
                 ),
@@ -200,7 +186,7 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
             else
               const Center(
                 child: CircularProgressIndicator(),
-              )
+              ),
           ],
         ),
       ),
@@ -229,25 +215,46 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
   }
 
   Future<void> getReasons() async {
-    APICalls apiCalls = APICalls(path: reasonsURL, body: {});
-    await apiCalls.getData().then((response) {
+    try {
+      APICalls apiCalls = APICalls(path: reasonsURL, body: {});
+      final response = await apiCalls.getData();
+      print('API Response: $response'); // Log the entire response
       if (response != null) {
-        reasons = ReasonsModel.fromJSON(json: response);
-        if (reasons != null && reasons!.data.isNotEmpty) {
-          scannedReasonId = reasons!.data[0].id;
-           print("Initial Scanned ReasonId: $scannedReasonId");
+        print('Reasons data fetched successfully');
+        final reasonsModel = ReasonsModel.fromJSON(json: response['body']);
           setState(() {
+            reasons = reasonsModel;
+            scannedReasonId = reasonsModel.data[0].id;
             reasonsFetched = true;
           });
+        if (reasonsModel.status && reasonsModel.data.isNotEmpty) {
+          setState(() {
+            reasons = reasonsModel;
+            scannedReasonId = reasonsModel.data[0].id;
+            reasonsFetched = true;
+          });
+          print("Initial Scanned ReasonId: $scannedReasonId");
         } else {
-          // Show snackbar if no data is found
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('No reasons found.'),
-            backgroundColor: Colors.green,
-          ));
+          print('No reasons found: ${reasonsModel.message}');
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('No reasons found: ${reasonsModel.message}'),
+              backgroundColor: Colors.green,
+            ),
+          );
         }
+      } else {
+        print('Error fetching reasons data: Response is null');
       }
-    });
+    } catch (e) {
+      print('Error fetching reasons data: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Error fetching reasons data.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   Future<void> getScanResultDetails() async {
@@ -275,7 +282,6 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
       "reasonId": scannedReasonId,
       "vehicleNumber": scanResult!.vehical.registrationNumber,
       "user": scanResult!.user.id
-      
     });
     await apiCalls.postData().then((response) {
       print("Response : $response");
@@ -296,19 +302,40 @@ class ReasonsModel {
       {required this.status, required this.message, required this.data});
 
   factory ReasonsModel.fromJSON({required Map<String, dynamic> json}) {
+    print('ReasonsModel.fromJSON() called');
+    print('JSON data for reason: $json');
+
     List<Reason> data = <Reason>[];
-    if (json.containsKey('data') &&
-        json['data'] != null &&
-        json['data'].length > 0) {
-      for (var reason in json['data']) {
-        data.add(Reason.fromJSON(json: reason));
-      }
+    bool status = false;
+    String? message;
+
+    if (json.containsKey('success') && json['success'] is bool) {
+      status = json['success'];
     }
+
+    if (json.containsKey('message') && json['message'] is String) {
+      message = json['message'];
+    }
+
+    if (json.containsKey('data') && json['data'] is List) {
+      print('data key found in JSON, and it is a list');
+      for (var reasonJson in json['data']) {
+        if (reasonJson is Map<String, dynamic>) {
+          print('Creating Reason from JSON: $reasonJson');
+          data.add(Reason.fromJSON(json: reasonJson));
+        } else {
+          print('Reason JSON is not a map: $reasonJson');
+        }
+      }
+    } else {
+      print('data key not found in JSON or data is not a list');
+    }
+
     return ReasonsModel(
-        status: json.containsKey('status') ? json['status'] ?? false : false,
-        message:
-            json.containsKey('message') ? json['message'] ?? 'NULL' : 'NULL',
-        data: data);
+      status: status,
+      message: message ?? 'NULL',
+      data: data,
+    );
   }
 }
 
