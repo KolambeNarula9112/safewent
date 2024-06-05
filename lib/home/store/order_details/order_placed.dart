@@ -28,18 +28,22 @@ class OrderPlacedScreen extends StatelessWidget {
           child: Column(
             children: [
               const Spacer(),
-              Lottie.asset(
-                  'assets/anims/ok_lottie.json',
-                  height: 50.w,
-                  width: 50.w
+              Lottie.asset('assets/anims/ok_lottie.json',
+                  height: 50.w, width: 50.w),
+              SizedBox(
+                height: 5.h,
               ),
-              SizedBox(height: 5.h,),
-              const Text("Order Placed", style: normalTextSemiBold,),
-              Text('Your order was placed successfully.', style: smallTextMedium.copyWith(color: gray4)),
+              const Text(
+                "Order Placed",
+                style: normalTextSemiBold,
+              ),
+              Text('Your order was placed successfully.',
+                  style: smallTextMedium.copyWith(color: gray4)),
               const Spacer(),
               ElevatedButton(
-                  onPressed: (){
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => const Home()));
+                  onPressed: () {
+                    Navigator.push(context,
+                        MaterialPageRoute(builder: (context) => const Home()));
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primary1,
@@ -48,13 +52,14 @@ class OrderPlacedScreen extends StatelessWidget {
                     textStyle: normalTextBold.copyWith(color: white),
                     minimumSize: const Size.fromHeight(60),
                   ),
-                  child: const Text('Back To Home')
-              ),
+                  child: const Text(
+                    'Back To Home',
+                    style: TextStyle(color: white),
+                  )),
             ],
           ),
         ),
       ),
-
     );
   }
 }

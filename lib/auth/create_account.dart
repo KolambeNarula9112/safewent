@@ -269,7 +269,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                   textStyle: normalTextBold.copyWith(color: white),
                   minimumSize: const Size.fromHeight(60),
                 ),
-                child: const Text('Create Account'),
+                child: const Text('Create Account',style: TextStyle(color: white),),
               ),
             ],
           ),
