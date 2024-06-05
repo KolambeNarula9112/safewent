@@ -329,7 +329,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       style: normalTextBold.copyWith(color: white)),
                 ),
               ],
-            )
+            ),
+             const SizedBox(
+              height: 20,
+            ),
           ],
         ),
       ),
