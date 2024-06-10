@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:softwent/api/api_urls.dart';
-
 import '../../api/api_calls.dart';
 import '../../models/vehicles/vehicle_brand_model.dart';
 import '../../models/vehicles/vehicle_model_model.dart';
@@ -14,7 +12,10 @@ class AddVehicleScreen extends StatefulWidget {
   final VehicleBrandRequest vehicleBrandRequest;
   final VehicleModelRequest vehicleModelRequest;
 
-  AddVehicleScreen(this.vehicleTypeRequest, this.vehicleBrandRequest, this.vehicleModelRequest, {Key? key}) : super(key: key);
+  AddVehicleScreen(this.vehicleTypeRequest, this.vehicleBrandRequest,
+      this.vehicleModelRequest,
+      {Key? key})
+      : super(key: key);
 
   @override
   State<AddVehicleScreen> createState() => _AddVehicleScreenState();
@@ -32,39 +33,54 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
   String errorText = '';
 
   void updateVehicleBrand() {
+    print('updateVehicleBrand called');
     filteredVehicleBrands = [];
     for (int i = 0; i < widget.vehicleBrandRequest.data.length; i++) {
       if (widget.vehicleBrandRequest.data[i].vehicleTypeId == vehicleTypeId) {
         filteredVehicleBrands.add(widget.vehicleBrandRequest.data[i]);
       }
     }
-    vehicleBrandId = filteredVehicleBrands.isNotEmpty ? filteredVehicleBrands[0].id : '';
+    vehicleBrandId =
+        filteredVehicleBrands.isNotEmpty ? filteredVehicleBrands[0].id : '';
     updateVehicleModel();
   }
 
   void updateVehicleModel() {
+    print('updateVehicleModel called');
     filteredVehicleModels = [];
     for (int i = 0; i < widget.vehicleModelRequest.data.length; i++) {
       if (widget.vehicleModelRequest.data[i].vehicleBrandId == vehicleBrandId) {
         filteredVehicleModels.add(widget.vehicleModelRequest.data[i]);
       }
     }
-    vehicleModelId = filteredVehicleModels.isNotEmpty ? filteredVehicleModels[0].id : '';
+    vehicleModelId =
+        filteredVehicleModels.isNotEmpty ? filteredVehicleModels[0].id : '';
   }
 
-  @override
-  void initState() {
-    super.initState();
+@override
+void initState() {
+  super.initState();
+  print('initState called');
 
+  if (widget.vehicleTypeRequest.status) {
     if (widget.vehicleTypeRequest.data.isNotEmpty) {
       vehicleTypeId = widget.vehicleTypeRequest.data[0].id;
+      print('vehicleTypeId: $vehicleTypeId');
     } else {
-      vehicleTypeId = ''; // Handle empty list case
+      // Handle the case of an empty data field
+      vehicleTypeId = '';
+      print('No vehicle type data available');
     }
-
-    updateVehicleBrand();
-    updateVehicleModel();
+  } else {
+    // Handle the case of an unsuccessful vehicleTypeRequest
+    vehicleTypeId = '';
+    print('Error fetching vehicle type data: ${widget.vehicleTypeRequest.message}');
   }
+
+  updateVehicleBrand();
+  updateVehicleModel();
+}
+
 
   @override
   Widget build(BuildContext context) {
@@ -103,13 +119,22 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                   child: DropdownButton(
                     value: vehicleTypeId.isNotEmpty ? vehicleTypeId : null,
                     style: smallTextRegular.copyWith(color: gray3),
-                    items: widget.vehicleTypeRequest.data
-                        .map<DropdownMenuItem<String>>((VehicleType vhType) {
-                      return DropdownMenuItem<String>(
-                        value: vhType.id,
-                        child: Text(vhType.name),
-                      );
-                    }).toList(),
+                    items: widget.vehicleTypeRequest.data.isNotEmpty
+                        ? widget.vehicleTypeRequest.data
+                            .map<DropdownMenuItem<String>>(
+                                (VehicleType vhType) {
+                            // print('VehicleType: ${vhType.name}');
+                            return DropdownMenuItem<String>(
+                              value: vhType.id,
+                              child: Text(vhType.name),
+                            );
+                          }).toList()
+                        : [
+                            const DropdownMenuItem<String>(
+                              value: '',
+                              child: Text('No data available'),
+                            ),
+                          ],
                     onChanged: (value) {
                       if (value != null) {
                         setState(() {
@@ -135,7 +160,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
                   border: Border.all(color: gray9, width: 1),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                 child: DropdownButtonHideUnderline(
+                child: DropdownButtonHideUnderline(
                   child: DropdownButton(
                     value: vehicleBrandId,
                     style: smallTextRegular.copyWith(color: gray3),

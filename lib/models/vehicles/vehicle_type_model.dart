@@ -11,20 +11,37 @@ class VehicleTypeRequest {
 
   factory VehicleTypeRequest.fromJSON({required Map<String, dynamic> json}) {
     List<VehicleType> products = [];
-    if (json.containsKey('data')) {
-      json['data'].forEach((prod) {
-        products.add(VehicleType.fromJSON(json: prod));
+    // print('1234 chodo rukjao JSON data: $json');
+    if (json['body'].containsKey('data')) {
+      // print('Parsing VehicleTypeRequest JSON...');
+      // print('JSON data: $json');
+
+      json['body']['data'].forEach((prod) {
+        VehicleType vehicleType = VehicleType.fromJSON(json: prod);
+        // print('Vehicle Type Name: ${vehicleType.name}');
+        // print('Vehicle Type ID: ${vehicleType.id}');
+        products.add(vehicleType);
       });
+    } else {
+      print('No data available in VehicleTypeRequest');
     }
 
+    bool status = false;
+    String message = (json['body']['message'] ?? 'NULL').toString();
+    if (json.containsKey('status')) {
+      status = json['body']['status'].toString().toLowerCase() == "success" ||
+          json['status'].toString().toLowerCase() == "true";
+      if (json.containsKey('message')) {
+        message = json['message'] ?? 'NULL';
+      }
+    }
+
+    print('VehicleTypeRequest status: $status');
+    print('VehicleTypeRequest message: $message');
+
     return VehicleTypeRequest(
-      status: json.containsKey('status')
-          ? json['status'].toString().toLowerCase() == "success" ||
-                  json['status'].toString().toLowerCase() == "true"
-              ? true
-              : false
-          : false,
-      message: json.containsKey('message') ? json['message'] ?? 'NULL' : 'NULL',
+      status: status,
+      message: message,
       data: products,
     );
   }
@@ -46,6 +63,9 @@ class VehicleType {
   });
 
   factory VehicleType.fromJSON({required Map<String, dynamic> json}) {
+    // print('Parsing VehicleType JSON...');
+    // print('JSON data: $json');
+
     return VehicleType(
       id: json.containsKey('_id') ? json['_id'] ?? "NULL" : "NULL",
       name: json.containsKey('name') ? json['name'] ?? "NULL" : "NULL",

@@ -13,7 +13,9 @@ class UserVehicleRequest {
     List<UserVehicle> products = [];
     if (json.containsKey('data')) {
       json['data'].forEach((prod) {
-        products.add(UserVehicle.fromJSON(json: prod));
+        UserVehicle userVehicle = UserVehicle.fromJSON(json: prod);
+        print('User Vehicle: $userVehicle');
+        products.add(userVehicle);
       });
     }
 

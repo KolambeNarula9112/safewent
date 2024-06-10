@@ -8,24 +8,31 @@ class VehicleBrandRequest {
     required this.message,
     required this.data,
   });
-
   factory VehicleBrandRequest.fromJSON({required Map<String, dynamic> json}) {
-    List<VehicleBrand> products = [];
+    List<VehicleBrand> vehicleTypes = [];
     if (json.containsKey('data')) {
-      json['data'].forEach((prod) {
-        products.add(VehicleBrand.fromJSON(json: prod));
+      json['data'].forEach((vt) {
+        VehicleBrand vehicleBrand = VehicleBrand.fromJSON(json: vt);
+        // print('Vehicle Brand Name: ${vehicleBrand.name}');
+        //  print('Vehicle Brand Name: ${vehicleBrand.vehicleTypeId}');
+        vehicleTypes.add(vehicleBrand);
       });
     }
 
+    bool status = false;
+    String message = (json['message'] ?? 'NULL').toString();
+    if (json.containsKey('status')) {
+      status = json['status'].toString().toLowerCase() == "success" ||
+          json['status'].toString().toLowerCase() == "true";
+      if (json.containsKey('message')) {
+        message = json['message'] ?? 'NULL';
+      }
+    }
+
     return VehicleBrandRequest(
-      status: json.containsKey('status')
-          ? json['status'].toString().toLowerCase() == "success" ||
-                  json['status'].toString().toLowerCase() == "true"
-              ? true
-              : false
-          : false,
-      message: json.containsKey('message') ? json['message'] ?? 'NULL' : 'NULL',
-      data: products,
+      status: status,
+      message: message,
+      data: vehicleTypes,
     );
   }
 }
@@ -48,20 +55,27 @@ class VehicleBrand {
   });
 
   factory VehicleBrand.fromJSON({required Map<String, dynamic> json}) {
+    // print('Parsing VehicleBrand JSON...');
+    // print('JSON data: $json');
+
+
     return VehicleBrand(
-      id: json.containsKey('_id') ? json['_id'] ?? "NULL" : "NULL",
-      name: json.containsKey('name') ? json['name'] ?? "NULL" : "NULL",
-      vehicleTypeId: json.containsKey('vehicleTypeId')
-          ? json['vehicleTypeId'] ?? "NULL"
+      id: json.containsKey('_id') ? json['_id']?.toString() ?? "NULL" : "NULL",
+      name: json.containsKey('name')
+          ? json['name']?.toString() ?? "NULL"
           : "NULL",
-      createdBy:
-          json.containsKey('createdBy') ? json['createdBy'] ?? "NULL" : "NULL",
+      vehicleTypeId: json.containsKey('vehicleTypeId')
+          ? json['vehicleTypeId']?.toString() ?? "NULL"
+          : "NULL",
+      createdBy: json.containsKey('createdBy')
+          ? json['createdBy']?.toString() ?? "NULL"
+          : "NULL",
       createdAt: json.containsKey('createdAt')
           ? json['createdAt'] != null
-              ? DateTime.parse(json['createdAt'])
+              ? DateTime.parse(json['createdAt']?.toString() ?? "")
               : DateTime(0)
           : DateTime(0),
-      v: json.containsKey('__v') ? json['__v'] ?? 0 : 0,
+      v: json.containsKey('__v') ? json['__v']?.toInt() ?? 0 : 0,
     );
   }
 }
