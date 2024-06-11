@@ -9,42 +9,43 @@ class VehicleModelRequest {
     required this.data,
   });
 
-  factory VehicleModelRequest.fromJSON({required Map<String, dynamic> json}) {
-    List<VehicleModel> products = [];
-    // Debugprint('1234  JSON data: $json');
-    if (json['body'].containsKey('data')) {
-      // print('Parsing VehicleTypeRequest JSON...');
-      // print('JSON data: $json');
+ factory VehicleModelRequest.fromJSON({required Map<String, dynamic> json}) {
+  List<VehicleModel> products = [];
 
-      json['body']['data'].forEach((prod) {
-        VehicleModel vehicleModel = VehicleModel.fromJSON(json: prod);
-        // print('Vehicle Type Name: ${vehicleModel.name}');
-        // print('Vehicle Type ID: ${vehicleModel.id}');
-        products.add(vehicleModel);
-      });
-    } else {
-      print('No data available in VehicleTypeRequest');
-    }
-
-    bool status = false;
-    String message = (json['body']['message'] ?? 'NULL').toString();
-    if (json.containsKey('status')) {
-      status = json['body']['status'].toString().toLowerCase() == "success" ||
-          json['status'].toString().toLowerCase() == "true";
-      if (json.containsKey('message')) {
-        message = json['message'] ?? 'NULL';
-      }
-    }
-
-    print('VehicleTypeRequest status: $status');
-    print('VehicleTypeRequest message: $message');
-
-    return VehicleModelRequest(
-      status: status,
-      message: message,
-      data: products,
-    );
+  if (json.containsKey('body') && json['body'].containsKey('data')) {
+    json['body']['data'].forEach((prod) {
+      VehicleModel vehicleModel = VehicleModel.fromJSON(json: prod);
+      products.add(vehicleModel);
+    });
+  } else {
+    print('No data available in VehicleTypeRequest');
   }
+
+  bool status = false;
+  String message = 'NULL';
+
+  if (json.containsKey('status')) {
+    status = json['status'].toString().toLowerCase() == "success" || json['status'].toString().toLowerCase() == "true";
+    if (json.containsKey('message')) {
+      message = json['message'];
+    }
+  } else if (json.containsKey('body') && json['body'].containsKey('status')) {
+    status = json['body']['status'].toString().toLowerCase() == "success" || json['body']['status'].toString().toLowerCase() == "true";
+    if (json['body'].containsKey('message')) {
+      message = json['body']['message'];
+    }
+  }
+
+  print('VehicleModel status: $status');
+  print('VehicleModel message: $message');
+
+  return VehicleModelRequest(
+    status: status,
+    message: message,
+    data: products,
+  );
+}
+
 }
 
 //   factory VehicleModelRequest.fromJSON({required Map<String, dynamic> json}) {

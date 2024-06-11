@@ -10,6 +10,7 @@ import '../../../api/api_urls.dart';
 import '../../../models/store/cart_model.dart';
 import '../../../models/store/product_model.dart';
 import '../../../styles/styles.dart';
+
 class CartDetailsScreen extends StatefulWidget {
   CartDetailsScreen({Key? key, required this.cart}) : super(key: key);
   CartModel cart;
@@ -72,136 +73,156 @@ class _CartDetailsScreenState extends State<CartDetailsScreen> {
                 height: 3.h,
               ),
               productsFetched
-                  ? ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: widget.cart.data.products.length,
-                      itemBuilder: (context, index) {
-                        return Padding(
-                          padding: EdgeInsets.symmetric(vertical: 1.h),
-                          child: SizedBox(
-                            height: 30.w,
-                            width: 90.w,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                    height: 30.w,
-                                    width: 30.w,
-                                    padding: const EdgeInsets.all(10),
-                                    margin: EdgeInsets.only(right: 2.w),
-                                    decoration: BoxDecoration(
-                                      color: background,
-                                      border:
-                                          Border.all(color: gray9, width: 1),
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Image.network(
-                                      Constants.baseMediaURL +
-                                          productImage[index]!,
-                                      fit: BoxFit.cover,
-                                    )),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                  ? widget.cart.data.products.isEmpty
+                      ? const Center(
+                          child: Text(
+                            'Your cart is empty',
+                            style: normalTextMedium,
+                          ),
+                        )
+                      : ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: widget.cart.data.products.length,
+                          itemBuilder: (context, index) {
+                            return Padding(
+                              padding: EdgeInsets.symmetric(vertical: 1.h),
+                              child: SizedBox(
+                                height: 30.w,
+                                width: 90.w,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Text(
-                                      productNames[index],
-                                      style: normalTextMedium,
-                                    ),
-                                    Text('Rs. ${productCost[index]}',
-                                        style: smallTextBold),
-                                    const Spacer(),
-                                    Row(
-                                      children: [
-                                        ElevatedButton(
-                                          onPressed: () {
-                                            setState(() {
-                                              if (int.tryParse(widget.cart.data
-                                                      .products[index].qty)! >
-                                                  1) {
-                                                widget.cart.data.products[index]
-                                                    .qty = (int.tryParse(widget
-                                                            .cart
-                                                            .data
-                                                            .products[index]
-                                                            .qty)! -
-                                                        1)
-                                                    .toString();
-                                              }
-                                            });
-                                          },
-                                          style: ElevatedButton.styleFrom(
-                                            shape: const CircleBorder(),
-                                            backgroundColor: background,
-                                            elevation: 0,
-                                            side:
-                                                const BorderSide(color: gray9),
-                                          ),
-                                          child: const Icon(
-                                            Icons.remove,
-                                            color: black,
-                                          ),
+                                    Container(
+                                        height: 30.w,
+                                        width: 30.w,
+                                        padding: const EdgeInsets.all(10),
+                                        margin: EdgeInsets.only(right: 2.w),
+                                        decoration: BoxDecoration(
+                                          color: background,
+                                          border: Border.all(
+                                              color: gray9, width: 1),
+                                          borderRadius:
+                                              BorderRadius.circular(10),
                                         ),
+                                        child: Image.network(
+                                          Constants.baseMediaURL +
+                                              productImage[index]!,
+                                          fit: BoxFit.cover,
+                                        )),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
                                         Text(
-                                          widget.cart.data.products[index].qty,
+                                          productNames[index],
                                           style: normalTextMedium,
                                         ),
-                                        ElevatedButton(
-                                          onPressed: () {
-                                            setState(() {
-                                              widget.cart.data.products[index]
-                                                  .qty = (int.tryParse(widget
+                                        Text('Rs. ${productCost[index]}',
+                                            style: smallTextBold),
+                                        const Spacer(),
+                                        Row(
+                                          children: [
+                                            ElevatedButton(
+                                              onPressed: () {
+                                                setState(() {
+                                                  if (int.tryParse(widget
                                                           .cart
                                                           .data
                                                           .products[index]
-                                                          .qty)! +
-                                                      1)
-                                                  .toString();
-                                            });
-                                          },
-                                          style: ElevatedButton.styleFrom(
-                                            shape: const CircleBorder(),
-                                            backgroundColor: background,
-                                            elevation: 0,
-                                            side:
-                                                const BorderSide(color: gray9),
-                                          ),
-                                          child: const Icon(
-                                            Icons.add,
-                                            color: black,
-                                          ),
-                                        ),
-                                        ElevatedButton(
-                                          onPressed: () {
-                                            setState(() {
-                                              widget.cart.data.products
-                                                  .removeAt(index);
-                                              productNames.removeAt(index);
-                                              productCost.removeAt(index);
-                                              productImage.removeAt(index);
-                                            });
-                                          },
-                                          style: ElevatedButton.styleFrom(
-                                            shape: const CircleBorder(),
-                                            backgroundColor: cancel5,
-                                            elevation: 0,
-                                            side: const BorderSide(
-                                                color: cancel1),
-                                          ),
-                                          child: const Icon(
-                                            Icons.delete_outline,
-                                            color: cancel1,
-                                          ),
+                                                          .qty)! >
+                                                      1) {
+                                                    widget
+                                                        .cart
+                                                        .data
+                                                        .products[index]
+                                                        .qty = (int.tryParse(
+                                                                widget
+                                                                    .cart
+                                                                    .data
+                                                                    .products[
+                                                                        index]
+                                                                    .qty)! -
+                                                            1)
+                                                        .toString();
+                                                  }
+                                                });
+                                              },
+                                              style: ElevatedButton.styleFrom(
+                                                shape: const CircleBorder(),
+                                                backgroundColor: background,
+                                                elevation: 0,
+                                                side: const BorderSide(
+                                                    color: gray9),
+                                              ),
+                                              child: const Icon(
+                                                Icons.remove,
+                                                color: black,
+                                              ),
+                                            ),
+                                            Text(
+                                              widget.cart.data.products[index]
+                                                  .qty,
+                                              style: normalTextMedium,
+                                            ),
+                                            ElevatedButton(
+                                              onPressed: () {
+                                                setState(() {
+                                                  widget.cart.data
+                                                          .products[index].qty =
+                                                      (int.tryParse(widget
+                                                                  .cart
+                                                                  .data
+                                                                  .products[
+                                                                      index]
+                                                                  .qty)! +
+                                                              1)
+                                                          .toString();
+                                                });
+                                              },
+                                              style: ElevatedButton.styleFrom(
+                                                shape: const CircleBorder(),
+                                                backgroundColor: background,
+                                                elevation: 0,
+                                                side: const BorderSide(
+                                                    color: gray9),
+                                              ),
+                                              child: const Icon(
+                                                Icons.add,
+                                                color: black,
+                                              ),
+                                            ),
+                                            ElevatedButton(
+                                              onPressed: () {
+                                                setState(() {
+                                                  widget.cart.data.products
+                                                      .removeAt(index);
+                                                  productNames.removeAt(index);
+                                                  productCost.removeAt(index);
+                                                  productImage.removeAt(index);
+                                                });
+                                              },
+                                              style: ElevatedButton.styleFrom(
+                                                shape: const CircleBorder(),
+                                                backgroundColor: cancel5,
+                                                elevation: 0,
+                                                side: const BorderSide(
+                                                    color: cancel1),
+                                              ),
+                                              child: const Icon(
+                                                Icons.delete_outline,
+                                                color: cancel1,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ],
                                     ),
                                   ],
                                 ),
-                              ],
-                            ),
-                          ),
-                        );
-                      })
+                              ),
+                            );
+                          })
                   : const CircularProgressIndicator(),
               SizedBox(
                 height: 4.h,
@@ -336,51 +357,60 @@ class _CartDetailsScreenState extends State<CartDetailsScreen> {
     );
   }
 
-  Future<void> fetchProducts() async {
-    APICalls apiCalls = APICalls(path: producesURL, body: {});
+ Future<void> fetchProducts() async {
+  APICalls apiCalls = APICalls(path: producesURL, body: {});
 
-    try {
-      var response = await apiCalls.getData();
-      print('Products response: $response'); // Logging the response
-      if (response != null) {
-        ProductRequests allProducts = ProductRequests.fromJSON(json: response);
+  try {
+    var response = await apiCalls.getData();
+    print('Products response: $response'); // Printing the response
 
-        for (int i = 0; i < widget.cart.data.products.length; i++) {
-          for (int j = 0; j < allProducts.data.length; j++) {
-            if (widget.cart.data.products[i].id == allProducts.data[j].id) {
-              productNames.add(allProducts.data[j].name);
-              if (allProducts.data[j].images.isNotEmpty) {
-                productImage.add(allProducts.data[j].images[0]);
-              } else {
-                productImage.add('');
-              }
-              if (double.parse(allProducts.data[j].discountedPrice) <
-                  double.parse(allProducts.data[j].price)) {
-                productCost.add(allProducts.data[j].discountedPrice);
-              } else {
-                productCost.add(allProducts.data[j].price);
-              }
-              break;
-            }
+    if (response != null) {
+      print('Response body: ${response['body']}'); // Printing the response body
+
+      var responseBody = response['body']; // Extracting the body from the response
+      if (responseBody != null) {
+        print('Response body data: ${responseBody['data']}'); // Printing the response body data
+        var productsData = responseBody['data']; // Extracting the product data
+        if (productsData != null) {
+          // Clear the lists before populating them with new data
+          productNames.clear();
+          productImage.clear();
+          productCost.clear();
+
+          // Iterating over the products and populating the lists
+          for (var product in productsData) {
+            productNames.add(product['name']);
+            productImage.add(product['images'][0]); // Assuming the first image is used
+            String price = product['price'].toString(); // Parsing as string
+            String discountedPrice = product['discountedPrice'].toString(); // Parsing as string
+            productCost.add((int.parse(discountedPrice) < int.parse(price)
+                    ? int.parse(discountedPrice)
+                    : int.parse(price))
+                .toString());
           }
-        }
-        print('Parsed product requests: $productNames, $productImage, $productCost'); // Logging parsed product requests
-      }
-    } catch (e) {
-      print('Exception while calling GET PRODUCTS API: $e');
-    }
-    if (mounted) {
-      setState(() {
-        productsFetched = true;
-      });
-    }
-  }
 
-  getAddresses() async {
+          print('Parsed product requests: $productNames, $productImage, $productCost');
+          // print('Number of products in the cart: ${widget.cart.data.products.length}');
+        }
+      }
+    }
+  } catch (e) {
+    print('Exception while calling GET PRODUCTS API: $e');
+  }
+  if (mounted) {
+    setState(() {
+      productsFetched = true;
+    });
+  }
+}
+
+
+
+  Future<void> getAddresses() async {
     APICalls apiCalls = APICalls(path: myaddressesURL, body: {});
     try {
       var response = await apiCalls.getData();
-      print('GET ADDRESSES : $response');
+      // print('GET ADDRESSES : $response');
       if (response != null) {
         addresses = GetAddressModel.fromJSON(json: response);
         if (addresses.data.isNotEmpty) {

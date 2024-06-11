@@ -26,15 +26,20 @@ class VehicleTypeRequest {
       print('No data available in VehicleTypeRequest');
     }
 
-    bool status = false;
-    String message = (json['body']['message'] ?? 'NULL').toString();
-    if (json.containsKey('status')) {
-      status = json['body']['status'].toString().toLowerCase() == "success" ||
-          json['status'].toString().toLowerCase() == "true";
-      if (json.containsKey('message')) {
-        message = json['message'] ?? 'NULL';
-      }
+   bool status = false;
+  String message = 'NULL';
+
+  if (json.containsKey('status')) {
+    status = json['status'].toString().toLowerCase() == "success" || json['status'].toString().toLowerCase() == "true";
+    if (json.containsKey('message')) {
+      message = json['message'];
     }
+  } else if (json.containsKey('body') && json['body'].containsKey('status')) {
+    status = json['body']['status'].toString().toLowerCase() == "success" || json['body']['status'].toString().toLowerCase() == "true";
+    if (json['body'].containsKey('message')) {
+      message = json['body']['message'];
+    }
+  }
 
     print('VehicleTypeRequest status: $status');
     print('VehicleTypeRequest message: $message');

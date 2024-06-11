@@ -193,9 +193,9 @@ class _StoreScreenState extends State<StoreScreen> {
                         style: TextStyle(fontSize: 16),
                         overflow: TextOverflow.ellipsis,
                       ),
-                      if (double.parse(prodRequests!.data[index].price) >
-                          double.parse(
-                              prodRequests?.data[index].discountedPrice ?? ''))
+                      if ((prodRequests!.data[index].price) >
+                          (
+                              prodRequests!.data[index].discountedPrice ))
                         Row(
                           children: [
                             Text(

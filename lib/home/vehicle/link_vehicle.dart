@@ -1,12 +1,9 @@
 import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'dart:io';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
-
 import '../../styles/styles.dart';
-
 
 class LinkVehicleScreen extends StatefulWidget {
   const LinkVehicleScreen({Key? key}) : super(key: key);
@@ -16,7 +13,6 @@ class LinkVehicleScreen extends StatefulWidget {
 }
 
 class _LinkVehicleScreenState extends State<LinkVehicleScreen> {
-
   Barcode? result;
   QRViewController? controller;
   final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
@@ -57,11 +53,8 @@ class _LinkVehicleScreenState extends State<LinkVehicleScreen> {
   }
 
   Widget _buildQrView(BuildContext context) {
-    // For this example we check how width or tall the device is and change the scanArea and overlay accordingly.
     var scanArea = MediaQuery.of(context).size.width - 80;
 
-    // To ensure the Scanner view is properly sizes after rotation
-    // we need to listen for Flutter SizeChanged notification and update controller
     return QRView(
       key: qrKey,
       onQRViewCreated: _onQRViewCreated,
@@ -76,6 +69,7 @@ class _LinkVehicleScreenState extends State<LinkVehicleScreen> {
   }
 
   void _onQRViewCreated(QRViewController controller) {
+  
     setState(() {
       this.controller = controller;
     });
@@ -83,14 +77,14 @@ class _LinkVehicleScreenState extends State<LinkVehicleScreen> {
       setState(() {
         result = scanData;
       });
-      if (result!.code!.startsWith('http://safewent.com/sos-call/')){
+      print('inside _onQRViewCreated ${result?.code}');
+    
+      if (/*result!.code!.startsWith('http://safewent.com/sos-call/')*/ result?.code != null){
         controller.stopCamera();
+        print('inside _onQRViewCreated123456 ${result?.code}');
+        print('Scanned QR Code: ${result!.code!.substring(29)}');
         Navigator.of(context).pop(result!.code!.substring(29));
-        // Navigator.push(context, MaterialPageRoute(builder: (context) => ScanDetailsScreen(qrcodeID: result!.code!.substring(29))));
       }
-      // log('====================');
-      // log(result!.code!);
-      // log('====================');
     });
   }
 

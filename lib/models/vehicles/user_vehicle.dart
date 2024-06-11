@@ -11,26 +11,29 @@ class UserVehicleRequest {
 
   factory UserVehicleRequest.fromJSON({required Map<String, dynamic> json}) {
     List<UserVehicle> products = [];
-    if (json.containsKey('data')) {
-      json['data'].forEach((prod) {
-        UserVehicle userVehicle = UserVehicle.fromJSON(json: prod);
-        print('User Vehicle: $userVehicle');
-        products.add(userVehicle);
-      });
+      if (json['body'].containsKey('data')) {
+      print('Data found in JSON');
+      products = List.from(json['body']['data'])
+          .map((e) => UserVehicle.fromJSON(json: e))
+          .toList();
+    } else {
+      print('No data key in JSON');
     }
-
-    return UserVehicleRequest(
-      status: json.containsKey('status')
-          ? json['status'].toString().toLowerCase() == "success" ||
-                  json['status'].toString().toLowerCase() == "true"
-              ? true
-              : false
-          : false,
+ 
+    var productRequests = UserVehicleRequest(
+      status: json.containsKey('status') ? json['status'] ?? false : false,
       message: json.containsKey('message') ? json['message'] ?? 'NULL' : 'NULL',
       data: products,
     );
+
+    print("Data: ${productRequests.data}");
+
+    print("ProductRequests model: $productRequests");
+
+    return productRequests;
   }
 }
+
 
 class UserVehicle {
   final String id;

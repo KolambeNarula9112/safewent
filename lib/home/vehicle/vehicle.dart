@@ -129,7 +129,10 @@ class _VehicleScreenState extends State<VehicleScreen> {
             ),
           ],
         ),
-        body: dataFetched && vehicleModelFetched
+        body: dataFetched &&
+                vehicleModelFetched &&
+                vehicleBrandFetched &&
+                vehicleTypeFetched
             ? userVehicleRequest.data.isEmpty
                 ? Center(
                     child: SvgPicture.asset(
@@ -143,6 +146,14 @@ class _VehicleScreenState extends State<VehicleScreen> {
                     padding:
                         EdgeInsets.only(left: 5.w, right: 5.w, bottom: 10.h),
                     itemBuilder: (context, index) {
+                      print(
+                          'Vehicle Model ID: ${userVehicleRequest.data[index].vehicleModelId}');
+                      print(
+                          'Registration Number: ${userVehicleRequest.data[index].registrationNumber}');
+                      debugPrint(
+                          'Vehicle Model ID: ${userVehicleRequest.data[index].vehicleModelId}');
+                      debugPrint(
+                          'Registration Number: ${userVehicleRequest.data[index].registrationNumber}');
                       return Container(
                         padding: EdgeInsets.symmetric(vertical: 2.h),
                         decoration: const BoxDecoration(
@@ -205,13 +216,16 @@ class _VehicleScreenState extends State<VehicleScreen> {
                                 } else if (i == 1) {
                                   //link qr
                                   await Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                              builder: (context) =>
-                                                  const LinkVehicleScreen()))
-                                      .then((qrcode) async {
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          const LinkVehicleScreen(),
+                                    ),
+                                  ).then((qrcode) async {
+                                  
                                     if (qrcode != null) {
-                                      // log('vehicle index: $index');
+                                      print('vehicle index: $index');
+                                       print('Scanned QR code: $qrcode');
                                       await linkVehicle(
                                         id: userVehicleRequest.data[index].id,
                                         name: getVehicleModelName(
@@ -310,7 +324,9 @@ class _VehicleScreenState extends State<VehicleScreen> {
       if (response != null) {
         // log('+++++');
         // print(response);
+        print('User Vehicles API response: $response');
         userVehicleRequest = UserVehicleRequest.fromJSON(json: response);
+        print('User Vehicle data: ${userVehicleRequest.data}');
       }
     } catch (e) {
       print('Exception while calling GET USER VEHICLE API: $e');
@@ -328,8 +344,9 @@ class _VehicleScreenState extends State<VehicleScreen> {
     try {
       var response = await apiCalls.getData();
       if (response != null) {
-        // print(response);
+        print("Vehicle Type API response: $response");
         vehicleTypeRequest = VehicleTypeRequest.fromJSON(json: response);
+        print("Vehicle Types: ${vehicleTypeRequest.data}");
       }
     } catch (e) {
       print('Exception while calling GET VEHICLE TYPE API: $e');
@@ -360,7 +377,8 @@ class _VehicleScreenState extends State<VehicleScreen> {
               VehicleBrandRequest.fromJSON(json: responseBody);
           debugPrint("vehiclebrand: $responseBody");
         } else {
-          debugPrint('Failed to fetch vehicle brand data, status code: $statusCode');
+          debugPrint(
+              'Failed to fetch vehicle brand data, status code: $statusCode');
         }
       }
     } catch (e) {
@@ -382,8 +400,9 @@ class _VehicleScreenState extends State<VehicleScreen> {
       // print('token ${MyApp.token}');
       // print('getBloodRequestsResponse:  $response');
       if (response != null) {
-        // print(response);
+        print("Vehicle Model API response: $response");
         vehicleModelRequest = VehicleModelRequest.fromJSON(json: response);
+        print("Vehicle Models: ${vehicleModelRequest.data}");
         // print('blood requests ${bloodRequests.data.length}');
         // print(bloodRequests.status);
         // print(vehicleModelRequest.data[0].name);
@@ -423,45 +442,47 @@ class _VehicleScreenState extends State<VehicleScreen> {
   }
 
   Future<bool> linkVehicle({
-    required String id,
-    required String name,
-    required String vehicleTypeId,
-    required String vehicleBrandId,
-    required String vehicleModelId,
-    required String registrationNumber,
-    required String qrcodeId,
-    required String trackerId,
-  }) async {
-    APICalls apiCalls = APICalls(path: userVehicleURL, body: {
-      "_id": id,
-      "name": name,
-      "vehicleTypeId": vehicleTypeId,
-      "vehicleBrandId": vehicleBrandId,
-      "vehicleModelId": vehicleModelId,
-      "registrationNumber": registrationNumber,
-      "qrcodeId": qrcodeId,
-      "trackerId": trackerId,
-    });
-    bool vehicleLinked = false;
-    String status = '';
-    String message = '';
+  required String id,
+  required String name,
+  required String vehicleTypeId,
+  required String vehicleBrandId,
+  required String vehicleModelId,
+  required String registrationNumber,
+  required String qrcodeId,
+  required String trackerId,
+}) async {
+  log('Linking vehicle with ID: $id');
+  log('QR Code ID: $qrcodeId');
+  APICalls apiCalls = APICalls(path: userVehicleURL, body: {
+    "_id": id,
+    "name": name,
+    "vehicleTypeId": vehicleTypeId,
+    "vehicleBrandId": vehicleBrandId,
+    "vehicleModelId": vehicleModelId,
+    "registrationNumber": registrationNumber,
+    "qrcodeId": qrcodeId,
+    "trackerId": trackerId,
+  });
 
-    await apiCalls.putData()?.then((response) {
-      if (response != null && response.containsKey('status')) {
-        // print("==========");
-        // print(response);
-        vehicleLinked = response['status'].toLowerCase() == 'success';
-        status = response['status'];
-        if (status.toLowerCase() == 'failed') {
-          message = response['message'];
-        }
+  bool vehicleLinked = false;
+  String status = '';
+  String message = '';
+
+  await apiCalls.putData()?.then((response) {
+    log('API Response: $response');
+    if (response != null && response.containsKey('status')) {
+      vehicleLinked = response['status'].toLowerCase() == 'success';
+      status = response['status'];
+      if (status.toLowerCase() == 'failed') {
+        message = response['message'];
       }
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(vehicleLinked ? 'Vehicle Linked' : '$status : $message'),
-        backgroundColor: vehicleLinked ? success1 : cancel1,
-      ));
-    });
+    }
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(vehicleLinked ? 'Vehicle Linked' : '$status : $message'),
+      backgroundColor: vehicleLinked ? success1 : cancel1,
+    ));
+  });
 
-    return vehicleLinked;
-  }
+  return vehicleLinked;
+}
 }

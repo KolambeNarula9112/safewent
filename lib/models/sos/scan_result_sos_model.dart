@@ -18,19 +18,19 @@ class ScanResultSOSModel {
 
     if (json.containsKey('body') && json['body'] != null) {
       if (json['body'].containsKey('data') && json['body']['data'] != null) {
-        print("Data found");
+        print("Data found in scan result");
         if (json['body']['data'].containsKey('vehical') &&
             json['body']['data']['vehical'] != null) {
           print("Vehicle details found");
           vehicleDetailsModel = VehicleDetailsModel.fromJSON(
               json: json['body']['data']['vehical']);
         } else {
-          print("No vehicle details found");
+          print("No vehicle details found in scan result");
         }
 
         if (json['body']['data'].containsKey('user') &&
             json['body']['data']['user'] != null) {
-          print("User details found");
+          print("User details found in scan result ");
           userDetailsModel =
               UserDetailsModel.fromJSON(json: json['body']['data']['user']);
         } else {
@@ -77,7 +77,7 @@ class VehicleDetailsModel {
   });
 
   factory VehicleDetailsModel.fromJSON({required Map<String, dynamic> json}) {
-    print("Vehicle JSON Data: $json");
+    print("Vehicle JSON Data in scan rrsult: $json");
 
     return VehicleDetailsModel(
       id: json['_id'] ?? 'NULL',

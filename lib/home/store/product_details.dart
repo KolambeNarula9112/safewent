@@ -73,15 +73,22 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 Constants.itemsInCart.toString(),
                 style: TextStyle(color: white),
               ),
-              child: IconButton(
+            child: IconButton(
                 onPressed: () async {
                   await getCart().then((cart) {
                     Constants.itemsInCart = cart.data.products.length;
                     Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) =>
-                                CartDetailsScreen(cart: cart)));
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => CartDetailsScreen(cart: cart),
+                      ),
+                    ).then((updatedCart) {
+                      if (updatedCart != null) {
+                        setState(() {
+                          this.updatedCart = updatedCart;
+                        });
+                      }
+                    });
                   });
                 },
                 icon: const Icon(Icons.shopping_cart, color: black, size: 20),
@@ -125,8 +132,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   Text(widget.product.name, style: largeTextBold),
                   Row(
                     children: [
-                      if (double.parse(widget.product.price) >
-                          double.parse(widget.product.discountedPrice))
+                      if ((widget.product.price) >
+                          (widget.product.discountedPrice))
                         Row(
                           children: [
                             Text('₹ ${widget.product.price}',

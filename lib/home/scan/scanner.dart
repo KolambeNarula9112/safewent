@@ -1,13 +1,10 @@
 import 'dart:developer';
 import 'dart:io';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
 import 'package:softwent/home/scan/scan_details.dart';
 
-import '../../api/api_calls.dart';
-import '../../models/sos/scan_result_sos_model.dart';
 
 class QRViewExample extends StatefulWidget {
   const QRViewExample({Key? key}) : super(key: key);
@@ -92,9 +89,10 @@ class _QRViewExampleState extends State<QRViewExample> {
       setState(() {
         result = scanData;
       });
-      if (result!.code!.startsWith('http://safewent.com/sos-call/') &&
-          !pushed) {
-        // controller.stopCamera();
+      if (result?.code != null) {
+         controller.stopCamera();
+          print('inside _onQRViewCreated123456 ${result?.code}');
+        print('Scanned QR Code: ${result!.code}');
         pushed = true;
         Navigator.push(
             context,
