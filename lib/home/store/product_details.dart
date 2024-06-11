@@ -80,7 +80,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => CartDetailsScreen(cart: cart),
+                        builder: (context) => CartDetailsScreen(cart: updatedCart),
                       ),
                     ).then((updatedCart) {
                       if (updatedCart != null) {
@@ -283,6 +283,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 FloatingActionButton.extended(
+                  heroTag: null,
                   backgroundColor: primary7,
                   elevation: 0,
                   onPressed: () async {
