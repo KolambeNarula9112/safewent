@@ -94,7 +94,7 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
                       style: smallTextSemiBold,
                     ),
                     subtitle: Text(
-                      scanResult!.user.phone,
+                       '${'***'.padLeft(scanResult!.user.phone.length - 4, '*')}${scanResult!.user.phone.substring(scanResult!.user.phone.length - 4)}',
                       style: extraSmallTextSemiBold.copyWith(color: gray3),
                     ),
                     trailing: Row(
