@@ -352,70 +352,78 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         });
   }
 
-  Future<bool> checkUpdateProfile() async {
-    if (name.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Name not added!')),
-      );
-      return false;
-    } else if (email.text.isEmpty ||
-        !email.text.contains('@') ||
-        !email.text.contains('.') ||
-        email.text.length < 8) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invalid Email!')),
-      );
-      return false;
-    } else if (bloodGroup == 'Select Blood Group') {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Blood Group not selected!')),
-      );
-      return false;
-    }
-
-    return await updateProfile();
+ 
+// Function to check if profile update is valid
+Future<bool> checkUpdateProfile() async {
+  if (name.text.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Name not added!')),
+    );
+    return false;
+  } else if (email.text.isEmpty ||
+      !email.text.contains('@') ||
+      !email.text.contains('.') ||
+      email.text.length < 8) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Invalid Email!')),
+    );
+    return false;
+  } else if (bloodGroup == 'Select Blood Group') {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Blood Group not selected!')),
+    );
+    return false;
   }
 
-  Future<bool> updateProfile() async {
-    APICalls apiCalls = APICalls(path: updateProfileURL, body: {
-      'name': name.text,
-      'email': email.text,
-      'bloodGroup': bloodGroup,
-    });
-    try {
-      Map<String, dynamic>? response;
-      if (img != null) {
-        response = await apiCalls.postReqFormData(
-          withFiles: img != null,
-          files: {'profilePhoto': img!.path},
-        );
-      } else {
-        response = await apiCalls.postReqFormData(
-          withFiles: img != null,
-        );
-      }
-
-      var editProfileModel = EditProfileModel.fromJSON(json: response!);
-      if (editProfileModel.status){
-        Constants.nameVal = editProfileModel.name;
-        Constants.profilePicVal = editProfileModel.profilePicture;
-        Constants.bloodGroupVal = editProfileModel.bloodGroup;
-        Constants.emailVal = editProfileModel.email;
-
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-
-        prefs.setString(Constants.name, Constants.nameVal);
-        prefs.setString(Constants.email, Constants.emailVal);
-        prefs.setString(Constants.bloodGroup, Constants.bloodGroupVal);
-        prefs.setString(Constants.profilePic, Constants.profilePicVal);
-      }
-      print(response);
-      widget.updated();
-
-      return editProfileModel.status;
-    } catch (e) {
-      debugPrint('Exception while calling GENERATE OTP API: $e');
-      return false;
-    }
-  }
+  return await updateProfile();
 }
+
+// Function to update profile
+Future<bool> updateProfile() async {
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+
+  // Get the existing profile picture URL if no new image is selected
+  String existingProfilePic = prefs.getString(Constants.profilePic) ?? '';
+  
+  APICalls apiCalls = APICalls(path: updateProfileURL, body: {
+    'name': name.text,
+    'email': email.text,
+    'bloodGroup': bloodGroup,
+    'profilePicture': img != null ? '' : existingProfilePic, // Pass existing profile picture if no new image
+  });
+
+  try {
+    Map<String, dynamic>? response;
+    if (img != null) {
+      response = await apiCalls.postReqFormData(
+        withFiles: true,
+        files: {'profilePhoto': img!.path},
+      );
+    } else {
+      response = await apiCalls.postReqFormData(
+        withFiles: false,
+      );
+    }
+
+    var editProfileModel = EditProfileModel.fromJSON(json: response!);
+    if (editProfileModel.status){
+      Constants.nameVal = editProfileModel.name;
+      Constants.profilePicVal = img != null ? editProfileModel.profilePicture : existingProfilePic;
+      Constants.bloodGroupVal = editProfileModel.bloodGroup;
+      Constants.emailVal = editProfileModel.email;
+
+      prefs.setString(Constants.name, Constants.nameVal);
+      prefs.setString(Constants.email, Constants.emailVal);
+      prefs.setString(Constants.bloodGroup, Constants.bloodGroupVal);
+      prefs.setString(Constants.profilePic, Constants.profilePicVal);
+    }
+
+    print(response);
+    widget.updated();
+
+    return editProfileModel.status;
+  } catch (e) {
+    debugPrint('Exception while updating profile: $e');
+    return false;
+  }
+}}
