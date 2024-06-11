@@ -23,7 +23,7 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-   bool _switchValue = false;
+  bool _switchValue = false;
   Future<void> deleteAccount() async {
     APICalls apiCalls = APICalls(
         // path: '$sosContactsURL/${Constants.userID}',
@@ -210,39 +210,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 thickness: 1,
               ),
               ListTile(
-  leading: Container(
-    height: 12.w,
-    width: 12.w,
-    margin: EdgeInsets.only(right: 2.w, bottom: 2.w, top: 2.w),
-    decoration: BoxDecoration(
-      color: primary9,
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: const Icon(
-      Icons.wallet,
-      color: primary1,
-    ),
-  ),
-  title: const Text(
-    'Switch',
-    style: normalTextSemiBold,
-  ),
-  trailing: Switch(
-    value: _switchValue,
-    onChanged: (bool newValue) {
-      setState(() {
-        _switchValue = newValue;
-      });
-    },
-    activeColor: primary1,
-  ),
-  onTap: () {
-    Navigator.push(
-        context,
-        MaterialPageRoute(
-            builder: (context) => const MyOrdersScreen()));
-  },
-),
+                leading: Container(
+                  height: 12.w,
+                  width: 12.w,
+                  margin: EdgeInsets.only(right: 2.w, bottom: 2.w, top: 2.w),
+                  decoration: BoxDecoration(
+                    color: primary9,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.wallet,
+                    color: primary1,
+                  ),
+                ),
+                title: const Text(
+                  'Switch',
+                  style: normalTextSemiBold,
+                ),
+                trailing: Switch(
+                  value: _switchValue,
+                  onChanged: (bool newValue) {
+                    setState(() {
+                      _switchValue = newValue;
+                    });
+                  },
+                  activeColor: primary1,
+                ),
+                // onTap: () {
+                //   Navigator.push(
+                //       context,
+                //       MaterialPageRoute(
+                //           builder: (context) => const MyOrdersScreen()));
+                // },
+              ),
 
               const Divider(
                 thickness: 1,

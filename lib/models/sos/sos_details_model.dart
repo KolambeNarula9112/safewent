@@ -13,8 +13,8 @@ class SOSDetailsModel {
 
   factory SOSDetailsModel.fromJSON({required Map<String, dynamic> json}) {
     return SOSDetailsModel(
-      status: json.containsKey('status') ? json['status'] ?? 'NULL' : 'NULL',
-      message: json.containsKey('message') ? json['message'] ?? 'NULL' : 'NULL',
+    status: json['status'] ?? false, // Convert 'status' to a bool
+    message: json['message'] ?? '', // Convert 'message' to a String
       data: json.containsKey('data')
           ? json['data'] != null
               ? SOSData.fromJSON(json: json['data'])
