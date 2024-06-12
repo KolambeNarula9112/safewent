@@ -8,18 +8,35 @@ class SOSDetailsModel {
   final String message;
   final SOSData data;
 
-  const SOSDetailsModel(
-      {required this.status, required this.message, required this.data});
+  const SOSDetailsModel({
+    required this.status,
+    required this.message,
+    required this.data,
+  });
 
   factory SOSDetailsModel.fromJSON({required Map<String, dynamic> json}) {
+    print('Parsing SOSDetailsModel...');
+    print('JSON in sos: $json');
+
+    bool status = json['body']['status'] ?? false;
+    String message = json['body']['message'] ?? 'NULL';
+    SOSData data;
+
+    print('Status: $status');
+    print('Message: $message');
+
+    if (json['body']['data'] != null) {
+      data = SOSData.fromJSON(json: json['body']['data']);
+      print('Data: $data');
+    } else {
+      data = SOSData.fromJSON(json: {});
+      print('Data: $data');
+    }
+
     return SOSDetailsModel(
-    status: json['status'] ?? false, // Convert 'status' to a bool
-    message: json['message'] ?? '', // Convert 'message' to a String
-      data: json.containsKey('data')
-          ? json['data'] != null
-              ? SOSData.fromJSON(json: json['data'])
-              : SOSData.fromJSON(json: {})
-          : SOSData.fromJSON(json: {}),
+      status: status,
+      message: message,
+      data: data,
     );
   }
 }
@@ -44,6 +61,9 @@ class SOSData {
   });
 
   factory SOSData.fromJSON({required Map<String, dynamic> json}) {
+    print('Parsing SOSData...');
+    print('JSON in sos: $json');
+
     List<SOSContact> cts = <SOSContact>[];
 
     if (json['contacts'] is String && json['contacts'] != "[]") {
@@ -61,6 +81,8 @@ class SOSData {
         ));
       }
     }
+
+    print('Contacts: $cts');
 
     return SOSData(
       id: json.containsKey('_id') ? json['_id'] ?? '' : '',

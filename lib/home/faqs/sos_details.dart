@@ -292,12 +292,12 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
         context: context,
         builder: (context) {
           return AlertDialog(
-            title: Text('Add New SOS Contact'),
+            title: const Text('Add New SOS Contact'),
             content: IntrinsicHeight(
               child: Column(
                 children: [
                   Container(
-                    padding: EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: background,
                       border: Border.all(color: gray9, width: 1),
@@ -313,11 +313,11 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
                           counterText: ''),
                     ),
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 10,
                   ),
                   Container(
-                    padding: EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: background,
                       border: Border.all(color: gray9, width: 1),
@@ -333,12 +333,12 @@ class _SOSDetailsScreenState extends State<SOSDetailsScreen> {
                           counterText: ''),
                     ),
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 10,
                   ),
                   Text(
                     contactErr,
-                    style: TextStyle(color: Colors.red),
+                    style: const TextStyle(color: Colors.red),
                   ),
                   ElevatedButton(
                     onPressed: () async {
