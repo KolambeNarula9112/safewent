@@ -5,9 +5,11 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:provider/provider.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:softwent/auth/login.dart';
+import 'package:softwent/home/profile/changenotifier.dart';
 import 'package:softwent/styles/styles.dart';
 
 import 'auth/get_started.dart';
@@ -32,8 +34,12 @@ Future<void> main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   // Set the background messaging handler early on, as a named top-level function
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-
-  runApp(new MyApp());
+ runApp(
+    ChangeNotifierProvider(
+      create: (context) => ContactVisibilityProvider(),
+      child: MyApp(),
+    ),);
+  // runApp(new MyApp());
 }
 
 class MyApp extends StatelessWidget {

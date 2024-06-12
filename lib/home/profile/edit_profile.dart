@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lottie/lottie.dart';
+import 'package:provider/provider.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:io';
@@ -14,6 +15,7 @@ import '../../constants/constants.dart';
 import '../../main.dart';
 import '../../models/profile/edit_profile_model.dart';
 import '../../styles/styles.dart';
+import 'changenotifier.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({Key? key, required this.updated}) : super(key: key);
@@ -220,30 +222,31 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 width: 90.w,
                 height: 7.h,
                 padding: EdgeInsets.all(1.h),
-                decoration: BoxDecoration(
-                  color: background,
-                  border: Border.all(color: gray9, width: 1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
+                // decoration: BoxDecoration(
+                //   color: background,
+                //   border: Border.all(color: gray9, width: 1),
+                //   borderRadius: BorderRadius.circular(10),
+                // ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Show Emergency Contacts', // Add a label if needed
-                      style: smallTextRegular.copyWith(
+                      'Show Contacts', // Add a label if needed
+                      style: normalTextMedium.copyWith(
                           color: gray3,
                           fontWeight: FontWeight
                               .w500), // Adjust the font size as needed
                     ),
                     Switch(
-                      value: isSwitched,
+                      value: Provider.of<ContactVisibilityProvider>(context)
+                          .showContacts,
                       onChanged: (value) {
-                        setState(() {
-                          isSwitched = value;
-                        });
+                        Provider.of<ContactVisibilityProvider>(context,
+                                listen: false)
+                            .toggleShowContacts(value);
                       },
                       activeColor: Colors.white,
-                      activeTrackColor: primary1,
+                      activeTrackColor: Colors.green,
                     ),
                   ],
                 ),

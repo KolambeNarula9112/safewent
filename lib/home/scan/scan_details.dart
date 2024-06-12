@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:softwent/api/api_calls.dart';
 import 'package:softwent/api/api_urls.dart';
@@ -9,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../constants/constants.dart';
 import '../../models/sos/scan_result_sos_model.dart';
 import '../../styles/styles.dart';
+import '../profile/changenotifier.dart';
 class ScanDetailsScreen extends StatefulWidget {
   ScanDetailsScreen({Key? key, required this.qrcodeID}) : super(key: key);
 
@@ -34,6 +36,7 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+     bool showContacts = Provider.of<ContactVisibilityProvider>(context).showContacts;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: white,
@@ -73,6 +76,7 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
                   SizedBox(
                     height: 2.h,
                   ),
+                     if (showContacts)
                   const Text(
                     'This Vehicle belongs to',
                     style: heading3,
@@ -80,6 +84,7 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
                   SizedBox(
                     height: 2.h,
                   ),
+                   if (showContacts)
                   ListTile(
                     tileColor: white,
                     shape: RoundedRectangleBorder(
