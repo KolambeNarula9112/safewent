@@ -26,12 +26,13 @@ class EditProfileScreen extends StatefulWidget {
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final ImagePicker _imagePicker = ImagePicker();
+  bool isSwitched = false;
 
   XFile? img;
 
   String bloodGroup = Constants.bloodGroupVal != 'NULL'
       ? Constants.bloodGroupVal
-      : 'Select Blood Group';//Constants.bloodGroupVal;
+      : 'Select Blood Group'; //Constants.bloodGroupVal;
   final TextEditingController name =
       TextEditingController(text: Constants.nameVal);
   final TextEditingController email =
@@ -79,33 +80,29 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               GestureDetector(
                 onTap: pickImage,
                 child: Container(
-                  height: 15.h,
-                  width: 15.h,
-                  margin: EdgeInsets.symmetric(vertical: 1.h),
-                  clipBehavior: Clip.hardEdge,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: gray9, width: 1),
-                    color: background,
-                    shape: BoxShape.circle,
-                  ),
-                  child: img == null
-                      ?
-                  Image.network(
-                    Constants.baseMediaURL + Constants.profilePicVal,
-                    errorBuilder: (context, object, stacktrace){
-                      return Icon(
-                        Icons.cloud_upload_outlined,
-                        size: 5.h,
-                      );
-                    },
-                  )
-                      :
-                  Image.file(
-                    File(img!.path),
-                    fit: BoxFit.cover,
-                  )
-
-                ),
+                    height: 15.h,
+                    width: 15.h,
+                    margin: EdgeInsets.symmetric(vertical: 1.h),
+                    clipBehavior: Clip.hardEdge,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: gray9, width: 1),
+                      color: background,
+                      shape: BoxShape.circle,
+                    ),
+                    child: img == null
+                        ? Image.network(
+                            Constants.baseMediaURL + Constants.profilePicVal,
+                            errorBuilder: (context, object, stacktrace) {
+                              return Icon(
+                                Icons.cloud_upload_outlined,
+                                size: 5.h,
+                              );
+                            },
+                          )
+                        : Image.file(
+                            File(img!.path),
+                            fit: BoxFit.cover,
+                          )),
               ),
               Text("Upload Profile Photo",
                   style: smallTextSemiBold.copyWith(color: grayt)),
@@ -219,6 +216,38 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                 ),
               ),
+              Container(
+                width: 90.w,
+                height: 7.h,
+                padding: EdgeInsets.all(1.h),
+                decoration: BoxDecoration(
+                  color: background,
+                  border: Border.all(color: gray9, width: 1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Show Emergency Contacts', // Add a label if needed
+                      style: smallTextRegular.copyWith(
+                          color: gray3,
+                          fontWeight: FontWeight
+                              .w500), // Adjust the font size as needed
+                    ),
+                    Switch(
+                      value: isSwitched,
+                      onChanged: (value) {
+                        setState(() {
+                          isSwitched = value;
+                        });
+                      },
+                      activeColor: Colors.white,
+                      activeTrackColor: primary1,
+                    ),
+                  ],
+                ),
+              )
             ],
           ),
         ),
@@ -232,8 +261,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             if (profileUpdated) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text(
-                      'Profile Updated Successfully.'),
+                  content: Text('Profile Updated Successfully.'),
                   backgroundColor: success1,
                 ),
               );
@@ -248,8 +276,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             } else {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                    content: Text(
-                        'Something Went Wrong, Profile was not updated!'),
+                  content:
+                      Text('Something Went Wrong, Profile was not updated!'),
                   backgroundColor: cancel1,
                 ),
               );
@@ -352,78 +380,81 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         });
   }
 
- 
 // Function to check if profile update is valid
-Future<bool> checkUpdateProfile() async {
-  if (name.text.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Name not added!')),
-    );
-    return false;
-  } else if (email.text.isEmpty ||
-      !email.text.contains('@') ||
-      !email.text.contains('.') ||
-      email.text.length < 8) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Invalid Email!')),
-    );
-    return false;
-  } else if (bloodGroup == 'Select Blood Group') {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Blood Group not selected!')),
-    );
-    return false;
-  }
+  Future<bool> checkUpdateProfile() async {
+    if (name.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Name not added!')),
+      );
+      return false;
+    } else if (email.text.isEmpty ||
+        !email.text.contains('@') ||
+        !email.text.contains('.') ||
+        email.text.length < 8) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Invalid Email!')),
+      );
+      return false;
+    } else if (bloodGroup == 'Select Blood Group') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Blood Group not selected!')),
+      );
+      return false;
+    }
 
-  return await updateProfile();
-}
+    return await updateProfile();
+  }
 
 // Function to update profile
-Future<bool> updateProfile() async {
-  SharedPreferences prefs = await SharedPreferences.getInstance();
+  Future<bool> updateProfile() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
 
-  // Get the existing profile picture URL if no new image is selected
-  String existingProfilePic = prefs.getString(Constants.profilePic) ?? '';
-  
-  APICalls apiCalls = APICalls(path: updateProfileURL, body: {
-    'name': name.text,
-    'email': email.text,
-    'bloodGroup': bloodGroup,
-    'profilePicture': img != null ? '' : existingProfilePic, // Pass existing profile picture if no new image
-  });
+    // Get the existing profile picture URL if no new image is selected
+    String existingProfilePic = prefs.getString(Constants.profilePic) ?? '';
 
-  try {
-    Map<String, dynamic>? response;
-    if (img != null) {
-      response = await apiCalls.postReqFormData(
-        withFiles: true,
-        files: {'profilePhoto': img!.path},
-      );
-    } else {
-      response = await apiCalls.postReqFormData(
-        withFiles: false,
-      );
+    APICalls apiCalls = APICalls(path: updateProfileURL, body: {
+      'name': name.text,
+      'email': email.text,
+      'bloodGroup': bloodGroup,
+      'profilePicture': img != null
+          ? ''
+          : existingProfilePic, // Pass existing profile picture if no new image
+    });
+
+    try {
+      Map<String, dynamic>? response;
+      if (img != null) {
+        response = await apiCalls.postReqFormData(
+          withFiles: true,
+          files: {'profilePhoto': img!.path},
+        );
+      } else {
+        response = await apiCalls.postReqFormData(
+          withFiles: false,
+        );
+      }
+
+      var editProfileModel = EditProfileModel.fromJSON(json: response!);
+      if (editProfileModel.status) {
+        Constants.nameVal = editProfileModel.name;
+        Constants.profilePicVal =
+            img != null ? editProfileModel.profilePicture : existingProfilePic;
+        Constants.bloodGroupVal = editProfileModel.bloodGroup;
+        Constants.emailVal = editProfileModel.email;
+
+        prefs.setString(Constants.name, Constants.nameVal);
+        prefs.setString(Constants.email, Constants.emailVal);
+        prefs.setString(Constants.bloodGroup, Constants.bloodGroupVal);
+        prefs.setString(Constants.profilePic, Constants.profilePicVal);
+      }
+
+      print(response);
+      widget.updated();
+
+      return editProfileModel.status;
+    } catch (e) {
+      debugPrint('Exception while updating profile: $e');
+      return false;
     }
-
-    var editProfileModel = EditProfileModel.fromJSON(json: response!);
-    if (editProfileModel.status){
-      Constants.nameVal = editProfileModel.name;
-      Constants.profilePicVal = img != null ? editProfileModel.profilePicture : existingProfilePic;
-      Constants.bloodGroupVal = editProfileModel.bloodGroup;
-      Constants.emailVal = editProfileModel.email;
-
-      prefs.setString(Constants.name, Constants.nameVal);
-      prefs.setString(Constants.email, Constants.emailVal);
-      prefs.setString(Constants.bloodGroup, Constants.bloodGroupVal);
-      prefs.setString(Constants.profilePic, Constants.profilePicVal);
-    }
-
-    print(response);
-    widget.updated();
-
-    return editProfileModel.status;
-  } catch (e) {
-    debugPrint('Exception while updating profile: $e');
-    return false;
   }
-}}
+}
