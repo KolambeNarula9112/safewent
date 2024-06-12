@@ -1,4 +1,4 @@
-class GetAddressModel{
+class GetAddressModel {
   final String status;
   final String message;
   final List<GetAddressData> data;
@@ -9,26 +9,32 @@ class GetAddressModel{
     required this.data,
   });
 
-  factory GetAddressModel.fromJSON({required Map<String,dynamic> json}){
-
+  factory GetAddressModel.fromJSON({required Map<String, dynamic> json}) {
     List<GetAddressData> addressData = [];
 
-    if (json.containsKey('data')){
-      if (json['data'].isNotEmpty){
-        for (var addressdata in json['data']) {
-          addressData.add(GetAddressData.fromJSON(json: addressdata));
-        }
-      }
+    if (json['body'].containsKey('data')) {
+      print('Data found in JSON in address');
+      addressData = List.from(json['body']['data'])
+          .map((e) => GetAddressData.fromJSON(json: e))
+          .toList();
+    } else {
+      print('No data key in JSON in address');
     }
-    return GetAddressModel(
-      status: json.containsKey('status') ? json['status']??'NULL' :'NULL',
-      message: json.containsKey('message') ? json['message']??'NULL' : 'NULL',
+
+    var getAddressmodel = GetAddressModel(
+      status: json.containsKey('status') ? json['status'] ?? 'false' : 'false',
+      message: json.containsKey('message') ? json['message'] ?? 'NULL' : 'NULL',
       data: addressData,
     );
+    print("Data: ${getAddressmodel.data}");
+
+    print("ProductRequests model: $getAddressmodel");
+
+    return getAddressmodel;
   }
 }
 
-class GetAddressData{
+class GetAddressData {
   final String id;
   final String userid;
   final String addressType;
@@ -59,47 +65,25 @@ class GetAddressData{
     required this.streetAdd,
   });
 
-  factory GetAddressData.fromJSON({required Map<String,dynamic> json}){
+  factory GetAddressData.fromJSON({required Map<String, dynamic> json}) {
     return GetAddressData(
-      id : json.containsKey('_id')
-          ?json['_id']??'NULL'
-          :'NULL',
-      userid : json.containsKey('userid')
-          ?json['userid']??'NULL'
-          :'NULL',
-      addressType : json.containsKey('addressType')
-          ?json['addressType']??'NULL'
-          :'NULL',
-      createdBy : json.containsKey('createdBy')
-          ?json['createdBy']??'NULL'
-          :'NULL',
-      createdAt : json.containsKey('createdAt')
-          ? DateTime.tryParse(json['createdAt']) ??DateTime(0)
+      id: json.containsKey('_id') ? json['_id'] ?? 'NULL' : 'NULL',
+      userid: json.containsKey('userid') ? json['userid'] ?? 'NULL' : 'NULL',
+      addressType: json.containsKey('addressType') ? json['addressType'] ?? 'NULL' : 'NULL',
+      createdBy: json.containsKey('createdBy') ? json['createdBy'] ?? 'NULL' : 'NULL',
+      createdAt: json.containsKey('createdAt')
+          ? DateTime.tryParse(json['createdAt']) ?? DateTime(0)
           : DateTime(0),
-      updatedAt : json.containsKey('updatedAt')
-          ? DateTime.tryParse(json['updatedAt']) ??DateTime(0)
+      updatedAt: json.containsKey('updatedAt')
+          ? DateTime.tryParse(json['updatedAt']) ?? DateTime(0)
           : DateTime(0),
-      v : json.containsKey('__v')
-          ?json['v']??0
-          :0,
-      addressName : json.containsKey('addressName')
-          ?json['addressName']??'NULL'
-          :'NULL',
-      city : json.containsKey('city')
-          ?json['city']??'NULL'
-          :'NULL',
-      mobilenumber : json.containsKey('mobilenumber')
-          ?json['mobilenumber']??'NULL'
-          :'NULL',
-      pincode : json.containsKey('pincode')
-          ?json['pincode']??'NULL'
-          :'NULL',
-      state : json.containsKey('state')
-          ?json['state']??'NULL'
-          :'NULL',
-      streetAdd : json.containsKey('streetAdd')
-          ?json['streetAdd']??'NULL'
-          :'NULL',
+      v: json.containsKey('__v') ? json['__v'] ?? 0 : 0,
+      addressName: json.containsKey('addressName') ? json['addressName'] ?? 'NULL' : 'NULL',
+      city: json.containsKey('city') ? json['city'] ?? 'NULL' : 'NULL',
+      mobilenumber: json.containsKey('mobilenumber') ? json['mobilenumber'] ?? 'NULL' : 'NULL',
+      pincode: json.containsKey('pincode') ? json['pincode'] ?? 'NULL' : 'NULL',
+      state: json.containsKey('state') ? json['state'] ?? 'NULL' : 'NULL',
+      streetAdd: json.containsKey('streetAdd') ? json['streetAdd'] ?? 'NULL' : 'NULL',
     );
   }
 }

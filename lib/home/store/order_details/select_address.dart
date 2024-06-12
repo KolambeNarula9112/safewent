@@ -6,7 +6,6 @@ import 'package:softwent/models/store/get_address_model.dart';
 import '../../../api/api_calls.dart';
 import '../../../api/api_urls.dart';
 import '../../../styles/styles.dart';
-
 class SelectAddressScreen extends StatefulWidget {
   SelectAddressScreen({Key? key, required this.addresses}) : super(key: key);
   GetAddressModel addresses;
@@ -16,11 +15,17 @@ class SelectAddressScreen extends StatefulWidget {
 }
 
 class _SelectAddressScreenState extends State<SelectAddressScreen> {
-  int seletedAddressIndex = 0;
+  int seletedAddressIndex = -1; // Initialize with an invalid index
 
   bool addressesFetched = true;
+
   @override
   Widget build(BuildContext context) {
+    // Update the seletedAddressIndex if there are addresses
+    if (widget.addresses.data.isNotEmpty && seletedAddressIndex == -1) {
+      seletedAddressIndex = 0;
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -51,10 +56,8 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
                   context,
                   MaterialPageRoute(builder: (context) => AddAddressScreen()),
                 ).then((added) async {
-                  if (added != null) {
-                    if (added) {
-                      await getAddresses();
-                    }
+                  if (added != null && added) {
+                    await getAddresses();
                   }
                 });
               },
@@ -183,7 +186,13 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: primary1,
         onPressed: () {
-          Navigator.of(context).pop(widget.addresses.data[seletedAddressIndex]);
+          if (widget.addresses.data.isNotEmpty && seletedAddressIndex >= 0) {
+            Navigator.of(context)
+                .pop(widget.addresses.data[seletedAddressIndex]);
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('No address selected')));
+          }
         },
         label: Text(
           'Select',
@@ -201,13 +210,19 @@ class _SelectAddressScreenState extends State<SelectAddressScreen> {
     APICalls apiCalls = APICalls(path: myaddressesURL, body: {});
     try {
       var response = await apiCalls.getData();
-      print('GET ADDRESSES : $response');
+      print('GET ADDRESSES id : $response');
       var updatedAddresses = GetAddressModel.fromJSON(json: response!);
 
       if (mounted) {
         setState(() {
           widget.addresses = updatedAddresses;
           addressesFetched = true;
+
+          if (widget.addresses.data.isNotEmpty) {
+            seletedAddressIndex = 0; // Reset to a valid index if addresses exist
+          } else {
+            seletedAddressIndex = -1; // Set to invalid index if no addresses
+          }
         });
       }
     } catch (e) {

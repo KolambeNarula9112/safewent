@@ -410,7 +410,7 @@ class _CartDetailsScreenState extends State<CartDetailsScreen> {
     APICalls apiCalls = APICalls(path: myaddressesURL, body: {});
     try {
       var response = await apiCalls.getData();
-      // print('GET ADDRESSES : $response');
+       print('GET ADDRESSES : $response');
       if (response != null) {
         addresses = GetAddressModel.fromJSON(json: response);
         if (addresses.data.isNotEmpty) {

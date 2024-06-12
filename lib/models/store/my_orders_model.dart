@@ -1,6 +1,6 @@
 
 class MyOrdersModel {
-  final String status;
+  final bool status;
   final String message;
   final List<OrdersModel> orders;
 
@@ -10,17 +10,31 @@ class MyOrdersModel {
     
     List<OrdersModel> odrs = <OrdersModel>[];
     
-    if(json.containsKey('data') && json['data'] != null && json['data'].length > 0){
-      for (var odr in json['data']){
-        odrs.add(OrdersModel.fromJSON(json: odr));
-      }
-    }
+    // if(json.containsKey('data') && json['data'] != null && json['data'].length > 0){
+    //   for (var odr in json['data']){
+    //     odrs.add(OrdersModel.fromJSON(json: odr));
+    //   }
+    // }
     
-   return MyOrdersModel(
-     status: json.containsKey('status') ? json['status'] ?? 'NULL' : 'NULL' ,
+    if (json['body'].containsKey('data')) {
+      print('Data found in JSON');
+      odrs = List.from(json['body']['data'])
+          .map((e) => OrdersModel.fromJSON(json: e))
+          .toList();
+    } else {
+      print('No data key in JSON');
+    }
+
+   var myOrdersModel = MyOrdersModel(
+     status: json.containsKey('status') ? json['status'] ?? false : true,
      message: json.containsKey('message') ? json['message'] ?? 'NULL' : 'NULL',
      orders : odrs,
    ); 
+    print("Data: ${myOrdersModel.orders}");
+
+    print("ProductRequests model: $myOrdersModel");
+
+    return myOrdersModel;
   }
 }
 
