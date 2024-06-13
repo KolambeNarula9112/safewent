@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:io';
-
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -10,10 +8,6 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:softwent/auth/login.dart';
 import 'package:softwent/home/profile/changenotifier.dart';
-import 'package:softwent/styles/styles.dart';
-
-import 'auth/get_started.dart';
-import 'auth/logged_in.dart';
 import 'constants/constants.dart';
 import 'firebase_options.dart';
 import 'home/home.dart';
@@ -34,7 +28,7 @@ Future<void> main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   // Set the background messaging handler early on, as a named top-level function
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
- runApp(
+  runApp(
     ChangeNotifierProvider(
       create: (context) => ContactVisibilityProvider(),
       child: MyApp(),
@@ -49,15 +43,17 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ResponsiveSizer(
       builder: (context, orientation, screenType) => MaterialApp(
+        initialRoute:'/' , 
+        // routes: {
+        //   '/login': (context) => const LoginPage(),
+        // },
         title: 'SAFEWENT',
         theme: ThemeData(
           primarySwatch: Colors.green,
         ),
         debugShowCheckedModeBanner: false,
         home: const Splash(),
-        routes: {
-          '/login': (context) => const LoginPage(),
-        },
+       
       ),
     );
   }
