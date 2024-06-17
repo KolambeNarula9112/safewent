@@ -66,7 +66,8 @@ class _LoginPageState extends State<LoginPage> {
                 height: 5.h,
               ),
               Container(
-                padding: const EdgeInsets.all(5),
+                  padding: const EdgeInsets.only(left:5),
+                // padding: const EdgeInsets.all(5),
                 height: 10.h,
                 decoration: BoxDecoration(
                   color: background,
