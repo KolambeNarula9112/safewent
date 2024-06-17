@@ -34,12 +34,14 @@ class _BloodScreenState extends State<BloodScreen> {
   @override
   void initState() {
     // TODO: implement initState
-    getBloodRequests();
     super.initState();
+    debugPrint('initState: Calling getBloodRequests()');
+    getBloodRequests();
   }
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('build: dataFetched = $dataFetched');
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -111,6 +113,8 @@ class _BloodScreenState extends State<BloodScreen> {
                       return GestureDetector(
                         onTap: () {
                           requiredBloodType = Blood.values.elementAt(index);
+                          debugPrint(
+                              'Tapped on blood type: ${Constants.bloodTypes[index]}');
                           int bloodReqCount = 0;
                           for (int i = 0; i < bloodRequests.data.length; i++) {
                             if (requiredBloodType == Blood.all) {
@@ -158,12 +162,15 @@ class _BloodScreenState extends State<BloodScreen> {
                     children: [
                       ElevatedButton.icon(
                         onPressed: () {
+                          debugPrint('Navigating to CreateBloodRequestScreen');
                           Navigator.push(
                               context,
                               MaterialPageRoute(
                                   builder: (context) =>
                                       CreateBloodRequestScreen(
                                           created: () async {
+                                        debugPrint(
+                                            'Blood request created, calling getBloodRequests()');
                                         await getBloodRequests();
                                       })));
                         },
@@ -199,6 +206,8 @@ class _BloodScreenState extends State<BloodScreen> {
                                 bloodRequests.data[index].bloodGroup ==
                                     Constants
                                         .bloodTypes[requiredBloodType.index]) {
+                              debugPrint(
+                                  'Displaying blood request: ${bloodRequests.data[index]}');
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -221,10 +230,6 @@ class _BloodScreenState extends State<BloodScreen> {
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(16),
                                     ),
-                                    // leading: CircleAvatar(
-                                    //   radius: 8.w,
-                                    //   backgroundColor: cancel3,
-                                    // ),
                                     title: Text(
                                       bloodRequests.data[index].user.name,
                                       style: smallTextSemiBold,
@@ -281,7 +286,6 @@ class _BloodScreenState extends State<BloodScreen> {
                                           color: primary1,
                                           locations: [
                                             Location(
-                                              // 28.006618, 77.500901
                                               double.tryParse(bloodRequests
                                                       .data[index]
                                                       .locationLatitude) ??
@@ -331,31 +335,27 @@ class _BloodScreenState extends State<BloodScreen> {
   }
 
   Future<bool> getBloodRequests() async {
+    debugPrint('getBloodRequests: Fetching data from API');
     APICalls apiCalls = APICalls(path: bloodRequestsURL, body: {});
 
-    // try {
     var response = await apiCalls.getData();
-    // print('token ${MyApp.token}');
-    print('getBloodRequestsResponse:  $response');
+    debugPrint('getBloodRequestsResponse:  $response');
+
     if (response != null) {
       bloodRequests = BloodRequests.fromJSON(json: response);
-      // print('blood requests ${bloodRequests.data.length}');
-      // print(bloodRequests.status);
-      // print(bloodRequests.data);
+      debugPrint('getBloodRequests: Parsed response successfully');
       setState(() {
         dataFetched = true;
       });
       if (bloodRequests.data.isEmpty) {
+        debugPrint('getBloodRequests: No blood requests found');
         setState(() {
           isBloodRequestsAvaialableForSelectedBloodGroup = false;
         });
       }
       return bloodRequests.status;
     }
+    debugPrint('getBloodRequests: Failed to fetch data from API');
     return false;
-    // } catch (e) {
-    //   print('Exception while calling GET BLOOD REQUESTS API: $e');
-    //   return false;
-    // }
   }
 }
