@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
 class ContactVisibilityProvider with ChangeNotifier {
   bool _showContacts = false;

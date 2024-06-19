@@ -41,6 +41,7 @@ class Constants {
   static String bloodGroupVal = 'Select Blood Group';
   static String userIDVal = '';
   static int itemsInCart = 0;
+  static String showDetails = "true";
 
   static const String email = "email";
   static const String profilePic = "profilePic";
@@ -61,5 +62,6 @@ class Constants {
     print('countryCode: $countryCodeVal');
     print('bloodGroup : $bloodGroupVal');
     print('userID : $userIDVal');
+    print(("showDetails:$showDetails"));
   }
 }

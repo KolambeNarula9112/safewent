@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:softwent/api/api_calls.dart';
 import 'package:softwent/api/api_urls.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -11,6 +12,7 @@ import '../../constants/constants.dart';
 import '../../models/sos/scan_result_sos_model.dart';
 import '../../styles/styles.dart';
 import '../profile/changenotifier.dart';
+
 class ScanDetailsScreen extends StatefulWidget {
   ScanDetailsScreen({Key? key, required this.qrcodeID}) : super(key: key);
 
@@ -32,11 +34,19 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
     super.initState();
     getScanResultDetails();
     getReasons();
+   setShowContactsValue();
   }
+
+void setShowContactsValue() async {
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  bool showContacts = prefs.getBool("ShowContacts") ?? false;
+  Provider.of<ContactVisibilityProvider>(context, listen: false)
+      .toggleShowContacts(showContacts);
+}
 
   @override
   Widget build(BuildContext context) {
-     bool showContacts = Provider.of<ContactVisibilityProvider>(context).showContacts;
+bool showContacts = Provider.of<ContactVisibilityProvider>(context).showContacts;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: white,
@@ -76,71 +86,73 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
                   SizedBox(
                     height: 2.h,
                   ),
-                     if (showContacts)
-                  const Text(
-                    'This Vehicle belongs to',
-                    style: heading3,
-                  ),
+                   if (showContacts)
+                    const Text(
+                      'This Vehicle belongs to',
+                      style: heading3,
+                    ),
                   SizedBox(
                     height: 2.h,
                   ),
                    if (showContacts)
-                  ListTile(
-                    tileColor: white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    leading: CircleAvatar(
-                      radius: 8.w,
-                      backgroundColor: cancel3,
-                    ),
-                    title: Text(
-                      scanResult!.user.name,
-                      style: smallTextSemiBold,
-                    ),
-                    subtitle: Text(
-                       '${'***'.padLeft(scanResult!.user.phone.length - 4, '*')}${scanResult!.user.phone.substring(scanResult!.user.phone.length - 4)}',
-                      style: extraSmallTextSemiBold.copyWith(color: gray3),
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CircleAvatar(
-                          radius: 15,
-                          backgroundColor: primary1,
-                          child: IconButton(
-                            onPressed: () {
-                              launchUrl(Uri(
-                                  scheme: 'tel', path: scanResult!.user.phone));
-                            },
-                            icon: const Icon(
-                              Icons.phone,
-                              color: white,
-                              size: 15,
+                    ListTile(
+                      tileColor: white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      leading: CircleAvatar(
+                        radius: 8.w,
+                        backgroundColor: cancel3,
+                      ),
+                      title: Text(
+                        scanResult!.user.name,
+                        style: smallTextSemiBold,
+                      ),
+                      subtitle: Text(
+                        '${'***'.padLeft(scanResult!.user.phone.length - 4, '*')}${scanResult!.user.phone.substring(scanResult!.user.phone.length - 4)}',
+                        style: extraSmallTextSemiBold.copyWith(color: gray3),
+                      ),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CircleAvatar(
+                            radius: 15,
+                            backgroundColor: primary1,
+                            child: IconButton(
+                              onPressed: () {
+                                launchUrl(Uri(
+                                    scheme: 'tel',
+                                    path: scanResult!.user.phone));
+                              },
+                              icon: const Icon(
+                                Icons.phone,
+                                color: white,
+                                size: 15,
+                              ),
                             ),
                           ),
-                        ),
-                        SizedBox(
-                          width: 2.w,
-                        ),
-                        CircleAvatar(
-                          radius: 15,
-                          backgroundColor: primary1,
-                          child: IconButton(
-                            onPressed: () {
-                              launchUrl(Uri(
-                                  scheme: 'sms', path: scanResult!.user.phone));
-                            },
-                            icon: const Icon(
-                              Icons.message,
-                              color: white,
-                              size: 15,
+                          SizedBox(
+                            width: 2.w,
+                          ),
+                          CircleAvatar(
+                            radius: 15,
+                            backgroundColor: primary1,
+                            child: IconButton(
+                              onPressed: () {
+                                launchUrl(Uri(
+                                    scheme: 'sms',
+                                    path: scanResult!.user.phone));
+                              },
+                              icon: const Icon(
+                                Icons.message,
+                                color: white,
+                                size: 15,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
                 ],
               )
             else
@@ -169,8 +181,10 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
                   child: DropdownButton<String>(
                     value: scannedReasonId.isNotEmpty ? scannedReasonId : null,
                     style: smallTextRegular.copyWith(color: gray3),
-                    items: reasons!.data.map<DropdownMenuItem<String>>((Reason value) {
-                      print("ReasonText: ${value.reasonText}"); // Print each reasonText
+                    items: reasons!.data
+                        .map<DropdownMenuItem<String>>((Reason value) {
+                      print(
+                          "ReasonText: ${value.reasonText}"); // Print each reasonText
                       return DropdownMenuItem<String>(
                         value: value.id,
                         child: Text(value.reasonText),
@@ -227,11 +241,11 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
       if (response != null) {
         print('Reasons data fetched successfully');
         final reasonsModel = ReasonsModel.fromJSON(json: response['body']);
-          setState(() {
-            reasons = reasonsModel;
-            scannedReasonId = reasonsModel.data[0].id;
-            reasonsFetched = true;
-          });
+        setState(() {
+          reasons = reasonsModel;
+          scannedReasonId = reasonsModel.data[0].id;
+          reasonsFetched = true;
+        });
         if (reasonsModel.status && reasonsModel.data.isNotEmpty) {
           setState(() {
             reasons = reasonsModel;

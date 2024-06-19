@@ -34,7 +34,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   String bloodGroup = Constants.bloodGroupVal != 'NULL'
       ? Constants.bloodGroupVal
-      : 'Select Blood Group'; //Constants.bloodGroupVal;
+      : 'Select Blood Group'; // Constants.bloodGroupVal;
   final TextEditingController name =
       TextEditingController(text: Constants.nameVal);
   final TextEditingController email =
@@ -52,6 +52,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    
     return Scaffold(
       appBar: AppBar(
         backgroundColor: white,
@@ -222,11 +223,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 width: 90.w,
                 height: 7.h,
                 padding: EdgeInsets.all(1.h),
-                // decoration: BoxDecoration(
-                //   color: background,
-                //   border: Border.all(color: gray9, width: 1),
-                //   borderRadius: BorderRadius.circular(10),
-                // ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -240,10 +236,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     Switch(
                       value: Provider.of<ContactVisibilityProvider>(context)
                           .showContacts,
-                      onChanged: (value) {
+                      onChanged: (valuee) {
+                        print("value123456:$valuee");
                         Provider.of<ContactVisibilityProvider>(context,
                                 listen: false)
-                            .toggleShowContacts(value);
+                            .toggleShowContacts(valuee);
                       },
                       activeColor: Colors.white,
                       activeTrackColor: Colors.green,
@@ -260,7 +257,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         backgroundColor: primary1,
         elevation: 0,
         onPressed: () async {
-          await checkUpdateProfile().then((profileUpdated) {
+          bool showDetails =
+              Provider.of<ContactVisibilityProvider>(context, listen: false)
+                  .showContacts; 
+          await checkUpdateProfile(showDetails).then((profileUpdated) {
             if (profileUpdated) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -269,13 +269,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ),
               );
               Navigator.pop(context);
-
-              // Navigator.push(
-              //   context,
-              //   MaterialPageRoute(
-              //       builder: (context) =>
-              //       const AccountCreatedScreen()),
-              // );
             } else {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -383,8 +376,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         });
   }
 
-// Function to check if profile update is valid
-  Future<bool> checkUpdateProfile() async {
+  Future<bool> checkUpdateProfile(showDetails) async {
     if (name.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Name not added!')),
@@ -408,21 +400,26 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return await updateProfile();
   }
 
-// Function to update profile
   Future<bool> updateProfile() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
     // Get the existing profile picture URL if no new image is selected
     String existingProfilePic = prefs.getString(Constants.profilePic) ?? '';
 
-    APICalls apiCalls = APICalls(path: updateProfileURL, body: {
+
+    bool showDetailsValue =
+        Provider.of<ContactVisibilityProvider>(context, listen: false)
+            .showContacts;
+
+    Map<String, String> body = {
       'name': name.text,
       'email': email.text,
       'bloodGroup': bloodGroup,
-      'profilePicture': img != null
-          ? ''
-          : existingProfilePic, // Pass existing profile picture if no new image
-    });
+      'showDetails': showDetailsValue.toString(),
+      'profilePicture': img != null ? '' : existingProfilePic,
+    };       
+
+    APICalls apiCalls = APICalls(path: updateProfileURL, body: body);
 
     try {
       Map<String, dynamic>? response;
@@ -431,27 +428,30 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           withFiles: true,
           files: {'profilePhoto': img!.path},
         );
+        debugPrint('!@#!@# -1');
       } else {
-        response = await apiCalls.postReqFormData(
-          withFiles: false,
-        );
+        response = await apiCalls.postReqFormData(withFiles: false);
       }
 
       var editProfileModel = EditProfileModel.fromJSON(json: response!);
       if (editProfileModel.status) {
+        debugPrint('!@#!@#');
+
         Constants.nameVal = editProfileModel.name;
         Constants.profilePicVal =
             img != null ? editProfileModel.profilePicture : existingProfilePic;
         Constants.bloodGroupVal = editProfileModel.bloodGroup;
         Constants.emailVal = editProfileModel.email;
+        Constants.showDetails = editProfileModel.showDetails;
 
         prefs.setString(Constants.name, Constants.nameVal);
         prefs.setString(Constants.email, Constants.emailVal);
         prefs.setString(Constants.bloodGroup, Constants.bloodGroupVal);
         prefs.setString(Constants.profilePic, Constants.profilePicVal);
+      prefs.setString('ShowContacts', showDetailsValue.toString());
       }
 
-      print(response);
+      print("123456:$response");
       widget.updated();
 
       return editProfileModel.status;
