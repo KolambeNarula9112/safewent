@@ -12,7 +12,7 @@ const String bloodRequestsURL = 'api/bloodrequest';
 const String sosContactsURL = 'api/sosContacts';
 
 //GROUP
-const String groupURL = 'api/group';
+const String groupURL = 'api/groups';
 const String addGroupURL = 'api/addgroup';
 //=============================================================================================
 

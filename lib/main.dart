@@ -43,10 +43,10 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ResponsiveSizer(
       builder: (context, orientation, screenType) => MaterialApp(
-        initialRoute:'/' , 
-        // routes: {
-        //   '/login': (context) => const LoginPage(),
-        // },
+        // initialRoute:'/' , 
+        routes: {
+          '/login': (context) => const LoginPage(),
+        },
         title: 'SAFEWENT',
         theme: ThemeData(
           primarySwatch: Colors.green,
