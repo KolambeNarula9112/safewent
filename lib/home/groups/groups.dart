@@ -15,7 +15,6 @@ import '../notifications/notifications.dart';
 import '../profile/profile.dart';
 import '../store/order_details/cart_details.dart';
 import 'package:badges/badges.dart' as badges;
-
 class GroupsScreen extends StatefulWidget {
   const GroupsScreen({Key? key}) : super(key: key);
 
@@ -160,7 +159,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const GroupDetailsScreen(),
+                            builder: (context) => GroupDetailsScreen(groupName: groupName),
                           ),
                         );
                       },
@@ -241,31 +240,6 @@ class _GroupsScreenState extends State<GroupsScreen> {
     });
   }
 
-  // Future<void> getGroups() async {
-  //   APICalls apiCalls = APICalls(path: groupURL, body: {});
-  //   await apiCalls.getData().then((response) {
-  //     if ((response != null &&
-  //         response.containsKey('success') &&
-  //         response['success'] == true)) {
-  //       if (response['status'].toLowerCase() == 'success') {
-  //         setState(() {
-  //           // Assuming response['data'] is a list of group names
-  //           groupNames = List<String>.from(response['data']);
-  //         });
-  //       } else {
-  //         ScaffoldMessenger.of(context).showSnackBar(
-  //           const SnackBar(
-  //             content: Text('Failed to fetch groups'),
-  //             backgroundColor: Colors.red,
-  //           ),
-  //         );
-  //       }
-  //     }
-  //   }).catchError((error) {
-  //     print("Error fetching groups: $error");
-  //   });
-  // }
-
   Future<String?> addGroupDialog() async {
     String? groupName = await showDialog<String>(
       context: context,
@@ -331,27 +305,3 @@ class _GroupsScreenState extends State<GroupsScreen> {
     return groupAdded;
   }
 }
-
-// FutureBuilder<GroupModel>(
-//   future: getGroups(),
-//   builder: (context, snapshot){
-//     if (snapshot.hasError){
-//       return Center(
-//         child: Text('ERROR : ${snapshot.error}'),
-//       );
-//     }
-//     else if (!snapshot.hasData){
-//       return Center(
-//         child: CircularProgressIndicator(),
-//       );
-//     }
-//     else if (){
-//       return SizedBox();
-//     }
-//     else {
-//       return Center(
-//         child: Text('Something Went Wrong'),
-//       );
-//     }
-//   }
-// )

@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:fast_contacts/fast_contacts.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
-
 class GroupDetailsScreen extends StatefulWidget {
-  const GroupDetailsScreen({Key? key}) : super(key: key);
+  final String groupName;
+
+  const GroupDetailsScreen({Key? key, required this.groupName}) : super(key: key);
 
   @override
   State<GroupDetailsScreen> createState() => _GroupDetailsScreenState();
@@ -79,24 +80,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                       final contact = contacts[i];
                       final isSelected = selectedContacts.contains(contact);
                       return ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: Colors.grey,
-                          child: Text(
-                            contact.displayName != null && contact.displayName!.isNotEmpty
-                                ? contact.displayName![0]
-                                : 'N',
-                            style: TextStyle(color: Colors.white),
-                          ),
-                        ),
-                        title: Text(
-                          contact.displayName ?? 'No Name',
-                          style: TextStyle(fontSize: 16.sp),
-                        ),
-                        subtitle: Text(
-                          contact.phones.isNotEmpty ? contact.phones.first.number : 'No Number',
-                          style: TextStyle(fontSize: 14.sp),
-                        ),
-                        trailing: Checkbox(
+                        leading:  Checkbox(
                           value: isSelected,
                           onChanged: (bool? value) {
                             setState(() {
@@ -107,6 +91,14 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                               }
                             });
                           },
+                        ),
+                        title: Text(
+                          contact.displayName ?? 'No Name',
+                          style: TextStyle(fontSize: 16.sp),
+                        ),
+                        subtitle: Text(
+                          contact.phones.isNotEmpty ? contact.phones.first.number : 'No Number',
+                          style: TextStyle(fontSize: 14.sp),
                         ),
                         onTap: () {
                           setState(() {
@@ -212,9 +204,9 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                 SizedBox(
                   height: 2.h,
                 ),
-                const Text(
-                  'Group Name',
-                  style: TextStyle(
+                Text(
+                  widget.groupName,
+                  style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
                   ),
@@ -259,32 +251,32 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                     itemBuilder: (context, i) {
                       final contact = contacts[i];
                       return ListTile(
-                        // leading: CircleAvatar(
-                        //   radius: 10.w,
-                        //   backgroundColor: Colors.grey,
-                        // ),
-                        // title: Text(
-                        //   contact.displayName ?? 'No Name',
-                        //   style: const TextStyle(
-                        //     fontWeight: FontWeight.w600,
-                        //     fontSize: 14,
-                        //   ),
-                        // ),
-                        // subtitle: Text(
-                        //   contact.phones.isNotEmpty ? contact.phones.first.number : 'No Number',
-                        //   style: TextStyle(
-                        //     fontWeight: FontWeight.w600,
-                        //     fontSize: 12,
-                        //     color: Colors.grey,
-                        //   ),
-                        // ),
-                        // trailing: IconButton(
-                        //   icon: const Icon(
-                        //     Icons.remove_circle,
-                        //     color: Colors.red,
-                        //   ),
-                        //   onPressed: () {},
-                        // ),
+                        leading: CircleAvatar(
+                          radius: 10.w,
+                          backgroundColor: Colors.grey,
+                        ),
+                        title: Text(
+                          contact.displayName ?? 'No Name',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                          ),
+                        ),
+                        subtitle: Text(
+                          contact.phones.isNotEmpty ? contact.phones.first.number : 'No Number',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                            color: Colors.grey,
+                          ),
+                        ),
+                        trailing: IconButton(
+                          icon: const Icon(
+                            Icons.remove_circle,
+                            color: Colors.red,
+                          ),
+                          onPressed: () {},
+                        ),
                       );
                     },
                   ),
