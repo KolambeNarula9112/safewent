@@ -60,6 +60,7 @@ dependencies:
   url_launcher: 
   location_picker_flutter_map: ^1.2.0
   provider:
+  fast_contacts: ^3.1.3
   
   
 

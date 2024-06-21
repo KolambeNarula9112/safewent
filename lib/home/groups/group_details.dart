@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:fast_contacts/fast_contacts.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
-import 'package:softwent/home/groups/contacts.dart';
-import '../../styles/styles.dart';
 
 class GroupDetailsScreen extends StatefulWidget {
   const GroupDetailsScreen({Key? key}) : super(key: key);
@@ -11,16 +11,145 @@ class GroupDetailsScreen extends StatefulWidget {
 }
 
 class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
+  List<Contact> contacts = [];
+  Set<Contact> selectedContacts = {};
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    requestPermissions();
+  }
+
+  Future<void> requestPermissions() async {
+    if (await Permission.contacts.request().isGranted) {
+      fetchContacts();
+    } else {
+      setState(() {
+        isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Contacts permission is required to fetch contacts')),
+      );
+    }
+  }
+
+  Future<void> fetchContacts() async {
+    try {
+      final fetchedContacts = await FastContacts.getAllContacts();
+      setState(() {
+        contacts = fetchedContacts;
+        isLoading = false;
+      });
+    } catch (e) {
+      print('Error fetching contacts: $e');
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
+
+  void showAddContactDialog() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10.0),
+          ),
+          child: Container(
+            width: 90.w,
+            height: 60.h,
+            padding: EdgeInsets.all(10.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Select Contacts',
+                  style: TextStyle(
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: contacts.length,
+                    itemBuilder: (context, i) {
+                      final contact = contacts[i];
+                      final isSelected = selectedContacts.contains(contact);
+                      return ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: Colors.grey,
+                          child: Text(
+                            contact.displayName != null && contact.displayName!.isNotEmpty
+                                ? contact.displayName![0]
+                                : 'N',
+                            style: TextStyle(color: Colors.white),
+                          ),
+                        ),
+                        title: Text(
+                          contact.displayName ?? 'No Name',
+                          style: TextStyle(fontSize: 16.sp),
+                        ),
+                        subtitle: Text(
+                          contact.phones.isNotEmpty ? contact.phones.first.number : 'No Number',
+                          style: TextStyle(fontSize: 14.sp),
+                        ),
+                        trailing: Checkbox(
+                          value: isSelected,
+                          onChanged: (bool? value) {
+                            setState(() {
+                              if (value == true) {
+                                selectedContacts.add(contact);
+                              } else {
+                                selectedContacts.remove(contact);
+                              }
+                            });
+                          },
+                        ),
+                        onTap: () {
+                          setState(() {
+                            if (isSelected) {
+                              selectedContacts.remove(contact);
+                            } else {
+                              selectedContacts.add(contact);
+                            }
+                          });
+                        },
+                      );
+                    },
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.bottomRight,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      // Handle the selected contacts
+                      print("Selected contacts: $selectedContacts");
+                    },
+                    child: Text('Add Selected'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: white,
+        backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(
             Icons.keyboard_arrow_left,
-            color: black,
+            color: Colors.black,
           ),
           onPressed: () {
             Navigator.pop(context);
@@ -31,12 +160,12 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
             padding: EdgeInsets.only(right: 5.w),
             child: CircleAvatar(
               radius: 20,
-              backgroundColor: primary1,
+              backgroundColor: Colors.blue,
               child: IconButton(
                 onPressed: () {},
                 icon: const Icon(
                   Icons.check,
-                  color: white,
+                  color: Colors.white,
                 ),
               ),
             ),
@@ -51,7 +180,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
             padding: EdgeInsets.symmetric(vertical: 2.h),
             decoration: const BoxDecoration(
               border: Border(
-                bottom: BorderSide(color: gray6, width: 1),
+                bottom: BorderSide(color: Colors.grey, width: 1),
               ),
             ),
             child: Column(
@@ -60,7 +189,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                   clipBehavior: Clip.none,
                   children: [
                     CircleAvatar(
-                      backgroundColor: cancel1,
+                      backgroundColor: Colors.red,
                       radius: 20.w,
                     ),
                     Positioned(
@@ -69,12 +198,12 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                       child: ElevatedButton(
                         onPressed: () {},
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: black,
+                          backgroundColor: Colors.black,
                           shape: const CircleBorder(),
                         ),
                         child: const Icon(
                           Icons.edit,
-                          color: white,
+                          color: Colors.white,
                         ),
                       ),
                     ),
@@ -85,11 +214,10 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                 ),
                 const Text(
                   'Group Name',
-                  style: normalTextSemiBold,
-                ),
-                Text(
-                  '121 Members',
-                  style: extraSmallTextSemiBold.copyWith(color: gray3),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                  ),
                 ),
               ],
             ),
@@ -102,51 +230,64 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
               padding: EdgeInsets.zero,
               child: CircleAvatar(
                 radius: 10.w,
-                backgroundColor: primary1,
+                backgroundColor: Colors.blue,
                 child: IconButton(
                   onPressed: () {
-                    // Navigator.push(context, MaterialPageRoute(builder: (context) => AddContactsScreen()));
+                    showAddContactDialog();
                   },
                   icon: const Icon(
                     Icons.add,
-                    color: white,
+                    color: Colors.white,
                   ),
                 ),
               ),
             ),
             title: const Text(
               'Add New Member',
-              style: normalTextSemiBold,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 16,
+              ),
             ),
           ),
           Flexible(
-            child: ListView.builder(
-              itemCount: 15,
-              shrinkWrap: true,
-              itemBuilder: (context, i) {
-                return ListTile(
-                  leading: CircleAvatar(
-                    radius: 10.w,
-                    backgroundColor: cancel3,
+            child: isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : ListView.builder(
+                    itemCount: contacts.length,
+                    shrinkWrap: true,
+                    itemBuilder: (context, i) {
+                      final contact = contacts[i];
+                      return ListTile(
+                        // leading: CircleAvatar(
+                        //   radius: 10.w,
+                        //   backgroundColor: Colors.grey,
+                        // ),
+                        // title: Text(
+                        //   contact.displayName ?? 'No Name',
+                        //   style: const TextStyle(
+                        //     fontWeight: FontWeight.w600,
+                        //     fontSize: 14,
+                        //   ),
+                        // ),
+                        // subtitle: Text(
+                        //   contact.phones.isNotEmpty ? contact.phones.first.number : 'No Number',
+                        //   style: TextStyle(
+                        //     fontWeight: FontWeight.w600,
+                        //     fontSize: 12,
+                        //     color: Colors.grey,
+                        //   ),
+                        // ),
+                        // trailing: IconButton(
+                        //   icon: const Icon(
+                        //     Icons.remove_circle,
+                        //     color: Colors.red,
+                        //   ),
+                        //   onPressed: () {},
+                        // ),
+                      );
+                    },
                   ),
-                  title: const Text(
-                    'Abraham Lincoln',
-                    style: smallTextSemiBold,
-                  ),
-                  subtitle: Text(
-                    '+911234567890',
-                    style: extraSmallTextSemiBold.copyWith(color: gray3),
-                  ),
-                  trailing: IconButton(
-                    icon: Icon(
-                      Icons.remove_circle,
-                      color: cancel1,
-                    ),
-                    onPressed: () {},
-                  ),
-                );
-              },
-            ),
           ),
         ],
       ),
