@@ -24,7 +24,7 @@ class GroupsScreen extends StatefulWidget {
 }
 
 class _GroupsScreenState extends State<GroupsScreen> {
-  List<String> groupNames = []; // List to store group names
+  List groupNames = []; // List to store group names
 
   @override
   void initState() {
@@ -128,7 +128,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                 shrinkWrap: true,
                 itemBuilder: (context, index) {
                   String groupName =
-                      groupNames[index]; // Get group name from list
+                      groupNames[index]['group']['name']; // Get group name from list
                   return ListTile(
                     leading: Container(
                       height: 50,
@@ -220,11 +220,11 @@ class _GroupsScreenState extends State<GroupsScreen> {
       print('API response: $response');
 
       if (response != null &&
-          response.containsKey('success') &&
-          response['success'] == true) {
+          response['body'].containsKey('success') &&
+          response['body']['success'] == true) {
         setState(() {
           // Assuming response['data'] is a list of group names
-          groupNames = List<String>.from(response['data']);
+          groupNames = List.from(response['body']['data']);
           print('Group names: $groupNames');
         });
       } else {
