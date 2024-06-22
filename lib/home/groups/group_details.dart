@@ -53,34 +53,42 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
     }
   }
 
-  Future<void> validateContacts(Set<Contact> contactsToValidate) async {
-    final numbers = contactsToValidate
-        .where((contact) => contact.phones.isNotEmpty)
-        .map((contact) => contact.phones.first.number)
-        .toList();
+Future<void> validateContacts(Set<Contact> contactsToValidate) async {
+  final numbers = contactsToValidate
+      .where((contact) => contact.phones.isNotEmpty)
+      .map((contact) => contact.phones.first.number)
+      .toList();
 
-    final response = await http.post(
-      Uri.parse('http://safewent.com:8000/api//validate-contact'), // replace with your actual API endpoint
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({"numbers": numbers}),
-    );
+  final response = await http.post(
+    Uri.parse('http://safewent.com:8000/api//validate-contact'),
+    headers: {'Content-Type': 'application/json'},
+    body: jsonEncode({"numbers": numbers}),
+  );
 
-    if (response.statusCode == 200) {
-      final responseData = jsonDecode(response.body);
-      if (responseData['success'] == true) {
-        setState(() {
-          registeredNumbers = List<String>.from(responseData['registeredNumbers']);
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Registered contacts: ${registeredNumbers.join(', ')}')),
-        );
-      }
+  if (response.statusCode == 200) {
+    final responseData = jsonDecode(response.body);
+    if (responseData['success'] == true) {
+      setState(() {
+        registeredNumbers = (responseData['registeredNumbers'] as List<dynamic>)
+            .map((item) => (item as Map<String, dynamic>)['phone'] as String)
+            .toList();
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+            content: Text('Registered contacts: ${registeredNumbers.join(', ')}')),
+      );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to validate contacts')),
+        SnackBar(content: Text(responseData['message'])),
       );
     }
+  } else {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Failed to validate contacts')),
+    );
   }
+}
+
 
   void showAddContactDialog() async {
     final updatedSelectedContacts = await showDialog<Set<Contact>>(
