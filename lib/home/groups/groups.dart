@@ -1,15 +1,11 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:softwent/api/api_calls.dart';
 import 'package:softwent/home/groups/group_details.dart';
-
 import '../../api/api_urls.dart';
 import '../../constants/constants.dart';
 import '../../constants/utils.dart';
-// import '../../food.dart';
 import '../../styles/styles.dart';
 import '../notifications/notifications.dart';
 import '../profile/profile.dart';
@@ -150,7 +146,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                         9,
                         (index) => CircleAvatar(
                           radius: 10,
-                          backgroundColor: Colors.blue[100 * (index + 1)],
+                          backgroundColor: Colors.green[100 * (index + 1)],
                         ),
                       ),
                     ),
