@@ -18,6 +18,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
   final ValueNotifier<Set<Contact>> selectedContacts = ValueNotifier({});
   bool isLoading = true;
   List<String> registeredNumbers = [];
+   List<String> phoneNumbers = [];
 
   @override
   void initState() {
@@ -38,19 +39,50 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
     }
   }
 
+
   Future<void> fetchContacts() async {
+    print('Fetching contacts');
     try {
       final fetchedContacts = await FastContacts.getAllContacts();
+      print('Contacts fetched: ${fetchedContacts.length}');
       setState(() {
         contacts = fetchedContacts;
         isLoading = false;
       });
+      extractPhoneNumbers(fetchedContacts);
     } catch (e) {
       print('Error fetching contacts: $e');
       setState(() {
         isLoading = false;
       });
     }
+  }
+//  Future<void> fetchContacts() async {
+//     print('Fetching contacts');
+//     try {
+//       final fetchedContacts = await FastContacts.getAllContacts();
+//       print('Contacts fetched: ${fetchedContacts}');
+//       setState(() {
+//         contacts = fetchedContacts;
+//         isLoading = false;
+//       });
+//       validateContacts(fetchedContacts.toSet());
+//     } catch (e) {
+//       print('Error fetching contacts: $e');
+//       setState(() {
+//         isLoading = false;
+//       });
+//     }
+//   }
+  void extractPhoneNumbers(List<Contact> contacts) {
+    final numbers = contacts
+        .where((contact) => contact.phones.isNotEmpty)
+        .map((contact) => contact.phones.first.number)
+        .toList();
+    setState(() {
+      phoneNumbers = numbers;
+    });
+    print('Extracted phone numbers: $phoneNumbers');
   }
 
 Future<void> validateContacts(Set<Contact> contactsToValidate) async {
@@ -264,12 +296,12 @@ Future<void> validateContacts(Set<Contact> contactsToValidate) async {
                     shrinkWrap: true,
                     itemBuilder: (context, i) {
                       final contact = contacts[i];
-                      return ListTile(
-                        title: Text(contact.displayName ?? 'No Name'),
-                        subtitle: Text(contact.phones.isNotEmpty
-                            ? contact.phones.first.number
-                            : 'No Number'),
-                      );
+                      // return ListTile(
+                      //   title: Text(contact.displayName ?? 'No Name'),
+                      //   subtitle: Text(contact.phones.isNotEmpty
+                      //       ? contact.phones.first.number
+                      //       : 'No Number'),
+                      // );
                     },
                   ),
           ),
