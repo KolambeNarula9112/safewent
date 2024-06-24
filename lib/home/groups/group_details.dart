@@ -7,7 +7,8 @@ import 'package:permission_handler/permission_handler.dart';
 class GroupDetailsScreen extends StatefulWidget {
   final String groupName;
 
-  const GroupDetailsScreen({Key? key, required this.groupName}) : super(key: key);
+  const GroupDetailsScreen({Key? key, required this.groupName})
+      : super(key: key);
 
   @override
   State<GroupDetailsScreen> createState() => _GroupDetailsScreenState();
@@ -18,7 +19,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
   final ValueNotifier<Set<Contact>> selectedContacts = ValueNotifier({});
   bool isLoading = true;
   List<String> registeredNumbers = [];
-   List<String> phoneNumbers = [];
+  List<String> phoneNumbers = [];
 
   @override
   void initState() {
@@ -34,65 +35,58 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
         isLoading = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Contacts permission is required to fetch contacts')),
+        SnackBar(
+            content: Text('Contacts permission is required to fetch contacts')),
       );
     }
   }
 
-
-  Future<void> fetchContacts() async {
-    print('Fetching contacts');
-    try {
-      final fetchedContacts = await FastContacts.getAllContacts();
-      print('Contacts fetched: ${fetchedContacts.length}');
-      setState(() {
-        contacts = fetchedContacts;
-        isLoading = false;
-      });
-      extractPhoneNumbers(fetchedContacts);
-    } catch (e) {
-      print('Error fetching contacts: $e');
-      setState(() {
-        isLoading = false;
-      });
-    }
-  }
-//  Future<void> fetchContacts() async {
-//     print('Fetching contacts');
-//     try {
-//       final fetchedContacts = await FastContacts.getAllContacts();
-//       print('Contacts fetched: ${fetchedContacts}');
-//       setState(() {
-//         contacts = fetchedContacts;
-//         isLoading = false;
-//       });
-//       validateContacts(fetchedContacts.toSet());
-//     } catch (e) {
-//       print('Error fetching contacts: $e');
-//       setState(() {
-//         isLoading = false;
-//       });
-//     }
-//   }
-  void extractPhoneNumbers(List<Contact> contacts) {
-    final numbers = contacts
-        .where((contact) => contact.phones.isNotEmpty)
-        .map((contact) => contact.phones.first.number)
-        .toList();
+Future<void> fetchContacts() async {
+  print('Fetching contacts');
+  try {
+    final fetchedContacts = await FastContacts.getAllContacts();
+    print('Contacts fetched: ${fetchedContacts.length}');
+    final filteredContacts = _filterContacts(fetchedContacts);
     setState(() {
-      phoneNumbers = numbers;
+      contacts = filteredContacts;
+      isLoading = false;
     });
-    print('Extracted phone numbers: $phoneNumbers');
+    await _validateContacts(filteredContacts);
+    extractPhoneNumbers(filteredContacts);
+  } catch (e) {
+    print('Error fetching contacts: $e');
+    setState(() {
+      isLoading = false;
+    });
   }
+}
 
-Future<void> validateContacts(Set<Contact> contactsToValidate) async {
-  final numbers = contactsToValidate
+List<Contact> _filterContacts(List<Contact> contacts) {
+  return contacts.where((contact) {
+    return contact.phones.isNotEmpty &&
+        contact.phones.first.number.startsWith('+91');
+  }).toList();
+}
+
+void extractPhoneNumbers(List<Contact> contacts) {
+  final numbers = contacts
+      .where((contact) => contact.phones.isNotEmpty)
+      .map((contact) => contact.phones.first.number)
+      .toList();
+  setState(() {
+    phoneNumbers = numbers;
+  });
+  print('Extracted phone numbers: $phoneNumbers');
+}
+
+Future<void> _validateContacts(List<Contact> contacts) async {
+  final numbers = contacts
       .where((contact) => contact.phones.isNotEmpty)
       .map((contact) => contact.phones.first.number)
       .toList();
 
   final response = await http.post(
-    Uri.parse('http://safewent.com:8000/api//validate-contact'),
+    Uri.parse('http://safewent.com:8000/api/validate-contact'),
     headers: {'Content-Type': 'application/json'},
     body: jsonEncode({"numbers": numbers}),
   );
@@ -120,90 +114,57 @@ Future<void> validateContacts(Set<Contact> contactsToValidate) async {
     );
   }
 }
-
-
-  void showAddContactDialog() async {
-    final updatedSelectedContacts = await showDialog<Set<Contact>>(
-      context: context,
-      builder: (BuildContext context) {
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10.0),
+void showAddContactDialog() async {
+  final updatedSelectedContacts = await showDialog<Set<Contact>>(
+    context: context,
+    builder: (BuildContext context) {
+      return Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10.0),
+        ),
+        child: Container(
+          width: MediaQuery.of(context).size.width * 0.9,
+          height: MediaQuery.of(context).size.height * 0.6,
+          padding: EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Registered Contacts',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: registeredNumbers.length,
+                  itemBuilder: (context, i) {
+                    final number = registeredNumbers[i];
+                    return ListTile(
+                      title: Text(number),
+                    );
+                  },
+                ),
+              ),
+              Align(
+                alignment: Alignment.bottomRight,
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(context, selectedContacts.value);
+                  },
+                  child: const Text('Close'),
+                ),
+              ),
+            ],
           ),
-          child: Container(
-            width: MediaQuery.of(context).size.width * 0.9,
-            height: MediaQuery.of(context).size.height * 0.6,
-            padding: EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Select Contacts',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 16),
-                Expanded(
-                  child: ValueListenableBuilder<Set<Contact>>(
-                    valueListenable: selectedContacts,
-                    builder: (context, value, child) {
-                      return ListView.builder(
-                        itemCount: contacts.length,
-                        itemBuilder: (context, i) {
-                          final contact = contacts[i];
-                          final isSelected = value.contains(contact);
+        ),
+      );
+    },
+  );
 
-                          return ListTile(
-                            leading: Checkbox(
-                              value: isSelected,
-                              onChanged: (bool? value) {
-                                if (value == true) {
-                                  selectedContacts.value.add(contact);
-                                } else {
-                                  selectedContacts.value.remove(contact);
-                                }
-                                selectedContacts.notifyListeners();
-                              },
-                            ),
-                            title: Text(contact.displayName ?? 'No Name'),
-                            subtitle: Text(contact.phones.isNotEmpty
-                                ? contact.phones.first.number
-                                : 'No Number'),
-                            onTap: () {
-                              if (isSelected) {
-                                selectedContacts.value.remove(contact);
-                              } else {
-                                selectedContacts.value.add(contact);
-                              }
-                              selectedContacts.notifyListeners();
-                            },
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.bottomRight,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(context, selectedContacts.value);
-                    },
-                    child: const Text('Add Selected'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-
-    if (updatedSelectedContacts != null) {
-      selectedContacts.value = updatedSelectedContacts;
-      validateContacts(updatedSelectedContacts);
-    }
+  if (updatedSelectedContacts != null) {
+    selectedContacts.value = updatedSelectedContacts;
   }
-
+}
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -265,7 +226,8 @@ Future<void> validateContacts(Set<Contact> contactsToValidate) async {
                 const SizedBox(height: 16.0),
                 Text(
                   widget.groupName,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w600, fontSize: 16),
                 ),
               ],
             ),
