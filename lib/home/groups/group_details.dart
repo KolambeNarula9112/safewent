@@ -20,6 +20,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
   bool isLoading = true;
   List<String> registeredNumbers = [];
   List<String> phoneNumbers = [];
+  List<Contact> registeredContacts = [];
 
   @override
   void initState() {
@@ -28,9 +29,12 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
   }
 
   Future<void> requestPermissions() async {
+    print('Requesting contacts permission');
     if (await Permission.contacts.request().isGranted) {
+      print('Contacts permission granted');
       fetchContacts();
     } else {
+      print('Contacts permission denied');
       setState(() {
         isLoading = false;
       });
@@ -41,130 +45,163 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
     }
   }
 
-Future<void> fetchContacts() async {
-  print('Fetching contacts');
-  try {
-    final fetchedContacts = await FastContacts.getAllContacts();
-    print('Contacts fetched: ${fetchedContacts.length}');
-    final filteredContacts = _filterContacts(fetchedContacts);
-    setState(() {
-      contacts = filteredContacts;
-      isLoading = false;
-    });
-    await _validateContacts(filteredContacts);
-    extractPhoneNumbers(filteredContacts);
-  } catch (e) {
-    print('Error fetching contacts: $e');
-    setState(() {
-      isLoading = false;
-    });
-  }
-}
-
-List<Contact> _filterContacts(List<Contact> contacts) {
-  return contacts.where((contact) {
-    return contact.phones.isNotEmpty &&
-        contact.phones.first.number.startsWith('+91');
-  }).toList();
-}
-
-void extractPhoneNumbers(List<Contact> contacts) {
-  final numbers = contacts
-      .where((contact) => contact.phones.isNotEmpty)
-      .map((contact) => contact.phones.first.number)
-      .toList();
-  setState(() {
-    phoneNumbers = numbers;
-  });
-  print('Extracted phone numbers: $phoneNumbers');
-}
-
-Future<void> _validateContacts(List<Contact> contacts) async {
-  final numbers = contacts
-      .where((contact) => contact.phones.isNotEmpty)
-      .map((contact) => contact.phones.first.number)
-      .toList();
-
-  final response = await http.post(
-    Uri.parse('http://safewent.com:8000/api/validate-contact'),
-    headers: {'Content-Type': 'application/json'},
-    body: jsonEncode({"numbers": numbers}),
-  );
-
-  if (response.statusCode == 200) {
-    final responseData = jsonDecode(response.body);
-    if (responseData['success'] == true) {
+  Future<void> fetchContacts() async {
+    print('Fetching contacts');
+    try {
+      final fetchedContacts = await FastContacts.getAllContacts();
+      print('Contacts fetched: ${fetchedContacts}');
+      final filteredContacts = _filterContacts(fetchedContacts);
+      print('Filtered contacts: ${filteredContacts.length}');
       setState(() {
-        registeredNumbers = (responseData['registeredNumbers'] as List<dynamic>)
-            .map((item) => (item as Map<String, dynamic>)['phone'] as String)
-            .toList();
+        contacts = filteredContacts;
+        isLoading = false;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text('Registered contacts: ${registeredNumbers.join(', ')}')),
-      );
+      await _validateContacts(filteredContacts);
+      extractPhoneNumbers(filteredContacts);
+    } catch (e) {
+      print('Error fetching contacts: $e');
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
+
+  List<Contact> _filterContacts(List<Contact> contacts) {
+    print('Filtering contacts');
+    return contacts.where((contact) {
+      return contact.phones.isNotEmpty &&
+          contact.phones.first.number.startsWith('+91');
+    }).toList();
+  }
+
+  void extractPhoneNumbers(List<Contact> contacts) {
+    print('Extracting phone numbers');
+    final numbers = contacts
+        .where((contact) => contact.phones.isNotEmpty)
+        .map((contact) => contact.phones.first.number)
+        .toList();
+    setState(() {
+      phoneNumbers = numbers;
+    });
+    print('Extracted phone numbers: $phoneNumbers');
+  }
+
+  Future<void> _validateContacts(List<Contact> contacts) async {
+    print('Validating contacts');
+    final numbers = contacts
+        .where((contact) => contact.phones.isNotEmpty)
+        .map((contact) => contact.phones.first.number)
+        .toList();
+
+    final response = await http.post(
+      Uri.parse('http://safewent.com:8000/api/validate-contact'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({"numbers": numbers}),
+    );
+
+    if (response.statusCode == 200) {
+      print('Validation response received');
+      final responseData = jsonDecode(response.body);
+      if (responseData['success'] == true) {
+        print('Validation successful');
+        setState(() {
+          registeredNumbers = (responseData['registeredNumbers']
+                  as List<dynamic>)
+              .map((item) => (item as Map<String, dynamic>)['phone'] as String)
+              .toList();
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content:
+                  Text('Registered contacts: ${registeredNumbers.join(', ')}')),
+        );
+      } else {
+        print('Validation failed: ${responseData['message']}');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(responseData['message'])),
+        );
+      }
     } else {
+      print('Error validating contacts: ${response.statusCode}');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(responseData['message'])),
+        SnackBar(content: Text('Failed to validate contacts')),
       );
     }
-  } else {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Failed to validate contacts')),
-    );
   }
-}
-void showAddContactDialog() async {
-  final updatedSelectedContacts = await showDialog<Set<Contact>>(
-    context: context,
-    builder: (BuildContext context) {
-      return Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10.0),
-        ),
-        child: Container(
-          width: MediaQuery.of(context).size.width * 0.9,
-          height: MediaQuery.of(context).size.height * 0.6,
-          padding: EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Registered Contacts',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: ListView.builder(
-                  itemCount: registeredNumbers.length,
-                  itemBuilder: (context, i) {
-                    final number = registeredNumbers[i];
-                    return ListTile(
-                      title: Text(number),
-                    );
-                  },
-                ),
-              ),
-              Align(
-                alignment: Alignment.bottomRight,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(context, selectedContacts.value);
-                  },
-                  child: const Text('Close'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    },
-  );
 
-  if (updatedSelectedContacts != null) {
-    selectedContacts.value = updatedSelectedContacts;
+  void showAddContactDialog() async {
+    print('Showing add contact dialog ${contacts.length}');
+    contacts.removeWhere((element) => !registeredNumbers
+        .contains(element.phones[0].number.replaceAll('+91 ', '')));
+
+    print('Showing add contact dialog ${contacts.length}');
+    final updatedSelectedContacts = await showDialog<Set<Contact>>(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10.0),
+          ),
+          child: Container(
+            width: MediaQuery.of(context).size.width * 0.9,
+            height: MediaQuery.of(context).size.height * 0.6,
+            padding: const EdgeInsets.only(
+              top: 20,
+              left: 10,
+              right: 10,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Center(
+                  child: Text(
+                    'Registered Contacts',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: contacts.length,
+                    itemBuilder: (context, i) {
+                      print("check:$registeredContacts,$registeredNumbers");
+                      final contact = contacts[i];
+                      return Column(
+                        children: [
+                          ListTile(
+                            title: Text(contact.displayName ?? 'No Name'),
+                            subtitle: Text(contact.phones.isNotEmpty
+                                ? contact.phones.first.number
+                                : 'No Number'),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.bottomRight,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      print('Closing add contact dialog');
+                      Navigator.pop(context, selectedContacts.value);
+                    },
+                    child: const Text('Close'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (updatedSelectedContacts != null) {
+      print('Updated selected contacts: $updatedSelectedContacts');
+      selectedContacts.value = updatedSelectedContacts;
+    }
   }
-}
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
