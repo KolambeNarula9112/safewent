@@ -129,79 +129,95 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
     }
   }
 
-  void showAddContactDialog() async {
-    print('Showing add contact dialog ${contacts.length}');
-    contacts.removeWhere((element) => !registeredNumbers
-        .contains(element.phones[0].number.replaceAll('+91 ', '')));
+ void showAddContactDialog() async {
+  print('Showing add contact dialog ${contacts.length}');
+  contacts.removeWhere((element) => !registeredNumbers
+      .contains(element.phones[0].number.replaceAll('+91 ', '')));
 
-    print('Showing add contact dialog ${contacts.length}');
-    final updatedSelectedContacts = await showDialog<Set<Contact>>(
-      context: context,
-      builder: (BuildContext context) {
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10.0),
+  print('Showing add contact dialog ${contacts.length}');
+  final updatedSelectedContacts = await showDialog<Set<Contact>>(
+    context: context,
+    builder: (BuildContext context) {
+      return Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10.0),
+        ),
+        child: Container(
+          width: MediaQuery.of(context).size.width * 0.9,
+          height: MediaQuery.of(context).size.height * 0.6,
+          padding: const EdgeInsets.only(
+            top: 20,
+            left: 10,
+            right: 10,
           ),
-          child: Container(
-            width: MediaQuery.of(context).size.width * 0.9,
-            height: MediaQuery.of(context).size.height * 0.6,
-            padding: const EdgeInsets.only(
-              top: 20,
-              left: 10,
-              right: 10,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Center(
-                  child: Text(
-                    'Registered Contacts',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Center(
+                child: Text(
+                  'Registered Contacts',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
-                const SizedBox(height: 16),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: contacts.length,
-                    itemBuilder: (context, i) {
-                      print("check:$registeredContacts,$registeredNumbers");
-                      final contact = contacts[i];
-                      return Column(
-                        children: [
-                          ListTile(
-                            title: Text(contact.displayName ?? 'No Name'),
-                            subtitle: Text(contact.phones.isNotEmpty
-                                ? contact.phones.first.number
-                                : 'No Number'),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: ValueListenableBuilder<Set<Contact>>(
+                  valueListenable: selectedContacts,
+                  builder: (context, value, child) {
+                    return ListView.builder(
+                      itemCount: contacts.length,
+                      itemBuilder: (context, i) {
+                        print("check:$registeredContacts,$registeredNumbers");
+                        final contact = contacts[i];
+                        bool isSelected = value.contains(contact);
+                        return Column(
+                          children: [
+                            ListTile(
+                              leading: Checkbox(
+                                value: isSelected,
+                                onChanged: (bool? value) {
+                                  if (value == true) {
+                                    selectedContacts.value.add(contact);
+                                  } else {
+                                    selectedContacts.value.remove(contact);
+                                  }
+                                  selectedContacts.notifyListeners();
+                                },
+                              ),
+                              title: Text(contact.displayName ?? 'No Name'),
+                              subtitle: Text(contact.phones.isNotEmpty
+                                  ? contact.phones.first.number
+                                  : 'No Number'),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
                 ),
-                Align(
-                  alignment: Alignment.bottomRight,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      print('Closing add contact dialog');
-                      Navigator.pop(context, selectedContacts.value);
-                    },
-                    child: const Text('Close'),
-                  ),
+              ),
+              Align(
+                alignment: Alignment.bottomRight,
+                child: ElevatedButton(
+                  onPressed: () {
+                    print('Closing add contact dialog');
+                    Navigator.pop(context, selectedContacts.value);
+                  },
+                  child: const Text('Close'),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        );
-      },
-    );
+        ),
+      );
+    },
+  );
 
-    if (updatedSelectedContacts != null) {
-      print('Updated selected contacts: $updatedSelectedContacts');
-      selectedContacts.value = updatedSelectedContacts;
-    }
+  if (updatedSelectedContacts != null) {
+    print('Updated selected contacts: $updatedSelectedContacts');
+    selectedContacts.value = updatedSelectedContacts;
   }
-
+}
   @override
   Widget build(BuildContext context) {
     return Scaffold(
