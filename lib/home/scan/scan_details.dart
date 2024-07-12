@@ -34,19 +34,20 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
     super.initState();
     getScanResultDetails();
     getReasons();
-   setShowContactsValue();
+    setShowContactsValue();
   }
 
-void setShowContactsValue() async {
-  SharedPreferences prefs = await SharedPreferences.getInstance();
-  bool showContacts = prefs.getBool("ShowContacts") ?? false;
-  Provider.of<ContactVisibilityProvider>(context, listen: false)
-      .toggleShowContacts(showContacts);
-}
+  void setShowContactsValue() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    bool showContacts = prefs.getBool("ShowContacts") ?? false;
+    Provider.of<ContactVisibilityProvider>(context, listen: false)
+        .toggleShowContacts(showContacts);
+  }
 
   @override
   Widget build(BuildContext context) {
-bool showContacts = Provider.of<ContactVisibilityProvider>(context).showContacts;
+    bool showContacts =
+        Provider.of<ContactVisibilityProvider>(context).showContacts;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: white,
@@ -86,7 +87,7 @@ bool showContacts = Provider.of<ContactVisibilityProvider>(context).showContacts
                   SizedBox(
                     height: 2.h,
                   ),
-                   if (showContacts)
+                  if (showContacts)
                     const Text(
                       'This Vehicle belongs to',
                       style: heading3,
@@ -94,7 +95,7 @@ bool showContacts = Provider.of<ContactVisibilityProvider>(context).showContacts
                   SizedBox(
                     height: 2.h,
                   ),
-                   if (showContacts)
+                  if (showContacts)
                     ListTile(
                       tileColor: white,
                       shape: RoundedRectangleBorder(
