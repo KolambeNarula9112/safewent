@@ -42,6 +42,7 @@ class Constants {
   static String userIDVal = '';
   static int itemsInCart = 0;
   static String showDetails = "true";
+  static String fcmToken='';
 
   static const String email = "email";
   static const String profilePic = "profilePic";
@@ -63,5 +64,6 @@ class Constants {
     print('bloodGroup : $bloodGroupVal');
     print('userID : $userIDVal');
     print(("showDetails:$showDetails"));
+    print("FCMToken:$fcmToken");
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -218,7 +219,7 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
           await makeSOSCall().then((value) {
             Navigator.pop(context);
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(value
+              content: Text(value 
                   ? 'SOS Call made successfully.'
                   : 'Something Went Wrong'),
               backgroundColor: value ? success1 : cancel1,
@@ -293,26 +294,67 @@ class _ScanDetailsScreenState extends State<ScanDetailsScreen> {
     });
   }
 
-  Future<bool> makeSOSCall() async {
-    bool sosCallMade = false;
-    print("Scanned ReasonId for SOS Call: $scannedReasonId");
-    APICalls apiCalls = APICalls(path: qrcodeSOSCallURL, body: {
-      "creatorNumber": Constants.phoneVal,
-      "creatorName": Constants.nameVal,
-      "reasonId": scannedReasonId,
-      "vehicleNumber": scanResult!.vehical.registrationNumber,
-      "user": scanResult!.user.id
-    });
-    await apiCalls.postData().then((response) {
-      print("Response : $response");
-      if (response != null && response.containsKey('status')) {
-        sosCallMade = response['status'] == 'Success';
-      }
-    });
-    return sosCallMade;
-  }
+//   Future<bool> makeSOSCall() async {
+//     bool sosCallMade = false;
+//     print("Scanned ReasonId for SOS Call: $scannedReasonId");
+//     APICalls apiCalls = APICalls(path: qrcodeSOSCallURL, body: {
+//       "creatorNumber": Constants.phoneVal,
+//       "creatorName": Constants.nameVal,
+//       "reasonId": scannedReasonId,
+//       "vehicleNumber": scanResult!.vehical.registrationNumber,
+//       "user": scanResult!.user.id
+//     });
+//     await apiCalls.postData().then((response) {
+//       print("Response : $response");
+//       if (response != null && response.containsKey('status')) {
+//         sosCallMade = response['status'] == 'Success';
+//       }
+//     });
+//     return sosCallMade;
+//   }
+// }
+Future<bool> makeSOSCall() async {
+  bool sosCallMade = false;
+  print("Scanned ReasonId for SOS Call: $scannedReasonId");
+
+  // Send the notification to the device
+  await _sendSOSCallNotification();
+
+  // Make the SOS call
+  APICalls apiCalls = APICalls(path: qrcodeSOSCallURL, body: {
+    "creatorNumber": Constants.phoneVal,
+    "creatorName": Constants.nameVal,
+    "reasonId": scannedReasonId,
+    "vehicleNumber": scanResult!.vehical.registrationNumber,
+    "user": scanResult!.user.id
+  });
+  await apiCalls.postData().then((response) {
+    print("Response : $response");
+    if (response != null && response.containsKey('status')) {
+      sosCallMade = response['status'] == 'Success';
+    }
+  });
+  return sosCallMade;
 }
 
+Future<void> _sendSOSCallNotification() async {
+  try {
+    if (Constants.fcmToken != null) {
+      await FirebaseMessaging.instance.sendMessage(
+        to: Constants.fcmToken!, // Use the non-nullable version with !
+        data: {
+          'type': 'sos_call',
+          // Add any additional data you want to include in the notification
+        },
+      );
+    } else {
+      print('FCM token is null, unable to send SOS call notification');
+    }
+  } catch (e) {
+    print('Error sending SOS call notification: $e');
+  }
+}
+}
 class ReasonsModel {
   final bool status;
   final String message;

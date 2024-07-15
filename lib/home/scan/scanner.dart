@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
 import 'package:softwent/home/scan/scan_details.dart';
 
-
 class QRViewExample extends StatefulWidget {
   const QRViewExample({Key? key}) : super(key: key);
 
@@ -90,15 +89,19 @@ class _QRViewExampleState extends State<QRViewExample> {
         result = scanData;
       });
       if (result?.code != null) {
-         controller.stopCamera();
-          print('inside _onQRViewCreated123456 ${result?.code}');
+        controller.stopCamera();
+        print('inside _onQRViewCreated123456 ${result?.code}');
         print('Scanned QR Code: ${result!.code}');
         pushed = true;
         Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (context) => ScanDetailsScreen(
-                    qrcodeID: result!.code!.substring(29)))).then((value) {
+          context,
+          MaterialPageRoute(
+            builder: (context) => ScanDetailsScreen(
+              qrcodeID: result!.code!.substring(29),
+            ),
+          ),
+        ).then((value) {
+             controller.resumeCamera();
           pushed = false;
         });
       }
