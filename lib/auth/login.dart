@@ -21,6 +21,7 @@ class _LoginPageState extends State<LoginPage> {
   Country _selectedCountry = CountryPickerUtils.getCountryByPhoneCode('91');
   String errorText = '';
   late GenerateOTPModel otpData;
+  bool _isButtonTapped = false;
 
   @override
   void dispose() {
@@ -145,45 +146,49 @@ class _LoginPageState extends State<LoginPage> {
                 height: 10,
               ),
               // const Spacer(),
-              ElevatedButton(
-                onPressed: () async {
-                  if (_phoneController.text.length == 10) {
-                    await sendOTP().then((otpsent) {
-                      if (otpsent == null || !otpsent) {
-                        setState(() {
-                          errorText = 'Something went wrong';
-                        });
-                      }
-                      if (otpsent) {
-                        setState(() {
-                          errorText = '';
-                        });
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => LoginOTP(
-                              phone: _phoneController.text,
-                              countryCode: _selectedCountry.phoneCode,
-                            ),
-                          ),
-                        );
-                      }
-                    });
-                  } else {
-                    setState(() {
-                      errorText = 'Invalid Phone Number!!!';
-                    });
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: primary1,
-                  shape: const StadiumBorder(),
-                  padding: const EdgeInsets.symmetric(vertical: 15),
-                  textStyle: normalTextBold.copyWith(color: white),
-                  maximumSize: const Size.fromHeight(60),
+             ElevatedButton(
+  onPressed: () async {
+    if (!_isButtonTapped) {
+      _isButtonTapped = true; // Set the flag to true
+      if (_phoneController.text.length == 10) {
+        await sendOTP().then((otpsent) {
+          if (otpsent == null || !otpsent) {
+            setState(() {
+              errorText = 'Something went wrong';
+            });
+          }
+          if (otpsent) {
+            setState(() {
+              errorText = '';
+            });
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (context) => LoginOTP(
+                  phone: _phoneController.text,
+                  countryCode: _selectedCountry.phoneCode,
                 ),
-                child: const Text('Send OTP',style: TextStyle(color: white),),
               ),
+            );
+          }
+        });
+      } else {
+        setState(() {
+          errorText = 'Invalid Phone Number!!!';
+        });
+        _isButtonTapped = false;
+      }
+    }
+  },
+  style: ElevatedButton.styleFrom(
+    backgroundColor: primary1,
+    shape: const StadiumBorder(),
+    padding: const EdgeInsets.symmetric(vertical: 15),
+    textStyle: normalTextBold.copyWith(color: white),
+    maximumSize: const Size.fromHeight(60),
+  ),
+  child: const Text('Send OTP', style: TextStyle(color: white)),
+),
               const Spacer(),
             ],
           ),
