@@ -3,11 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:fast_contacts/fast_contacts.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:softwent/styles/styles.dart';
+
+import '../../constants/constants.dart';
 
 class GroupDetailsScreen extends StatefulWidget {
   final String groupName;
+  final String groupId;
 
-  const GroupDetailsScreen({Key? key, required this.groupName})
+  const GroupDetailsScreen(
+      {Key? key, required this.groupName, required this.groupId})
       : super(key: key);
 
   @override
@@ -129,95 +135,127 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
     }
   }
 
- void showAddContactDialog() async {
-  print('Showing add contact dialog ${contacts.length}');
-  contacts.removeWhere((element) => !registeredNumbers
-      .contains(element.phones[0].number.replaceAll('+91 ', '')));
+  void showAddContactDialog() async {
+    print('Showing add contact dialog ${contacts.length}');
+    contacts.removeWhere((element) => !registeredNumbers
+        .contains(element.phones[0].number.replaceAll('+91 ', '')));
 
-  print('Showing add contact dialog ${contacts.length}');
-  final updatedSelectedContacts = await showDialog<Set<Contact>>(
-    context: context,
-    builder: (BuildContext context) {
-      return Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10.0),
-        ),
-        child: Container(
-          width: MediaQuery.of(context).size.width * 0.9,
-          height: MediaQuery.of(context).size.height * 0.6,
-          padding: const EdgeInsets.only(
-            top: 20,
-            left: 10,
-            right: 10,
+    print('Showing add contact dialog ${contacts.length}');
+    final updatedSelectedContacts = await showDialog<Set<Contact>>(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10.0),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Center(
-                child: Text(
-                  'Registered Contacts',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          child: Container(
+            width: MediaQuery.of(context).size.width * 0.9,
+            height: MediaQuery.of(context).size.height * 0.6,
+            padding: const EdgeInsets.only(
+              top: 20,
+              left: 10,
+              right: 10,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Center(
+                  child: Text(
+                    'Registered Contacts',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: ValueListenableBuilder<Set<Contact>>(
-                  valueListenable: selectedContacts,
-                  builder: (context, value, child) {
-                    return ListView.builder(
-                      itemCount: contacts.length,
-                      itemBuilder: (context, i) {
-                        print("check:$registeredContacts,$registeredNumbers");
-                        final contact = contacts[i];
-                        bool isSelected = value.contains(contact);
-                        return Column(
-                          children: [
-                            ListTile(
-                              leading: Checkbox(
-                                value: isSelected,
-                                onChanged: (bool? value) {
-                                  if (value == true) {
-                                    selectedContacts.value.add(contact);
-                                  } else {
-                                    selectedContacts.value.remove(contact);
-                                  }
-                                  selectedContacts.notifyListeners();
-                                },
+                const SizedBox(height: 16),
+                Expanded(
+                  child: ValueListenableBuilder<Set<Contact>>(
+                    valueListenable: selectedContacts,
+                    builder: (context, value, child) {
+                      return ListView.builder(
+                        itemCount: contacts.length,
+                        itemBuilder: (context, i) {
+                          print("check:$registeredContacts,$registeredNumbers");
+                          print("^^^^^^^^^^^^^^^^^${widget.groupId}");
+                          String userId = Constants.userIDVal;
+                          print('################User ID: $userId');
+                          final contact = contacts[i];
+                          bool isSelected = value.contains(contact);
+                          return Column(
+                            children: [
+                              ListTile(
+                                leading: Checkbox(
+                                  value: isSelected,
+                                  onChanged: (bool? value) {
+                                    if (value == true) {
+                                      selectedContacts.value.add(contact);
+                                    } else {
+                                      selectedContacts.value.remove(contact);
+                                    }
+                                    selectedContacts.notifyListeners();
+                                  },
+                                ),
+                                title: Text(contact.displayName ?? 'No Name'),
+                                subtitle: Text(contact.phones.isNotEmpty
+                                    ? contact.phones.first.number
+                                    : 'No Number'),
                               ),
-                              title: Text(contact.displayName ?? 'No Name'),
-                              subtitle: Text(contact.phones.isNotEmpty
-                                  ? contact.phones.first.number
-                                  : 'No Number'),
-                            ),
-                          ],
-                        );
-                      },
-                    );
-                  },
+                            ],
+                          );
+                        },
+                      );
+                    },
+                  ),
                 ),
-              ),
-              Align(
-                alignment: Alignment.bottomRight,
-                child: ElevatedButton(
-                  onPressed: () {
-                    print('Closing add contact dialog');
-                    Navigator.pop(context, selectedContacts.value);
-                  },
-                  child: const Text('Close'),
+                Align(
+                  alignment: Alignment.bottomRight,
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.only(left: 25, right: 25, bottom: 10),
+                    child: Row(
+                      children: [
+                        ElevatedButton(
+                          style: ButtonStyle(
+                            backgroundColor:
+                                MaterialStateProperty.all<Color>(primary1),
+                          ),
+                          onPressed: () {
+                            print('Adding the contacts');
+                            Navigator.pop(context, selectedContacts.value);
+                          },
+                          child: const Text(
+                            'Add',
+                            style: TextStyle(color: white),
+                          ),
+                        ),
+                        const Spacer(),
+                        ElevatedButton(
+                          style: ButtonStyle(
+                            backgroundColor:
+                                MaterialStateProperty.all<Color>(primary1),
+                          ),
+                          onPressed: () {
+                            print('Closing add contact dialog');
+                            Navigator.pop(context, selectedContacts.value);
+                          },
+                          child: const Text('Close',
+                              style: TextStyle(color: white)),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      );
-    },
-  );
+        );
+      },
+    );
 
-  if (updatedSelectedContacts != null) {
-    print('Updated selected contacts: $updatedSelectedContacts');
-    selectedContacts.value = updatedSelectedContacts;
+    if (updatedSelectedContacts != null) {
+      print('Updated selected contacts: $updatedSelectedContacts');
+      selectedContacts.value = updatedSelectedContacts;
+    }
   }
-}
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -235,7 +273,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
             padding: const EdgeInsets.only(right: 16.0),
             child: CircleAvatar(
               radius: 20,
-              backgroundColor: Colors.blue,
+              backgroundColor: primary1,
               child: IconButton(
                 onPressed: () {},
                 icon: const Icon(Icons.check, color: Colors.white),
@@ -291,7 +329,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
               padding: EdgeInsets.zero,
               child: CircleAvatar(
                 radius: 20,
-                backgroundColor: Colors.blue,
+                backgroundColor: primary1,
                 child: IconButton(
                   onPressed: showAddContactDialog,
                   icon: const Icon(Icons.add, color: Colors.white),
@@ -311,12 +349,6 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                     shrinkWrap: true,
                     itemBuilder: (context, i) {
                       final contact = contacts[i];
-                      // return ListTile(
-                      //   title: Text(contact.displayName ?? 'No Name'),
-                      //   subtitle: Text(contact.phones.isNotEmpty
-                      //       ? contact.phones.first.number
-                      //       : 'No Number'),
-                      // );
                     },
                   ),
           ),

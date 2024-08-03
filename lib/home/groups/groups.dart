@@ -11,6 +11,7 @@ import '../notifications/notifications.dart';
 import '../profile/profile.dart';
 import '../store/order_details/cart_details.dart';
 import 'package:badges/badges.dart' as badges;
+
 class GroupsScreen extends StatefulWidget {
   const GroupsScreen({Key? key}) : super(key: key);
 
@@ -19,12 +20,12 @@ class GroupsScreen extends StatefulWidget {
 }
 
 class _GroupsScreenState extends State<GroupsScreen> {
-  List groupNames = []; // List to store group names
+   List<dynamic> groupNames = [];
 
   @override
   void initState() {
     super.initState();
-    getGroups(); // Fetch initial groups data
+    getGroups(); 
   }
 
   @override
@@ -111,7 +112,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                         height: 30.h,
                       ),
                       const Text(
-                       "Coming Soon.....",// 'You do not have any groups',
+                       "Coming Soon.....",
                         style: TextStyle(fontSize: 16),
                       ),
                     ],
@@ -122,8 +123,11 @@ class _GroupsScreenState extends State<GroupsScreen> {
                 itemCount: groupNames.length,
                 shrinkWrap: true,
                 itemBuilder: (context, index) {
+                  print('Group name type: ${groupNames[index].runtimeType}');
+
                   String groupName =
-                      groupNames[index]['group']['name']; // Get group name from list
+                      groupNames[index]['group']['name'];
+                     String groupId = groupNames[index]['group']['_id'];
                   return ListTile(
                     leading: Container(
                       height: 50,
@@ -155,7 +159,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => GroupDetailsScreen(groupName: groupName),
+                            builder: (context) => GroupDetailsScreen(groupName: groupName,groupId: groupId),
                           ),
                         );
                       },
@@ -208,7 +212,8 @@ class _GroupsScreenState extends State<GroupsScreen> {
     print('User ID: $userId');
 
     String groupsUrl = 'api/groups/$userId';
-    print('Groups URL: $groupsUrl');
+    print('----------Groups URL: $groupsUrl');
+    print("---------userId:$userId");
 
     APICalls apiCalls = APICalls(path: groupsUrl, body: {});
     await apiCalls.getData().then((response) {
@@ -221,6 +226,10 @@ class _GroupsScreenState extends State<GroupsScreen> {
           // Assuming response['data'] is a list of group names
           groupNames = List.from(response['body']['data']);
           print('Group names: $groupNames');
+         for (var group in groupNames) {
+          String groupId = group['group']['_id'];
+          print('Group ID: $groupId Type: ${groupId.runtimeType}');
+        }
         });
       } else {
         print('API response does not contain data');
