@@ -4,9 +4,12 @@ import 'package:http/http.dart' as http;
 import 'package:fast_contacts/fast_contacts.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:softwent/api/api_calls.dart';
 import 'package:softwent/styles/styles.dart';
 
 import '../../constants/constants.dart';
+
 class GroupDetailsScreen extends StatefulWidget {
   final String groupName;
   final String groupId;
@@ -27,11 +30,13 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
   List<String> phoneNumbers = [];
   List<Contact> registeredContacts = [];
   List<Contact> addedMembers = [];
+  List<dynamic> groupMembers = [];
 
   @override
   void initState() {
     super.initState();
     requestPermissions();
+    getGroupsMembers();
   }
 
   Future<void> requestPermissions() async {
@@ -135,10 +140,48 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
     }
   }
 
+  Future<void> getGroupsMembers() async {
+    String userId = Constants.userIDVal;
+    print('User ID: $userId');
+
+    String groupmembers = 'api/groupmembers/${widget.groupId}';
+    print('----------Groups URL: $groupmembers');
+
+    APICalls apiCalls = APICalls(path: groupmembers, body: {});
+    
+    await apiCalls.getData().then((response) {
+      print('API response: $response');
+
+      if (response != null &&
+          response['body'].containsKey('success') &&
+          response['body']['success'] == true) {
+        setState(() {
+          groupMembers = List.from(response['body']['data']);
+          print('Group members data: $groupMembers');
+        });
+      } else {
+        print('API response does not contain success or data');
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Failed to fetch groups'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }).catchError((error) {
+      print("Error fetching groups: $error");
+    });
+  }
+
   void showAddContactDialog() async {
     print('Showing add contact dialog ${contacts.length}');
-    contacts.removeWhere((element) => !registeredNumbers
-        .contains(element.phones[0].number.replaceAll('+91 ', '')));
+    // contacts.removeWhere((element) => !registeredNumbers
+    //     .contains(element.phones[0].number.replaceAll('+91 ', '')));
+    final filteredContacts = contacts.where((contact) {
+      return !addedMembers.contains(contact) &&
+          registeredNumbers
+              .contains(contact.phones[0].number.replaceAll('+91 ', ''));
+    }).toList();
 
     print('Showing add contact dialog ${contacts.length}');
     final updatedSelectedContacts = await showDialog<Set<Contact>>(
@@ -171,14 +214,9 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                     valueListenable: selectedContacts,
                     builder: (context, value, child) {
                       return ListView.builder(
-                        itemCount: contacts.length,
+                        itemCount: filteredContacts.length,
                         itemBuilder: (context, i) {
-                          print("Contacts list item ${i + 1}");
-                          print("check:$registeredContacts,$registeredNumbers");
-                          print("^^^^^^^^^^^^^^^^^${widget.groupId}");
-                          String userId = Constants.userIDVal;
-                          print('################User ID: $userId');
-                          final contact = contacts[i];
+                          final contact = filteredContacts[i];
                           bool isSelected = value.contains(contact);
                           return ListTile(
                             leading: Checkbox(
@@ -249,6 +287,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                                 setState(() {
                                   registeredContacts
                                       .addAll(selectedContacts.value);
+                                  addedMembers = [];
                                   addedMembers.addAll(selectedContacts.value);
                                 });
                                 print(
@@ -394,24 +433,23 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
               style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
             ),
           ),
-          Flexible(
-            child: isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : ListView.builder(
-                    itemCount: addedMembers.length,
-                    itemBuilder: (context, index) {
-                      final contact = addedMembers[index];
-                      return ListTile(
-                        title: Text(contact.displayName ?? 'No Name'),
-                        subtitle: Text(contact.phones.isNotEmpty
-                            ? contact.phones.first.number
-                            : 'No Number'),
-                      );
-                    },
-                  ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+ Flexible(
+          child: isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : groupMembers.isNotEmpty
+                  ? ListView.builder(
+                      itemCount: groupMembers.length,
+                      itemBuilder: (context, index) {
+                        final member = groupMembers[index];
+                        return ListTile(
+                          title: Text(member['userid'] ?? 'No User ID'),
+                          subtitle: Text('Group ID: ${member['groupid']}'),
+                        );
+                      },
+                    )
+                  : const Center(child: Text('No group members found')),
+        ),
+      ],
+    ),
+  );
+  }}
