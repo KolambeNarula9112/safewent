@@ -7,7 +7,6 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:softwent/styles/styles.dart';
 
 import '../../constants/constants.dart';
-
 class GroupDetailsScreen extends StatefulWidget {
   final String groupName;
   final String groupId;
@@ -27,6 +26,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
   List<String> registeredNumbers = [];
   List<String> phoneNumbers = [];
   List<Contact> registeredContacts = [];
+  List<Contact> addedMembers = [];
 
   @override
   void initState() {
@@ -173,32 +173,29 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                       return ListView.builder(
                         itemCount: contacts.length,
                         itemBuilder: (context, i) {
+                          print("Contacts list item ${i + 1}");
                           print("check:$registeredContacts,$registeredNumbers");
                           print("^^^^^^^^^^^^^^^^^${widget.groupId}");
                           String userId = Constants.userIDVal;
                           print('################User ID: $userId');
                           final contact = contacts[i];
                           bool isSelected = value.contains(contact);
-                          return Column(
-                            children: [
-                              ListTile(
-                                leading: Checkbox(
-                                  value: isSelected,
-                                  onChanged: (bool? value) {
-                                    if (value == true) {
-                                      selectedContacts.value.add(contact);
-                                    } else {
-                                      selectedContacts.value.remove(contact);
-                                    }
-                                    selectedContacts.notifyListeners();
-                                  },
-                                ),
-                                title: Text(contact.displayName ?? 'No Name'),
-                                subtitle: Text(contact.phones.isNotEmpty
-                                    ? contact.phones.first.number
-                                    : 'No Number'),
-                              ),
-                            ],
+                          return ListTile(
+                            leading: Checkbox(
+                              value: isSelected,
+                              onChanged: (bool? value) {
+                                if (value == true) {
+                                  selectedContacts.value.add(contact);
+                                } else {
+                                  selectedContacts.value.remove(contact);
+                                }
+                                selectedContacts.notifyListeners();
+                              },
+                            ),
+                            title: Text(contact.displayName ?? 'No Name'),
+                            subtitle: Text(contact.phones.isNotEmpty
+                                ? contact.phones.first.number
+                                : 'No Number'),
                           );
                         },
                       );
@@ -217,8 +214,64 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                             backgroundColor:
                                 MaterialStateProperty.all<Color>(primary1),
                           ),
-                          onPressed: () {
-                            print('Adding the contacts');
+                          onPressed: () async {
+                            List<Map<String, dynamic>> members =
+                                selectedContacts.value.map((contact) {
+                              String userId = Constants.userIDVal;
+                              print("User ID: $userId");
+                              return {
+                                "userid": userId,
+                                "shareLocationInGroup": false,
+                              };
+                            }).toList();
+
+                            Map<String, dynamic> body = {
+                              "groupid": widget.groupId,
+                              "members": members,
+                            };
+                            print('Request Body: $body'); // Debugging line
+                            final response = await http.post(
+                              Uri.parse(
+                                  'http://safewent.com:8000/api/groupmembers'),
+                              headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': 'Bearer ${Constants.tokenVal}',
+                              },
+                              body: jsonEncode(body),
+                            );
+                            print(
+                                'Response Status: ${response.statusCode}'); // Debugging line
+                            print(
+                                'Response Body: ${response.body}'); // Debugging line
+                            if (response.statusCode == 200) {
+                              final responseData = jsonDecode(response.body);
+                              if (responseData['success'] == true) {
+                                setState(() {
+                                  registeredContacts
+                                      .addAll(selectedContacts.value);
+                                  addedMembers.addAll(selectedContacts.value);
+                                });
+                                print(
+                                    'Added members: ${addedMembers.map((c) => c.displayName).join(', ')}');
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                      content: Text(
+                                          'Members added to group successfully')),
+                                );
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                      content: Text(
+                                          'Failed to add members: ${responseData['message']}')),
+                                );
+                              }
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                    content: Text('Failed to add members')),
+                              );
+                            }
+
                             Navigator.pop(context, selectedContacts.value);
                           },
                           child: const Text(
@@ -345,10 +398,15 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
             child: isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : ListView.builder(
-                    itemCount: contacts.length,
-                    shrinkWrap: true,
-                    itemBuilder: (context, i) {
-                      final contact = contacts[i];
+                    itemCount: addedMembers.length,
+                    itemBuilder: (context, index) {
+                      final contact = addedMembers[index];
+                      return ListTile(
+                        title: Text(contact.displayName ?? 'No Name'),
+                        subtitle: Text(contact.phones.isNotEmpty
+                            ? contact.phones.first.number
+                            : 'No Number'),
+                      );
                     },
                   ),
           ),
