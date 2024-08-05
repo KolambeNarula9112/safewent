@@ -117,11 +117,10 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
       if (responseData['success'] == true) {
         print('Validation successful');
         setState(() {
-          registeredNumbers = (responseData['registeredNumbers']
-                  as List<dynamic>)
-              .map((item) => RegisteredNumbers.fromJson(item))
-              .toList();
-
+          registeredNumbers =
+              (responseData['registeredNumbers'] as List<dynamic>)
+                  .map((item) => RegisteredNumbers.fromJson(item))
+                  .toList();
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -142,38 +141,40 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
     }
   }
 
-  Future<void> getGroupsMembers() async {
-    String userId = Constants.userIDVal;
-    print('User ID: $userId');
+ Future<void> getGroupsMembers() async {
+  String userId = Constants.userIDVal;
+  print('User ID: $userId');
 
-    String groupmembers = 'api/groupmembers/${widget.groupId}';
-    print('----------Groups URL: $groupmembers');
+  String groupmembers = 'api/groupmembers/${widget.groupId}';
+  print('----------Groups URL: $groupmembers');
 
-    APICalls apiCalls = APICalls(path: groupmembers, body: {});
-    
-    await apiCalls.getData().then((response) {
-      print('API response: $response');
+  APICalls apiCalls = APICalls(path: groupmembers, body: {});
 
-      if (response != null &&
-          response['body'].containsKey('success') &&
-          response['body']['success'] == true) {
-        setState(() {
-          groupMembers = List.from(response['body']['data']);
-          print('Group members data: $groupMembers');
-        });
-      } else {
-        print('API response does not contain success or data');
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to fetch groups'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    }).catchError((error) {
-      print("Error fetching groups: $error");
-    });
-  }
+  await apiCalls.getData().then((response) {
+    print('API response: $response');
+
+    if (response != null &&
+        response['body'].containsKey('success') &&
+        response['body']['success'] == true &&
+        response['body'].containsKey('data') &&
+        response['body']['data'] is List) {
+      setState(() {
+        groupMembers = List<Map<String, dynamic>>.from(response['body']['data']);
+        print('Group members data: $groupMembers');
+      });
+    } else {
+      print('API response does not contain success or data');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Failed to fetch groups'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }).catchError((error) {
+    print("Error fetching groups: $error");
+  });
+}
 
   void showAddContactDialog() async {
     print('Showing add contact dialog ${contacts.length}');
@@ -181,16 +182,16 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
     //     .contains(element.phones[0].number.replaceAll('+91 ', '')));
     final filteredContacts = contacts.where((contact) {
       bool numberFound = false;
-      for(var nummm in registeredNumbers) {
-        if(nummm.phone == contact.phones[0].number.replaceAll('+91 ', '')) {
-          numberFound  = true;
+      for (var nummm in registeredNumbers) {
+        if (nummm.phone == contact.phones[0].number.replaceAll('+91 ', '')) {
+          numberFound = true;
           break;
         }
       }
 
       return !addedMembers.contains(contact) && numberFound;
-          // registeredNumbers
-          //     .contains(contact.phones[0].number.replaceAll('+91 ', ''));
+      // registeredNumbers
+      //     .contains(contact.phones[0].number.replaceAll('+91 ', ''));
     }).toList();
 
     print('Showing add contact dialog ${contacts.length}');
@@ -266,14 +267,16 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                             List<Map<String, dynamic>> members =
                                 selectedContacts.value.map((contact) {
                               String userId = Constants.userIDVal;
-                              for(var nummm in registeredNumbers) {
-                                if(nummm.phone == contact.phones[0].number.replaceAll('+91 ', '')) {
+                              for (var nummm in registeredNumbers) {
+                                if (nummm.phone ==
+                                    contact.phones[0].number
+                                        .replaceAll('+91 ', '')) {
                                   userId = nummm.sId!;
                                 }
                               }
 
                               print("User ID: ${contact.phones} //");
-                            
+
                               return {
                                 "userid": userId,
                                 "shareLocationInGroup": false,
@@ -450,23 +453,24 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
               style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
             ),
           ),
- Flexible(
-          child: isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : groupMembers.isNotEmpty
-                  ? ListView.builder(
-                      itemCount: groupMembers.length,
-                      itemBuilder: (context, index) {
-                        final member = groupMembers[index];
-                        return ListTile(
-                          title: Text(member['userid'] ?? 'No User ID'),
-                          subtitle: Text('Group ID: ${member['groupid']}'),
-                        );
-                      },
-                    )
-                  : const Center(child: Text('No group members found')),
-        ),
-      ],
-    ),
-  );
-  }}
+          Flexible(
+            child: isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : groupMembers.isNotEmpty
+                    ? ListView.builder(
+                        itemCount: groupMembers.length,
+                        itemBuilder: (context, index) {
+                          final member = groupMembers[index];
+                          return ListTile(
+                            title: Text(member['userid']['name']?.toString()?? 'No User ID'),
+                           subtitle:  Text(member['userid']['phone']?.toString()?? 'No User ID'),
+                          );
+                        },
+                      )
+                    : const Center(child: Text('No group members found')),
+          ),
+        ],
+      ),
+    );
+  }
+}
