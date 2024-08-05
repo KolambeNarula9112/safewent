@@ -6,6 +6,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:softwent/api/api_calls.dart';
+import 'package:softwent/models/contacts/verifyContacts.dart';
 import 'package:softwent/styles/styles.dart';
 
 import '../../constants/constants.dart';
@@ -26,7 +27,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
   List<Contact> contacts = [];
   final ValueNotifier<Set<Contact>> selectedContacts = ValueNotifier({});
   bool isLoading = true;
-  List<String> registeredNumbers = [];
+  List<RegisteredNumbers> registeredNumbers = [];
   List<String> phoneNumbers = [];
   List<Contact> registeredContacts = [];
   List<Contact> addedMembers = [];
@@ -68,7 +69,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
         isLoading = false;
       });
       await _validateContacts(filteredContacts);
-      extractPhoneNumbers(filteredContacts);
+      // extractPhoneNumbers(filteredContacts);
     } catch (e) {
       print('Error fetching contacts: $e');
       setState(() {
@@ -118,8 +119,9 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
         setState(() {
           registeredNumbers = (responseData['registeredNumbers']
                   as List<dynamic>)
-              .map((item) => (item as Map<String, dynamic>)['phone'] as String)
+              .map((item) => RegisteredNumbers.fromJson(item))
               .toList();
+
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -178,9 +180,17 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
     // contacts.removeWhere((element) => !registeredNumbers
     //     .contains(element.phones[0].number.replaceAll('+91 ', '')));
     final filteredContacts = contacts.where((contact) {
-      return !addedMembers.contains(contact) &&
-          registeredNumbers
-              .contains(contact.phones[0].number.replaceAll('+91 ', ''));
+      bool numberFound = false;
+      for(var nummm in registeredNumbers) {
+        if(nummm.phone == contact.phones[0].number.replaceAll('+91 ', '')) {
+          numberFound  = true;
+          break;
+        }
+      }
+
+      return !addedMembers.contains(contact) && numberFound;
+          // registeredNumbers
+          //     .contains(contact.phones[0].number.replaceAll('+91 ', ''));
     }).toList();
 
     print('Showing add contact dialog ${contacts.length}');
@@ -256,7 +266,14 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                             List<Map<String, dynamic>> members =
                                 selectedContacts.value.map((contact) {
                               String userId = Constants.userIDVal;
-                              print("User ID: $userId");
+                              for(var nummm in registeredNumbers) {
+                                if(nummm.phone == contact.phones[0].number.replaceAll('+91 ', '')) {
+                                  userId = nummm.sId!;
+                                }
+                              }
+
+                              print("User ID: ${contact.phones} //");
+                            
                               return {
                                 "userid": userId,
                                 "shareLocationInGroup": false,
