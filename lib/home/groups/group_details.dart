@@ -40,6 +40,10 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
     getGroupsMembers();
   }
 
+  void updateGroupMembers() async {
+    await getGroupsMembers();
+  }
+
   Future<void> requestPermissions() async {
     print('Requesting contacts permission');
     if (await Permission.contacts.request().isGranted) {
@@ -122,11 +126,11 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                   .map((item) => RegisteredNumbers.fromJson(item))
                   .toList();
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content:
-                  Text('Registered contacts: ${registeredNumbers.join(', ')}')),
-        );
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //   SnackBar(
+        //       content:
+        //           Text('Registered contacts: ${registeredNumbers.join(', ')}')),
+        // );
       } else {
         print('Validation failed: ${responseData['message']}');
         ScaffoldMessenger.of(context).showSnackBar(
@@ -141,40 +145,49 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
     }
   }
 
- Future<void> getGroupsMembers() async {
-  String userId = Constants.userIDVal;
-  print('User ID: $userId');
+  Future<void> getGroupsMembers() async {
+    String userId = Constants.userIDVal;
+    print('User ID: $userId');
 
-  String groupmembers = 'api/groupmembers/${widget.groupId}';
-  print('----------Groups URL: $groupmembers');
+    String groupmembers = 'api/groupmembers/${widget.groupId}';
+    print('----------Groups URL: $groupmembers');
 
-  APICalls apiCalls = APICalls(path: groupmembers, body: {});
+    APICalls apiCalls = APICalls(path: groupmembers, body: {});
 
-  await apiCalls.getData().then((response) {
-    print('API response: $response');
-
-    if (response != null &&
-        response['body'].containsKey('success') &&
-        response['body']['success'] == true &&
-        response['body'].containsKey('data') &&
-        response['body']['data'] is List) {
-      setState(() {
-        groupMembers = List<Map<String, dynamic>>.from(response['body']['data']);
-        print('Group members data: $groupMembers');
-      });
-    } else {
-      print('API response does not contain success or data');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Failed to fetch groups'),
-          backgroundColor: Colors.red,
-        ),
-      );
-    }
-  }).catchError((error) {
-    print("Error fetching groups: $error");
-  });
-}
+    await apiCalls.getData().then((response) {
+      print('API response: $response');
+      groupMembers = [];
+      if (response != null &&
+          response['body'].containsKey('success') &&
+          response['body']['success'] == true &&
+          response['body'].containsKey('data') &&
+          response['body']['data'] is List) {
+        setState(() {
+          List tempGroupMembers =
+              List<Map<String, dynamic>>.from(response['body']['data']);
+          List<String> uniqueUsers = [];
+          for(var item in tempGroupMembers) {
+            if(!uniqueUsers.contains(item['userid']['_id'])) {
+              uniqueUsers.add(item['userid']['_id']);
+              groupMembers.add(item);
+            }
+          }
+          print('Group members data: $groupMembers');
+        
+        });
+      } else {
+        print('API response does not contain success or data');
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Failed to fetch groups'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }).catchError((error) {
+      print("Error fetching groups: $error");
+    });
+  }
 
   void showAddContactDialog() async {
     print('Showing add contact dialog ${contacts.length}');
@@ -307,11 +320,8 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                                 setState(() {
                                   registeredContacts
                                       .addAll(selectedContacts.value);
-                                  addedMembers = [];
                                   addedMembers.addAll(selectedContacts.value);
                                 });
-                                print(
-                                    'Added members: ${addedMembers.map((c) => c.displayName).join(', ')}');
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                       content: Text(
@@ -324,14 +334,39 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                                           'Failed to add members: ${responseData['message']}')),
                                 );
                               }
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                    content: Text('Failed to add members')),
-                              );
                             }
+                            // if (response.statusCode == 200) {
+                            //   final responseData = jsonDecode(response.body);
+                            //   if (responseData['success'] == true) {
+                            //     setState(() {
+                            //       registeredContacts
+                            //           .addAll(selectedContacts.value);
+                            //       addedMembers = [];
+                            //       addedMembers.addAll(selectedContacts.value);
+                            //     });
+                            //     print(
+                            //         'Added members: ${addedMembers.map((c) => c.displayName).join(', ')}');
+                            //     ScaffoldMessenger.of(context).showSnackBar(
+                            //       SnackBar(
+                            //           content: Text(
+                            //               'Members added to group successfully')),
+                            //     );
+                            //   } else {
+                            //     ScaffoldMessenger.of(context).showSnackBar(
+                            //       SnackBar(
+                            //           content: Text(
+                            //               'Failed to add members: ${responseData['message']}')),
+                            //     );
+                            //   }
+                            // } else {
+                            //   ScaffoldMessenger.of(context).showSnackBar(
+                            //     SnackBar(
+                            //         content: Text('Failed to add members')),
+                            //   );
+                            // }
 
                             Navigator.pop(context, selectedContacts.value);
+                            updateGroupMembers();
                           },
                           child: const Text(
                             'Add',
@@ -462,8 +497,11 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                         itemBuilder: (context, index) {
                           final member = groupMembers[index];
                           return ListTile(
-                            title: Text(member['userid']['name']?.toString()?? 'No User ID'),
-                           subtitle:  Text(member['userid']['phone']?.toString()?? 'No User ID'),
+                            title: Text(member['userid']['name']?.toString() ??
+                                'No User ID'),
+                            subtitle: Text(
+                                member['userid']['phone']?.toString() ??
+                                    'No User ID'),
                           );
                         },
                       )

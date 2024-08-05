@@ -21,6 +21,7 @@ class GroupsScreen extends StatefulWidget {
 
 class _GroupsScreenState extends State<GroupsScreen> {
   List<Map<String, dynamic>> groupNames = [];
+  Set<String> groupNameSet = {};
 
   @override
   void initState() {
@@ -31,172 +32,185 @@ class _GroupsScreenState extends State<GroupsScreen> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: Scaffold(
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          title: const Text('GROUPS',
-              style: TextStyle(color: Colors.blue, fontSize: 20)),
-          automaticallyImplyLeading: false,
-          elevation: 0,
-          actions: [
-            IconButton(
-              onPressed: () {
-                if (groupNames.isNotEmpty) {
-                  setState(() {
-                    groupNames.removeLast();
+        child: Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        title: const Text('GROUPS',
+            style: TextStyle(color: Colors.blue, fontSize: 20)),
+        automaticallyImplyLeading: false,
+        elevation: 0,
+        actions: [
+          IconButton(
+            onPressed: () {
+              if (groupNames.isNotEmpty) {
+                setState(() {
+                  groupNames.removeLast();
+                });
+              }
+            },
+            icon: const Icon(Icons.wallet, color: Colors.black, size: 20),
+          ),
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => const NotificationsScreen()));
+            },
+            icon: const Icon(
+              Icons.notifications_none,
+              color: Colors.black,
+              size: 20,
+            ),
+          ),
+          if (Constants.itemsInCart > 0)
+            badges.Badge(
+              showBadge: Constants.itemsInCart > 0,
+              position: badges.BadgePosition.topEnd(top: 0, end: 0),
+              badgeContent: Text(
+                Constants.itemsInCart.toString(),
+                style: const TextStyle(color: Colors.white),
+              ),
+              child: IconButton(
+                onPressed: () async {
+                  await getCart().then((cart) {
+                    Constants.itemsInCart = cart.data.products.length;
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                CartDetailsScreen(cart: cart)));
                   });
-                }
-              },
-              icon: const Icon(Icons.wallet, color: Colors.black, size: 20),
-            ),
-            IconButton(
-              onPressed: () {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => const NotificationsScreen()));
-              },
-              icon: const Icon(
-                Icons.notifications_none,
-                color: Colors.black,
-                size: 20,
-              ),
-            ),
-            if (Constants.itemsInCart > 0)
-              badges.Badge(
-                showBadge: Constants.itemsInCart > 0,
-                position: badges.BadgePosition.topEnd(top: 0, end: 0),
-                badgeContent: Text(
-                  Constants.itemsInCart.toString(),
-                  style: const TextStyle(color: Colors.white),
-                ),
-                child: IconButton(
-                  onPressed: () async {
-                    await getCart().then((cart) {
-                      Constants.itemsInCart = cart.data.products.length;
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) =>
-                                  CartDetailsScreen(cart: cart)));
-                    });
-                  },
-                  icon: const Icon(Icons.shopping_cart,
-                      color: Colors.black, size: 20),
-                ),
-              ),
-            IconButton(
-              onPressed: () {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => const ProfileScreen()));
-              },
-              icon: const Icon(
-                Icons.person,
-                color: Colors.black,
-                size: 20,
-              ),
-            ),
-          ],
-        ),
-        body: groupNames.isEmpty
-            ? Center(
-                child: SizedBox(
-                  height: 35.h,
-                  width: 70.w,
-                  child: Column(
-                    children: [
-                      SvgPicture.asset(
-                        'assets/svg/noGroups.svg',
-                        height: 30.h,
-                      ),
-                      const Text(
-                       "Coming Soon.....",
-                        style: TextStyle(fontSize: 16),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            : ListView.builder(
-                itemCount: groupNames.length,
-                shrinkWrap: true,
-                itemBuilder: (context, index) {
-                  print('Group name type: ${groupNames[index].runtimeType}');
-
-                  String groupName =
-                      groupNames[index]['group']['name'] ?? 'Unknown Group';
-                  String groupId =
-                      groupNames[index]['group']['_id'] ?? 'Unknown ID';
-                  return ListTile(
-                    leading: Container(
-                      height: 50,
-                      width: 50,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(
-                        Icons.people,
-                        color: Colors.grey,
-                      ),
-                    ),
-                    title: Text(
-                      groupName,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Row(
-                      children: List.generate(
-                        9,
-                        (index) => CircleAvatar(
-                          radius: 10,
-                          backgroundColor: Colors.green[100 * (index + 1)],
-                        ),
-                      ),
-                    ),
-                    trailing: IconButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => GroupDetailsScreen(groupName: groupName,groupId: groupId),
-                          ),
-                        );
-                      },
-                      icon: const Icon(
-                        Icons.chevron_right,
-                        color: Colors.black,
-                      ),
-                    ),
-                  );
                 },
+                icon: const Icon(Icons.shopping_cart,
+                    color: Colors.black, size: 20),
               ),
+            ),
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => const ProfileScreen()));
+            },
+            icon: const Icon(
+              Icons.person,
+              color: Colors.black,
+              size: 20,
+            ),
+          ),
+        ],
+      ),
+      body: groupNames.isEmpty
+          ? Center(
+              child: SizedBox(
+                height: 35.h,
+                width: 70.w,
+                child: Column(
+                  children: [
+                    SvgPicture.asset(
+                      'assets/svg/noGroups.svg',
+                      height: 30.h,
+                    ),
+                    const Text(
+                      "Coming Soon.....",
+                      style: TextStyle(fontSize: 16),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : ListView.builder(
+              itemCount: groupNames.length,
+              shrinkWrap: true,
+              itemBuilder: (context, index) {
+                print('Group name type: ${groupNames[index].runtimeType}');
+
+                String groupName =
+                    groupNames[index]['group']['name'] ?? 'Unknown Group';
+                String groupId =
+                    groupNames[index]['group']['_id'] ?? 'Unknown ID';
+                return ListTile(
+                  leading: Container(
+                    height: 50,
+                    width: 50,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(
+                      Icons.people,
+                      color: Colors.grey,
+                    ),
+                  ),
+                  title: Text(
+                    groupName,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Row(
+                    children: List.generate(
+                      9,
+                      (index) => CircleAvatar(
+                        radius: 10,
+                        backgroundColor: Colors.green[100 * (index + 1)],
+                      ),
+                    ),
+                  ),
+                  trailing: IconButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => GroupDetailsScreen(
+                              groupName: groupName, groupId: groupId),
+                        ),
+                      );
+                    },
+                    icon: const Icon(
+                      Icons.chevron_right,
+                      color: Colors.black,
+                    ),
+                  ),
+                );
+              },
+            ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
           // Show dialog to add a new group
           String? newGroupName = await addGroupDialog();
           if (newGroupName != null && newGroupName.isNotEmpty) {
-            bool success = await addGrouppost(newGroupName);
-            if (success) {
-              setState(() {
-                // Assuming the new group is a map with 'group' key
-                groupNames.add({'group': {'name': newGroupName, '_id': generateGroupId()}});
-              });
+            if (groupNameSet.contains(newGroupName.toLowerCase())) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Group already exists'),
+                  backgroundColor: Colors.red,
+                ),
+              );
+            } else {
+              bool success = await addGrouppost(newGroupName);
+              if (success) {
+                setState(() {
+                  // Assuming the new group is a map with 'group' key
+                  groupNames.add({
+                    'group': {'name': newGroupName, '_id': generateGroupId()}
+                  });
+                  groupNameSet.add(newGroupName.toLowerCase());
+                });
+              }
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(success ? 'Group Added' : 'Something Went Wrong'),
+                  backgroundColor: success ? Colors.green : Colors.red,
+                ),
+              );
             }
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(success ? 'Group Added' : 'Something Went Wrong'),
-                backgroundColor: success ? Colors.green : Colors.red,
-              ),
-            );
           }
         },
         backgroundColor: primary1,
         elevation: 0,
         label: Text(
           'Add New',
-          style:normalTextBold.copyWith(color: white),
+          style: normalTextBold.copyWith(color: white),
         ),
         icon: const Icon(
           Icons.add,
@@ -217,18 +231,25 @@ class _GroupsScreenState extends State<GroupsScreen> {
     APICalls apiCalls = APICalls(path: groupsUrl, body: {});
     await apiCalls.getData().then((response) {
       print('API response: $response');
-
+      groupNames = [];
+      groupNameSet.clear();
       if (response != null &&
           response['body'].containsKey('success') &&
           response['body']['success'] == true) {
         setState(() {
           // Assuming response['data'] is a list of group names
-          groupNames = List.from(response['body']['data']);
+          for (var group in response['body']['data']) {
+            String groupName = group['group']['name'];
+            if (!groupNameSet.contains(groupName.toLowerCase())) {
+              groupNames.add(group);
+              groupNameSet.add(groupName.toLowerCase());
+            }
+          }
           print('Group names: $groupNames');
-         for (var group in groupNames) {
-          String groupId = group['group']['_id'];
-          print('Group ID: $groupId Type: ${groupId.runtimeType}');
-        }
+          for (var group in groupNames) {
+            String groupId = group['group']['_id'];
+            print('Group ID: $groupId Type: ${groupId.runtimeType}');
+          }
         });
       } else {
         print('API response does not contain data');
@@ -311,6 +332,8 @@ class _GroupsScreenState extends State<GroupsScreen> {
 
   String generateGroupId() {
     // Implement a method to generate a unique group ID
-    return DateTime.now().millisecondsSinceEpoch.toString(); // Example implementation
+    return DateTime.now()
+        .millisecondsSinceEpoch
+        .toString(); // Example implementation
   }
 }
