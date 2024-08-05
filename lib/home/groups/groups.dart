@@ -20,12 +20,12 @@ class GroupsScreen extends StatefulWidget {
 }
 
 class _GroupsScreenState extends State<GroupsScreen> {
-   List<dynamic> groupNames = [];
+  List<Map<String, dynamic>> groupNames = [];
 
   @override
   void initState() {
     super.initState();
-    getGroups(); 
+    getGroups();
   }
 
   @override
@@ -126,8 +126,9 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   print('Group name type: ${groupNames[index].runtimeType}');
 
                   String groupName =
-                      groupNames[index]['group']['name'];
-                     String groupId = groupNames[index]['group']['_id'];
+                      groupNames[index]['group']['name'] ?? 'Unknown Group';
+                  String groupId =
+                      groupNames[index]['group']['_id'] ?? 'Unknown ID';
                   return ListTile(
                     leading: Container(
                       height: 50,
@@ -171,40 +172,38 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   );
                 },
               ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () async {
-            await addGroupDialog().then((groupName) async {
-              if (groupName!.isNotEmpty) {
-                await addGrouppost(groupName).then((value) {
-                  if (value) {
-                    setState(() {
-                      groupNames.add(groupName); // Add new group name to list
-                    });
-                  }
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content:
-                          Text(value ? 'Group Added' : 'Something Went Wrong'),
-                      backgroundColor: value ? Colors.green : Colors.red,
-                    ),
-                  );
-                });
-              }
-            });
-          },
-          backgroundColor: primary1,
-          elevation: 0,
-          label: Text(
-            'Add New',
-            style: normalTextBold.copyWith(color: white),
-          ),
-          icon: const Icon(
-            Icons.add,
-            color: Colors.white,
-          ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () async {
+          // Show dialog to add a new group
+          String? newGroupName = await addGroupDialog();
+          if (newGroupName != null && newGroupName.isNotEmpty) {
+            bool success = await addGrouppost(newGroupName);
+            if (success) {
+              setState(() {
+                // Assuming the new group is a map with 'group' key
+                groupNames.add({'group': {'name': newGroupName, '_id': generateGroupId()}});
+              });
+            }
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(success ? 'Group Added' : 'Something Went Wrong'),
+                backgroundColor: success ? Colors.green : Colors.red,
+              ),
+            );
+          }
+        },
+        backgroundColor: primary1,
+        elevation: 0,
+        label: Text(
+          'Add New',
+          style:normalTextBold.copyWith(color: white),
+        ),
+        icon: const Icon(
+          Icons.add,
+          color: Colors.white,
         ),
       ),
-    );
+    ));
   }
 
   Future<void> getGroups() async {
@@ -308,5 +307,10 @@ class _GroupsScreenState extends State<GroupsScreen> {
     }
 
     return groupAdded;
+  }
+
+  String generateGroupId() {
+    // Implement a method to generate a unique group ID
+    return DateTime.now().millisecondsSinceEpoch.toString(); // Example implementation
   }
 }
