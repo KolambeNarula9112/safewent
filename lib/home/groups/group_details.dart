@@ -496,12 +496,24 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                         itemCount: groupMembers.length,
                         itemBuilder: (context, index) {
                           final member = groupMembers[index];
-                          return ListTile(
-                            title: Text(member['userid']['name']?.toString() ??
-                                'No User ID'),
-                            subtitle: Text(
-                                member['userid']['phone']?.toString() ??
-                                    'No User ID'),
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 20, vertical: 5),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: primary1,
+                                  ),
+                                  borderRadius: BorderRadius.circular(10)),
+                              child: ListTile(
+                                title: Text(
+                                    member['userid']['name']?.toString() ??
+                                        'No User ID'),
+                                subtitle: Text(
+                                    member['userid']['phone']?.toString() ??
+                                        'No User ID'),
+                              ),
+                            ),
                           );
                         },
                       )

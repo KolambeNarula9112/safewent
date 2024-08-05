@@ -131,47 +131,60 @@ class _GroupsScreenState extends State<GroupsScreen> {
                 String groupId =
                     groupNames[index]['group']['_id'] ?? 'Unknown ID';
                 return ListTile(
-                  leading: Container(
-                    height: 50,
-                    width: 50,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[300],
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(
-                      Icons.people,
-                      color: Colors.grey,
-                    ),
-                  ),
-                  title: Text(
-                    groupName,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Row(
-                    children: List.generate(
-                      9,
-                      (index) => CircleAvatar(
-                        radius: 10,
-                        backgroundColor: Colors.green[100 * (index + 1)],
+                    leading: Container(
+                      height: 50,
+                      width: 50,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[300],
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.people,
+                        color: Colors.grey,
                       ),
                     ),
-                  ),
-                  trailing: IconButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => GroupDetailsScreen(
-                              groupName: groupName, groupId: groupId),
-                        ),
-                      );
-                    },
-                    icon: const Icon(
-                      Icons.chevron_right,
-                      color: Colors.black,
+                    title: Text(
+                      groupName,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
-                  ),
-                );
+                    subtitle: Row(
+                      children: List.generate(
+                        9,
+                        (index) => CircleAvatar(
+                          radius: 10,
+                          backgroundColor: Colors.green[100 * (index + 1)],
+                        ),
+                      ),
+                    ),
+                    trailing: Padding(
+                      padding: const EdgeInsets.only(bottom: 5,),
+                      child: Container(
+                        padding: const EdgeInsets.only(left: 2,right: 2),
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: primary1,
+                        ),
+                        child: Center(
+                          child: IconButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => GroupDetailsScreen(
+                                      groupName: groupName, groupId: groupId),
+                                ),
+                              );
+                            },
+                            icon: const Icon(
+                              Icons.chevron_right,
+                              color: Colors.white, // Icon color
+                            ),
+                          ),
+                        ),
+                      ),
+                    ));
               },
             ),
       floatingActionButton: FloatingActionButton.extended(
@@ -199,7 +212,8 @@ class _GroupsScreenState extends State<GroupsScreen> {
               }
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(success ? 'Group Added' : 'Something Went Wrong'),
+                  content:
+                      Text(success ? 'Group Added' : 'Something Went Wrong'),
                   backgroundColor: success ? Colors.green : Colors.red,
                 ),
               );
@@ -331,9 +345,6 @@ class _GroupsScreenState extends State<GroupsScreen> {
   }
 
   String generateGroupId() {
-    // Implement a method to generate a unique group ID
-    return DateTime.now()
-        .millisecondsSinceEpoch
-        .toString(); // Example implementation
+    return DateTime.now().millisecondsSinceEpoch.toString();
   }
 }
