@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -131,60 +133,102 @@ class _GroupsScreenState extends State<GroupsScreen> {
                 String groupId =
                     groupNames[index]['group']['_id'] ?? 'Unknown ID';
                 return ListTile(
-                    leading: Container(
-                      height: 50,
-                      width: 50,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(
-                        Icons.people,
-                        color: Colors.grey,
+                  leading: Container(
+                    height: 50,
+                    width: 50,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(
+                      Icons.people,
+                      color: Colors.grey,
+                    ),
+                  ),
+                  title: Text(
+                    groupName,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Row(
+                    children: List.generate(
+                      9,
+                      (index) => CircleAvatar(
+                        radius: 10,
+                        backgroundColor: Colors.green[100 * (index + 1)],
                       ),
                     ),
-                    title: Text(
-                      groupName,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  trailing: Padding(
+                    padding: const EdgeInsets.only(
+                      bottom: 5,
                     ),
-                    subtitle: Row(
-                      children: List.generate(
-                        9,
-                        (index) => CircleAvatar(
-                          radius: 10,
-                          backgroundColor: Colors.green[100 * (index + 1)],
-                        ),
-                      ),
-                    ),
-                    trailing: Padding(
-                      padding: const EdgeInsets.only(bottom: 5,),
-                      child: Container(
-                        padding: const EdgeInsets.only(left: 2,right: 2),
-                        width: 40,
-                        height: 40,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: primary1,
-                        ),
-                        child: Center(
-                          child: IconButton(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => GroupDetailsScreen(
-                                      groupName: groupName, groupId: groupId),
-                                ),
-                              );
-                            },
-                            icon: const Icon(
-                              Icons.chevron_right,
-                              color: Colors.white, // Icon color
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.only(left: 2, right: 2),
+                          width: 40,
+                          height: 40,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: primary1,
+                          ),
+                          child: Center(
+                            child: IconButton(
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => GroupDetailsScreen(
+                                        groupName: groupName, groupId: groupId),
+                                  ),
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.chevron_right,
+                                color: Colors.white, // Icon color
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ));
+                     
+                        Container(
+                          width: 20,
+                          height: 20,
+                          margin: EdgeInsets.only(right: 10,bottom: 15),
+                          child: IconButton(
+                            onPressed: () async {
+                              bool success = await deleteGroup(groupId);
+                              if (success) {
+                                setState(() {
+                                  groupNames.removeAt(index);
+                                  groupNameSet.remove(groupName.toLowerCase());
+                                });
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Group Deleted'),
+                                    backgroundColor: Colors.green,
+                                  ),
+                                );
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Failed to delete group'),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              }
+                            },
+                            icon: const Icon(
+                              Icons.delete,
+                              color: primary1,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
               },
             ),
       floatingActionButton: FloatingActionButton.extended(
@@ -209,6 +253,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   });
                   groupNameSet.add(newGroupName.toLowerCase());
                 });
+                getGroups();
               }
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
@@ -346,5 +391,29 @@ class _GroupsScreenState extends State<GroupsScreen> {
 
   String generateGroupId() {
     return DateTime.now().millisecondsSinceEpoch.toString();
+  }
+
+  Future<bool> deleteGroup(String groupId) async {
+    bool groupDeleted = false;
+    APICalls apiCalls = APICalls(path: '$deletegroup/$groupId', body: {});
+
+    final response = await apiCalls.deleteData();
+    if (response != null && response.containsKey('success')) {
+      if (response['success'] == true) {
+        groupDeleted = true;
+        print('Group Deleted successfully:$groupId');
+      } else {
+        print('Failed to delete group: ${response['message']}');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(response['message'])),
+        );
+      }
+    } else {
+      print('Error deleting group');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to delete group')),
+      );
+    }
+    return groupDeleted;
   }
 }

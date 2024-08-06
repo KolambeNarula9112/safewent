@@ -9,6 +9,7 @@ import 'package:softwent/api/api_calls.dart';
 import 'package:softwent/models/contacts/verifyContacts.dart';
 import 'package:softwent/styles/styles.dart';
 
+import '../../api/api_urls.dart';
 import '../../constants/constants.dart';
 
 class GroupDetailsScreen extends StatefulWidget {
@@ -109,38 +110,27 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
         .map((contact) => contact.phones.first.number)
         .toList();
 
-    final response = await http.post(
-      Uri.parse('http://safewent.com:8000/api/validate-contact'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({"numbers": numbers}),
+    APICalls apiCalls = APICalls(
+      path: validate,
+      body: {"numbers": numbers},
     );
 
-    if (response.statusCode == 200) {
-      print('Validation response received');
-      final responseData = jsonDecode(response.body);
-      if (responseData['success'] == true) {
-        print('Validation successful');
-        setState(() {
-          registeredNumbers =
-              (responseData['registeredNumbers'] as List<dynamic>)
-                  .map((item) => RegisteredNumbers.fromJson(item))
-                  .toList();
-        });
-        // ScaffoldMessenger.of(context).showSnackBar(
-        //   SnackBar(
-        //       content:
-        //           Text('Registered contacts: ${registeredNumbers.join(', ')}')),
-        // );
-      } else {
-        print('Validation failed: ${responseData['message']}');
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(responseData['message'])),
-        );
-      }
-    } else {
-      print('Error validating contacts: ${response.statusCode}');
+    // Call the API
+    final response = await apiCalls.postData();
+
+    if (response != null && response['success'] == true) {
+      print('Validation successful');
+      setState(() {
+        registeredNumbers = (response['registeredNumbers'] as List<dynamic>)
+            .map((item) => RegisteredNumbers.fromJson(item))
+            .toList();
+      });
+         } else {
+      print('Validation failed: ${response?['message'] ?? 'Unknown error'}');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to validate contacts')),
+        SnackBar(
+            content:
+                Text(response?['message'] ?? 'Failed to validate contacts')),
       );
     }
   }
@@ -166,14 +156,13 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
           List tempGroupMembers =
               List<Map<String, dynamic>>.from(response['body']['data']);
           List<String> uniqueUsers = [];
-          for(var item in tempGroupMembers) {
-            if(!uniqueUsers.contains(item['userid']['_id'])) {
+          for (var item in tempGroupMembers) {
+            if (!uniqueUsers.contains(item['userid']['_id'])) {
               uniqueUsers.add(item['userid']['_id']);
               groupMembers.add(item);
             }
           }
           print('Group members data: $groupMembers');
-        
         });
       } else {
         print('API response does not contain success or data');
@@ -203,8 +192,6 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
       }
 
       return !addedMembers.contains(contact) && numberFound;
-      // registeredNumbers
-      //     .contains(contact.phones[0].number.replaceAll('+91 ', ''));
     }).toList();
 
     print('Showing add contact dialog ${contacts.length}');
@@ -300,70 +287,40 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                               "groupid": widget.groupId,
                               "members": members,
                             };
-                            print('Request Body: $body'); // Debugging line
-                            final response = await http.post(
-                              Uri.parse(
-                                  'http://safewent.com:8000/api/groupmembers'),
-                              headers: {
-                                'Content-Type': 'application/json',
-                                'Authorization': 'Bearer ${Constants.tokenVal}',
-                              },
-                              body: jsonEncode(body),
+                            print('Request Bod: $body'); // Debugging line
+                            print(
+                                "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ $members['userid']");
+                            print(
+                                'User IDs: ${members.map((member) => member['userid']).toList()}');
+
+                            APICalls apiCalls = APICalls(
+                              path: addmember,
+                              body: body,
                             );
+                            final response = await apiCalls.postData();
                             print(
-                                'Response Status: ${response.statusCode}'); // Debugging line
-                            print(
-                                'Response Body: ${response.body}'); // Debugging line
-                            if (response.statusCode == 200) {
-                              final responseData = jsonDecode(response.body);
-                              if (responseData['success'] == true) {
-                                setState(() {
-                                  registeredContacts
-                                      .addAll(selectedContacts.value);
-                                  addedMembers.addAll(selectedContacts.value);
-                                });
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                      content: Text(
-                                          'Members added to group successfully')),
-                                );
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                      content: Text(
-                                          'Failed to add members: ${responseData['message']}')),
-                                );
-                              }
+                                'Response Status: ${response != null ? 200 : 'Error'}'); // Debugging line
+                            print('Response Body: $response');
+
+                            if (response != null &&
+                                response['success'] == true) {
+                              setState(() {
+                                registeredContacts
+                                    .addAll(selectedContacts.value);
+                                addedMembers.addAll(selectedContacts.value);
+                              });
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                    content: Text(
+                                        'Members added to group successfully')),
+                              );
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                    content: Text(
+                                        'Failed to add members: ${response?['message'] ?? 'Unknown error'}')),
+                              );
                             }
-                            // if (response.statusCode == 200) {
-                            //   final responseData = jsonDecode(response.body);
-                            //   if (responseData['success'] == true) {
-                            //     setState(() {
-                            //       registeredContacts
-                            //           .addAll(selectedContacts.value);
-                            //       addedMembers = [];
-                            //       addedMembers.addAll(selectedContacts.value);
-                            //     });
-                            //     print(
-                            //         'Added members: ${addedMembers.map((c) => c.displayName).join(', ')}');
-                            //     ScaffoldMessenger.of(context).showSnackBar(
-                            //       SnackBar(
-                            //           content: Text(
-                            //               'Members added to group successfully')),
-                            //     );
-                            //   } else {
-                            //     ScaffoldMessenger.of(context).showSnackBar(
-                            //       SnackBar(
-                            //           content: Text(
-                            //               'Failed to add members: ${responseData['message']}')),
-                            //     );
-                            //   }
-                            // } else {
-                            //   ScaffoldMessenger.of(context).showSnackBar(
-                            //     SnackBar(
-                            //         content: Text('Failed to add members')),
-                            //   );
-                            // }
 
                             Navigator.pop(context, selectedContacts.value);
                             updateGroupMembers();
@@ -401,6 +358,45 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
       print('Updated selected contacts: $updatedSelectedContacts');
       selectedContacts.value = updatedSelectedContacts;
     }
+  }
+
+  Future<bool> deleteMembers(String userId, String groupId) async {
+    bool memberDeleted = false;
+    print('Attempting to delete member: $userId from group: $groupId');
+    APICalls apiCalls = APICalls(
+      path: deletemembers,
+      body: {
+        "userId": userId,
+        "groupId": groupId,
+      },
+    );
+    try {
+      print('Making delete request to API...');
+      final response = await apiCalls.deleteData();
+      print('API response: $response');
+      if (response != null && response.containsKey('success')) {
+        if (response['success'] == true) {
+          memberDeleted = true;
+          print('Member Deleted successfully: $userId');
+        } else {
+          print('Failed to delete member: ${response['message']}');
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(response['message'])),
+          );
+        }
+      } else {
+        print('Unexpected response format. Response: $response');
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to delete member')),
+        );
+      }
+    } catch (error) {
+      print('Error deleting member: $error');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Error deleting member')),
+      );
+    }
+    return memberDeleted;
   }
 
   @override
@@ -496,22 +492,50 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                         itemCount: groupMembers.length,
                         itemBuilder: (context, index) {
                           final member = groupMembers[index];
+                          final userid = member['userid'];
+
+                          // Print the userid to the console for debugging
+                       print('User ID@@@@@@@@@@@@@@@@: ${userid['_id']}');
+
                           return Padding(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 20, vertical: 5),
                             child: Container(
                               decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: primary1,
-                                  ),
-                                  borderRadius: BorderRadius.circular(10)),
+                                border: Border.all(color: primary1),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                               child: ListTile(
                                 title: Text(
-                                    member['userid']['name']?.toString() ??
-                                        'No User ID'),
+                                  userid['name']?.toString() ??
+                                      'No User ID', // Accessing name correctly
+                                ),
                                 subtitle: Text(
-                                    member['userid']['phone']?.toString() ??
-                                        'No User ID'),
+                                  userid['phone']?.toString() ??
+                                      'No Phone Number', // Accessing phone correctly
+                                ),
+                                trailing: IconButton(
+                                  onPressed: () async {
+                                    print(
+                                        "Deleting User ID: ${userid['_id']}"); // Add this line
+                                    bool success = await deleteMembers(
+                                        userid['_id'],
+                                        widget
+                                            .groupId); // Ensure to pass the correct ID
+                                    if (success) {
+                                      setState(() {
+                                        groupMembers.removeAt(
+                                            index); // Use removeAt instead of remove
+                                      });
+                                    }
+                                    print(
+                                        "@@@@Deleting User ID: ${userid['id']}"); // Add this line
+                                  },
+                                  icon: const Icon(
+                                    Icons.delete,
+                                    color: Colors.red,
+                                  ),
+                                ),
                               ),
                             ),
                           );
