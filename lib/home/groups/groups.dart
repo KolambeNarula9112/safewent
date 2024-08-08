@@ -178,13 +178,13 @@ class _GroupsScreenState extends State<GroupsScreen> {
                           child: Center(
                             child: IconButton(
                               onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => GroupDetailsScreen(
-                                        groupName: groupName, groupId: groupId),
-                                  ),
-                                );
+                                // Navigator.push(
+                                //   context,
+                                //   MaterialPageRoute(
+                                //     builder: (context) => GroupDetailsScreen(
+                                //         groupName: groupName, groupId: groupId),
+                                //   ),
+                                // );
                               },
                               icon: Transform.translate(
                                 offset: Offset(-6, -7),
