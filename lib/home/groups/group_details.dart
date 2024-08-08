@@ -33,6 +33,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
   List<Contact> registeredContacts = [];
   List<Contact> addedMembers = [];
   List<dynamic> groupMembers = [];
+  bool isSwitched = false;
 
   @override
   void initState() {
@@ -125,7 +126,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
             .map((item) => RegisteredNumbers.fromJson(item))
             .toList();
       });
-         } else {
+    } else {
       print('Validation failed: ${response?['message'] ?? 'Unknown error'}');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -493,10 +494,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                         itemBuilder: (context, index) {
                           final member = groupMembers[index];
                           final userid = member['userid'];
-
-                          // Print the userid to the console for debugging
-                       print('User ID@@@@@@@@@@@@@@@@: ${userid['_id']}');
-
+                          print('User ID@@@@@@@@@@@@@@@@: ${userid['_id']}');
                           return Padding(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 20, vertical: 5),
@@ -506,30 +504,42 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: ListTile(
+                                leading: SizedBox(
+                                  width: 45,
+                                  height: 40,
+                                  child: FittedBox(
+                                     fit: BoxFit.fill,
+                                    child: Switch(
+                                      value: isSwitched,
+                                      onChanged: (value) {
+                                        setState(() {
+                                          isSwitched = value;
+                                        });
+                                      },
+                                      activeColor: Colors.red,
+                                      activeTrackColor: Colors.blue,
+                                    ),
+                                  ),
+                                ),
                                 title: Text(
-                                  userid['name']?.toString() ??
-                                      'No User ID', // Accessing name correctly
+                                  userid['name']?.toString() ?? 'No User ID',
                                 ),
                                 subtitle: Text(
                                   userid['phone']?.toString() ??
-                                      'No Phone Number', // Accessing phone correctly
+                                      'No Phone Number',
                                 ),
                                 trailing: IconButton(
                                   onPressed: () async {
-                                    print(
-                                        "Deleting User ID: ${userid['_id']}"); // Add this line
+                                    print("Deleting User ID: ${userid['_id']}");
                                     bool success = await deleteMembers(
-                                        userid['_id'],
-                                        widget
-                                            .groupId); // Ensure to pass the correct ID
+                                        userid['_id'], widget.groupId);
                                     if (success) {
                                       setState(() {
-                                        groupMembers.removeAt(
-                                            index); // Use removeAt instead of remove
+                                        groupMembers.removeAt(index);
                                       });
                                     }
                                     print(
-                                        "@@@@Deleting User ID: ${userid['id']}"); // Add this line
+                                        "@@@@Deleting User ID: ${userid['id']}");
                                   },
                                   icon: const Icon(
                                     Icons.delete,
