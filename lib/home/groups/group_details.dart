@@ -10,88 +10,88 @@ import 'package:softwent/home/groups/mapscreen.dart';
 import 'package:softwent/models/contacts/verifyContacts.dart';
 import 'package:softwent/styles/styles.dart';
 
-// import '../../api/api_urls.dart';
-// import '../../constants/constants.dart';
+import '../../api/api_urls.dart';
+import '../../constants/constants.dart';
 
-// class GroupDetailsScreen extends StatefulWidget {
-//   final String groupName;
-//   final String groupId;
+class GroupDetailsScreen extends StatefulWidget {
+  final String groupName;
+  final String groupId;
 
-//   const GroupDetailsScreen(
-//       {Key? key, required this.groupName, required this.groupId})
-//       : super(key: key);
+  const GroupDetailsScreen(
+      {Key? key, required this.groupName, required this.groupId})
+      : super(key: key);
 
-//   @override
-//   State<GroupDetailsScreen> createState() => _GroupDetailsScreenState();
-// }
+  @override
+  State<GroupDetailsScreen> createState() => _GroupDetailsScreenState();
+}
 
-// class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
-//   List<Contact> contacts = [];
-//   final ValueNotifier<Set<Contact>> selectedContacts = ValueNotifier({});
-//   bool isLoading = true;
-//   List<RegisteredNumbers> registeredNumbers = [];
-//   List<String> phoneNumbers = [];
-//   List<Contact> registeredContacts = [];
-//   List<Contact> addedMembers = [];
-//   List<dynamic> groupMembers = [];
-//   bool isSwitched = false;
+class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
+  List<Contact> contacts = [];
+  final ValueNotifier<Set<Contact>> selectedContacts = ValueNotifier({});
+  bool isLoading = true;
+  List<RegisteredNumbers> registeredNumbers = [];
+  List<String> phoneNumbers = [];
+  List<Contact> registeredContacts = [];
+  List<Contact> addedMembers = [];
+  List<dynamic> groupMembers = [];
+  bool isSwitched = false;
 
-//   @override
-//   void initState() {
-//     super.initState();
-//     requestPermissions();
-//     getGroupsMembers();
-//   }
+  @override
+  void initState() {
+    super.initState();
+    requestPermissions();
+    getGroupsMembers();
+  }
 
-//   void updateGroupMembers() async {
-//     await getGroupsMembers();
-//   }
+  void updateGroupMembers() async {
+    await getGroupsMembers();
+  }
 
-//   Future<void> requestPermissions() async {
-//     print('Requesting contacts permission');
-//     if (await Permission.contacts.request().isGranted) {
-//       print('Contacts permission granted');
-//       fetchContacts();
-//     } else {
-//       print('Contacts permission denied');
-//       setState(() {
-//         isLoading = false;
-//       });
-//       ScaffoldMessenger.of(context).showSnackBar(
-//         SnackBar(
-//             content: Text('Contacts permission is required to fetch contacts')),
-//       );
-//     }
-//   }
+  Future<void> requestPermissions() async {
+    print('Requesting contacts permission');
+    if (await Permission.contacts.request().isGranted) {
+      print('Contacts permission granted');
+      fetchContacts();
+    } else {
+      print('Contacts permission denied');
+      setState(() {
+        isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+            content: Text('Contacts permission is required to fetch contacts')),
+      );
+    }
+  }
 
-//   Future<void> fetchContacts() async {
-//     print('Fetching contacts');
-//     try {
-//       final fetchedContacts = await FastContacts.getAllContacts();
-//       print('Contacts fetched: ${fetchedContacts}');
-//       final filteredContacts = _filterContacts(fetchedContacts);
-//       print('Filtered contacts: ${filteredContacts.length}');
-//       setState(() {
-//         contacts = filteredContacts;
-//         isLoading = false;
-//       });
-//       await _validateContacts(filteredContacts);
-//       // extractPhoneNumbers(filteredContacts);
-//     } catch (e) {
-//       print('Error fetching contacts: $e');
-//       setState(() {
-//         isLoading = false;
-//       });
-//     }
-//   }
+  Future<void> fetchContacts() async {
+    print('Fetching contacts');
+    try {
+      final fetchedContacts = await FastContacts.getAllContacts();
+      print('Contacts fetched: ${fetchedContacts}');
+      final filteredContacts = _filterContacts(fetchedContacts);
+      print('Filtered contacts: ${filteredContacts.length}');
+      setState(() {
+        contacts = filteredContacts;
+        isLoading = false;
+      });
+      await _validateContacts(filteredContacts);
+      // extractPhoneNumbers(filteredContacts);
+    } catch (e) {
+      print('Error fetching contacts: $e');
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
 
-//   List<Contact> _filterContacts(List<Contact> contacts) {
-//     print('Filtering contacts');
-//     return contacts.where((contact) {
-//       return contact.phones.isNotEmpty &&
-//           contact.phones.first.number.startsWith('+91');
-//     }).toList();
-//   }
+  List<Contact> _filterContacts(List<Contact> contacts) {
+    print('Filtering contacts');
+    return contacts.where((contact) {
+      return contact.phones.isNotEmpty &&
+          contact.phones.first.number.startsWith('+91');
+    }).toList();
+  }
 
   void extractPhoneNumbers(List<Contact> contacts) {
     print('Extracting phone numbers');
@@ -169,14 +169,13 @@ import 'package:softwent/styles/styles.dart';
           List tempGroupMembers =
               List<Map<String, dynamic>>.from(response['body']['data']);
           List<String> uniqueUsers = [];
-          for(var item in tempGroupMembers) {
-            if(!uniqueUsers.contains(item['userid']['_id'])) {
+          for (var item in tempGroupMembers) {
+            if (!uniqueUsers.contains(item['userid']['_id'])) {
               uniqueUsers.add(item['userid']['_id']);
               groupMembers.add(item);
             }
           }
           print('Group members data: $groupMembers');
-        
         });
       } else {
         print('API response does not contain success or data');
@@ -409,6 +408,7 @@ import 'package:softwent/styles/styles.dart';
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -419,26 +419,32 @@ import 'package:softwent/styles/styles.dart';
           },
         ),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16.0),
-            child: CircleAvatar(
-              radius: 20,
-              backgroundColor: primary1,
-              child: IconButton(
-                onPressed: () {
-                  print("map page nav");
-                  Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => MapScreen(),
-                  ),
-                );
-                },
-                icon: const Icon(Icons.check, color: Colors.white),
-              ),
-            ),
+          IconButton(
+            onPressed: () {},
+            icon: const Icon(Icons.more_vert_sharp, size: 24),
           ),
         ],
+        // actions: [
+        //   Padding(
+        //     padding: const EdgeInsets.only(right: 16.0),
+        //     child: CircleAvatar(
+        //       radius: 20,
+        //       backgroundColor: primary1,
+        //       child: IconButton(
+        //         onPressed: () {
+        //           print("map page nav");
+        //           Navigator.push(
+        //           context,
+        //           MaterialPageRoute(
+        //             builder: (context) => MapScreen(),
+        //           ),
+        //         );
+        //         },
+        //         icon: const Icon(Icons.check, color: Colors.white),
+        //       ),
+        //     ),
+        //   ),
+        // ],
       ),
       body: Column(
         children: [
@@ -459,8 +465,8 @@ import 'package:softwent/styles/styles.dart';
                       radius: 40,
                     ),
                     Positioned(
-                      right: -10,
-                      bottom: 0,
+                      right: -30,
+                      bottom: -5,
                       child: ElevatedButton(
                         onPressed: () {},
                         style: ElevatedButton.styleFrom(
@@ -473,11 +479,7 @@ import 'package:softwent/styles/styles.dart';
                   ],
                 ),
                 const SizedBox(height: 16.0),
-                Text(
-                  widget.groupName,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w600, fontSize: 16),
-                ),
+                Text(widget.groupName, style: mediumTextMedium),
               ],
             ),
           ),

@@ -36,15 +36,13 @@ class _GroupsScreenState extends State<GroupsScreen> {
     return SafeArea(
         child: Scaffold(
       backgroundColor: Colors.white,
-      backgroundColor: Colors.white,
+
       appBar: AppBar(
         backgroundColor: Colors.white,
         title: const Text('Groups ',
             style: TextStyle(
                 color: primary1, fontSize: 22, fontWeight: FontWeight.w600)),
-        title: const Text('Groups ',
-            style: TextStyle(
-                color: primary1, fontSize: 22, fontWeight: FontWeight.w600)),
+      
         automaticallyImplyLeading: false,
         elevation: 0,
         actions: [
@@ -448,36 +446,8 @@ class _GroupsScreenState extends State<GroupsScreen> {
                 groupname = s;
               },
             ),
-          title: const Text(
-            'ADD GROUP',
-            style: mediumTextSemiBold,
-          ),
-          backgroundColor: Colors.white,
-          content: Container(
-            height: 60,
-            child: TextField(
-              decoration: InputDecoration(
-                filled: true,
-                border: OutlineInputBorder(
-                    borderSide:
-                        BorderSide(color: Colors.black.withOpacity(0.1))),
-                hintText: 'Enter Group Name Here',
-                hintStyle: extraSmallTextMedium.copyWith(
-                    color: Colors.black.withOpacity(0.5)),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(5.0),
-                  borderSide: BorderSide(color: Colors.black.withOpacity(0.2)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(5.0),
-                  borderSide: BorderSide(color: Colors.black.withOpacity(0.2)),
-                ),
-              ),
-              maxLength: 50,
-              onChanged: (s) {
-                groupname = s;
-              },
-            ),
+        
+        
           ),
           actions: [
             Row(
@@ -566,27 +536,27 @@ class _GroupsScreenState extends State<GroupsScreen> {
     return DateTime.now().millisecondsSinceEpoch.toString();
   }
 
-  Future<bool> deleteGroup(String groupId) async {
-    bool groupDeleted = false;
-    APICalls apiCalls = APICalls(path: '$deletegroup/$groupId', body: {});
+  // Future<bool> deleteGroup(String groupId) async {
+  //   bool groupDeleted = false;
+  //   APICalls apiCalls = APICalls(path: '$deletegroup/$groupId', body: {});
 
-    final response = await apiCalls.deleteData();
-    if (response != null && response.containsKey('success')) {
-      if (response['success'] == true) {
-        groupDeleted = true;
-        print('Group Deleted successfully:$groupId');
-      } else {
-        print('Failed to delete group: ${response['message']}');
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(response['message'])),
-        );
-      }
-    } else {
-      print('Error deleting group');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to delete group')),
-      );
-    }
-    return groupDeleted;
-  }
+  //   final response = await apiCalls.deleteData();
+  //   if (response != null && response.containsKey('success')) {
+  //     if (response['success'] == true) {
+  //       groupDeleted = true;
+  //       print('Group Deleted successfully:$groupId');
+  //     } else {
+  //       print('Failed to delete group: ${response['message']}');
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(content: Text(response['message'])),
+  //       );
+  //     }
+  //   } else {
+  //     print('Error deleting group');
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(content: Text('Failed to delete group')),
+  //     );
+  //   }
+  //   return groupDeleted;
+  // }
 }
