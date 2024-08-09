@@ -36,8 +36,12 @@ class _GroupsScreenState extends State<GroupsScreen> {
     return SafeArea(
         child: Scaffold(
       backgroundColor: Colors.white,
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
+        title: const Text('Groups ',
+            style: TextStyle(
+                color: primary1, fontSize: 22, fontWeight: FontWeight.w600)),
         title: const Text('Groups ',
             style: TextStyle(
                 color: primary1, fontSize: 22, fontWeight: FontWeight.w600)),
@@ -134,6 +138,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                     groupNames[index]['group']['name'] ?? 'Unknown Group';
                 String groupId =
                     groupNames[index]['group']['_id'] ?? 'Unknown ID';
+
                 return ListTile(
                   leading: Container(
                     height: 44,
@@ -151,7 +156,9 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   title: Text(
                     groupName,
                     style: const TextStyle(
-                        fontWeight: FontWeight.w600, fontSize: 14),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
                   ),
                   subtitle: Row(
                     children: List.generate(
@@ -166,9 +173,8 @@ class _GroupsScreenState extends State<GroupsScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Padding(
-                        padding: EdgeInsets.only(top: 2),
+                        padding: const EdgeInsets.only(top: 2),
                         child: Container(
-                          // padding: const EdgeInsets.only(left: 0, right: 35),
                           width: 20,
                           height: 20,
                           decoration: const BoxDecoration(
@@ -178,31 +184,33 @@ class _GroupsScreenState extends State<GroupsScreen> {
                           child: Center(
                             child: IconButton(
                               onPressed: () {
-                                // Navigator.push(
-                                //   context,
-                                //   MaterialPageRoute(
-                                //     builder: (context) => GroupDetailsScreen(
-                                //         groupName: groupName, groupId: groupId),
-                                //   ),
-                                // );
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => GroupDetailsScreen(
+                                      groupName: groupName,
+                                      groupId: groupId,
+                                    ),
+                                  ),
+                                );
                               },
                               icon: Transform.translate(
-                                offset: Offset(-6, -7),
+                                offset: const Offset(-6, -7),
                                 child: const Icon(
                                   Icons.chevron_right,
-                                  color: Colors.white,
-                                  size: 18, // Icon color
+                                  color: Colors.white, // Icon color
+                                  size: 18,
                                 ),
                               ),
                             ),
                           ),
                         ),
                       ),
-
+                      // const SizedBox(width: 8), // Add some space between icons
                       // Container(
                       //   width: 20,
                       //   height: 20,
-                      //   margin: EdgeInsets.only(right: 10,bottom: 15),
+                      //   margin: EdgeInsets.only(right: 10, bottom: 15),
                       //   child: IconButton(
                       //     onPressed: () async {
                       //       bool success = await deleteGroup(groupId);
@@ -231,6 +239,42 @@ class _GroupsScreenState extends State<GroupsScreen> {
                       //       color: primary1,
                       //     ),
                       //   ),
+                      // ),
+
+                      // IconButton(
+                      //   icon: const Icon(
+                      //     Icons.delete,
+                      //     color: Colors.red, // Color for the delete icon
+                      //     size: 20,
+                      //   ),
+                      //   onPressed: () {
+                      //     // Handle delete action
+                      //     // showDialog(
+                      //     //   context: context,
+                      //     //   builder: (context) => AlertDialog(
+                      //     //     title: const Text('Confirm Delete'),
+                      //     //     content: const Text('Are you sure you want to delete this group?'),
+                      //     //     actions: [
+                      //     //       // TextButton(
+                      //     //       //   onPressed: () {
+                      //     //       //     // Perform the delete operation here
+                      //     //       //     // For example, remove the group from the list
+                      //     //       //     // groupNames.removeAt(index);
+                      //     //       //     // Notify the UI to rebuild
+                      //     //       //     Navigator.of(context).pop();
+                      //     //       //   },
+                      //     //       //   child: const Text('Yes'),
+                      //     //       // ),
+                      //     //       // TextButton(
+                      //     //       //   onPressed: () {
+                      //     //       //     Navigator.of(context).pop();
+                      //     //       //   },
+                      //     //       //   child: const Text('No'),
+                      //     //       // ),
+                      //     //     ],
+                      //     //   ),
+                      //     // );
+                      //   },
                       // ),
                     ],
                   ),
@@ -298,6 +342,30 @@ class _GroupsScreenState extends State<GroupsScreen> {
     ));
   }
 
+  Future<bool> deleteGroup(String groupId) async {
+    bool groupDeleted = false;
+    APICalls apiCalls = APICalls(path: '$deletegroup/$groupId', body: {});
+
+    final response = await apiCalls.deleteData();
+    if (response != null && response.containsKey('success')) {
+      if (response['success'] == true) {
+        groupDeleted = true;
+        print('Group Deleted successfully:$groupId');
+      } else {
+        print('Failed to delete group: ${response['message']}');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(response['message'])),
+        );
+      }
+    } else {
+      print('Error deleting group');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to delete group')),
+      );
+    }
+    return groupDeleted;
+  }
+
   Future<void> getGroups() async {
     String userId = Constants.userIDVal;
     print('User ID: $userId');
@@ -350,6 +418,36 @@ class _GroupsScreenState extends State<GroupsScreen> {
       builder: (BuildContext context) {
         String groupname = '';
         return AlertDialog(
+          title: const Text(
+            'ADD GROUP',
+            style: mediumTextSemiBold,
+          ),
+          backgroundColor: Colors.white,
+          content: Container(
+            height: 60,
+            child: TextField(
+              decoration: InputDecoration(
+                filled: true,
+                border: OutlineInputBorder(
+                    borderSide:
+                        BorderSide(color: Colors.black.withOpacity(0.1))),
+                hintText: 'Enter Group Name Here',
+                hintStyle: extraSmallTextMedium.copyWith(
+                    color: Colors.black.withOpacity(0.5)),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(5.0),
+                  borderSide: BorderSide(color: Colors.black.withOpacity(0.2)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(5.0),
+                  borderSide: BorderSide(color: Colors.black.withOpacity(0.2)),
+                ),
+              ),
+              maxLength: 50,
+              onChanged: (s) {
+                groupname = s;
+              },
+            ),
           title: const Text(
             'ADD GROUP',
             style: mediumTextSemiBold,

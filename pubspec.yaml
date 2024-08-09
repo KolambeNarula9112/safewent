@@ -62,17 +62,10 @@ dependencies:
   provider:
   fast_contacts: ^3.1.3
   firebase_analytics: ^10.8.9
-  geolocator:
-  flutter_background_service: ^5.0.5
-  android_alarm_manager_plus:
-  web_socket_channel:
-  socket_io_client:
-  cloud_firestore:
   share:
+  socket_io_client:
   flutter_background:
-  flutter_local_notifications:
-  workmanager:
-  
+  android_alarm_manager_plus: ^3.0.4
 
 dev_dependencies:
   flutter_test:
