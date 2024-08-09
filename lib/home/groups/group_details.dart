@@ -424,6 +424,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
               backgroundColor: primary1,
               child: IconButton(
                 onPressed: () {
+                  print("map page");
                   Navigator.push(
                   context,
                   MaterialPageRoute(
