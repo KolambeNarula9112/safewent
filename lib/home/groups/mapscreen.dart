@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:share/share.dart';
+import 'package:softwent/main.dart';
 
 
 class MapScreen extends StatefulWidget {
@@ -32,7 +33,7 @@ class _MapScreenState extends State<MapScreen> {
   void dispose() {
     _timer?.cancel();
     _movingPointerTimer?.cancel(); // Cancel the moving pointer timer
-    //WebSocketService().dispose(); // Close WebSocket connection
+    WebSocketService().dispose(); // Close WebSocket connection
     super.dispose();
   }
 
@@ -139,7 +140,7 @@ class _MapScreenState extends State<MapScreen> {
     if (_currentPosition != null) {
       final locationMessage =
           'Lat: ${_currentPosition!.latitude}, Lng: ${_currentPosition!.longitude}';
-     // WebSocketService().socket.emit('location-update', locationMessage); // Emit the message to the server
+      WebSocketService().socket.emit('location-update', locationMessage); // Emit the message to the server
     }
   }
    
@@ -176,16 +177,16 @@ class _MapScreenState extends State<MapScreen> {
                         child: const Text("Share Location"),
                       ),
                       // Display WebSocket messages
-                    //  StreamBuilder<String>(
-                    //     stream: WebSocketService().coords.stream, // Use the stream from WebSocketService
-                    //     builder: (context, snapshot) {
-                    //       if (snapshot.connectionState == ConnectionState.waiting) {
-                    //         return CircularProgressIndicator();
-                    //       }
-                    //       return Text(
-                    //           snapshot.hasData ? '${snapshot.data}' : '');
-                    //     },
-                    //   ),
+                     StreamBuilder<String>(
+                        stream: WebSocketService().coords.stream, // Use the stream from WebSocketService
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState == ConnectionState.waiting) {
+                            return CircularProgressIndicator();
+                          }
+                          return Text(
+                              snapshot.hasData ? '${snapshot.data}' : '');
+                        },
+                      ),
                     ],
                   ),
                 ),

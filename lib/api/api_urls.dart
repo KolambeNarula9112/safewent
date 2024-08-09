@@ -14,6 +14,11 @@ const String sosContactsURL = 'api/sosContacts';
 //GROUP
 const String groupURL = 'api/groups';
 const String addGroupURL = 'api/addgroup';
+const String validate = 'api/validate-contact';
+const String addmember = 'api/groupmembers';
+const String deletegroup = 'api/groups';
+const String deletemembers='api/groupmembers';
+
 
 
 //GROUPMembers

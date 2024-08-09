@@ -85,6 +85,7 @@ class WebSocketService {
     _socket.emit('locationUpdate', {
       'lat': lat,
       'lon': lon,
+      
     });
     print('Emitted location update: Lat: $lat, Lon: $lon');
   }
@@ -119,7 +120,7 @@ Future<void> main() async {
   }
 
   // Initialize WebSocketService singleton
-  WebSocketService(); // This initializes the singleton and connects to the WebSocket server
+  // WebSocketService(); // This initializes the singleton and connects to the WebSocket server
 
   startForegroundService();
   initializeAlarmManager();
@@ -216,6 +217,8 @@ class _SplashState extends State<Splash> {
     if (prefs.containsKey(Constants.userID)) {
       Constants.userIDVal = prefs.getString(Constants.userID)!;
     }
+
+    WebSocketService();
 
     if (Constants.tokenVal.isEmpty) {
       // ignore: use_build_context_synchronously
