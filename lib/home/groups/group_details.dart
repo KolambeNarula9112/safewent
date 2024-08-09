@@ -6,6 +6,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:softwent/api/api_calls.dart';
+import 'package:softwent/home/groups/mapscreen.dart';
 import 'package:softwent/models/contacts/verifyContacts.dart';
 import 'package:softwent/styles/styles.dart';
 
@@ -422,7 +423,14 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
               radius: 20,
               backgroundColor: primary1,
               child: IconButton(
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => MapScreen(),
+                  ),
+                );
+                },
                 icon: const Icon(Icons.check, color: Colors.white),
               ),
             ),
