@@ -4,6 +4,7 @@ const Color black = Color(0xFF000000);
 const Color white = Color(0xFFFFFFFF);
 const Color background = Color(0xFFF7F9FA);
 const Color transparent = Color(0x00FFFFFF);
+const Color leave=Color(0xffFF0000);
 
 const Color primary1 = Color(0xFF2B6334);
 const Color primary2 = Color(0xFF54825D);
