@@ -9,7 +9,6 @@ import 'package:softwent/api/api_calls.dart';
 import 'package:softwent/home/groups/mapscreen.dart';
 import 'package:softwent/models/contacts/verifyContacts.dart';
 import 'package:softwent/styles/styles.dart';
-
 import '../../api/api_urls.dart';
 import '../../constants/constants.dart';
 
@@ -405,6 +404,20 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
     }
   }
 
+  void onSelected(BuildContext context, int item) {
+    switch (item) {
+      case 0:
+        print('Edit Group clicked');
+        break;
+      case 1:
+        print('Delete Group clicked');
+        break;
+      case 2:
+        print('Leave Group clicked');
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -420,7 +433,50 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
         ),
         actions: [
           IconButton(
-            onPressed: () {},
+                onPressed: () {
+              // Show the popup menu when the icon is pressed
+              showMenu(
+                context: context,
+                position: RelativeRect.fromLTRB(100, 80, 0, 0),
+                items: [
+                  PopupMenuItem<int>(
+                    value: 0,
+                    child: Row(
+                      children: [
+                        Icon(Icons.edit, color: Colors.black),
+                        SizedBox(width: 8),
+                        Text('Edit Group'),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem<int>(
+                    value: 1,
+                    child: Row(
+                      children: [
+                        Icon(Icons.delete, color: Colors.red),
+                        SizedBox(width: 8),
+                        Text('Delete Group'),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem<int>(
+                    value: 2,
+                    child: Row(
+                      children: [
+                        Icon(Icons.exit_to_app, color: Colors.black),
+                        SizedBox(width: 8),
+                        Text('Leave Group'),
+                      ],
+                    ),
+                  ),
+                ],
+              ).then((value) {
+                // Handle the selected value
+                if (value != null) {
+                  onSelected(context, value);
+                }
+              });
+            },
             icon: const Icon(Icons.more_vert_sharp, size: 24),
           ),
         ],
