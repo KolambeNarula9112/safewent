@@ -37,13 +37,11 @@ class _GroupsScreenState extends State<GroupsScreen> {
     return SafeArea(
         child: Scaffold(
       backgroundColor: Colors.white,
-
       appBar: AppBar(
         backgroundColor: Colors.white,
         title: const Text('Groups ',
             style: TextStyle(
                 color: primary1, fontSize: 22, fontWeight: FontWeight.w600)),
-      
         automaticallyImplyLeading: false,
         elevation: 0,
         actions: [
@@ -183,14 +181,15 @@ class _GroupsScreenState extends State<GroupsScreen> {
                           child: Center(
                             child: IconButton(
                               onPressed: () {
-                                  Navigator.push(
+                                Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) =>  MapScreen(   groupName: groupName,
-                                      groupId: groupId,)
-                                  ),
+                                      builder: (context) => MapScreen(
+                                            groupName: groupName,
+                                            groupId: groupId,
+                                          )),
                                 );
-                               
+
                                 // Navigator.push(
                                 //   context,
                                 //   MaterialPageRoute(
@@ -219,28 +218,28 @@ class _GroupsScreenState extends State<GroupsScreen> {
                       //   height: 20,
                       //   margin: EdgeInsets.only(right: 10, bottom: 15),
                       //   child: IconButton(
-                          // onPressed: () async {
-                          //   bool success = await deleteGroup(groupId);
-                          //   if (success) {
-                          //     setState(() {
-                          //       groupNames.removeAt(index);
-                          //       groupNameSet.remove(groupName.toLowerCase());
-                          //     });
-                          //     ScaffoldMessenger.of(context).showSnackBar(
-                          //       const SnackBar(
-                          //         content: Text('Group Deleted'),
-                          //         backgroundColor: Colors.green,
-                          //       ),
-                          //     );
-                          //   } else {
-                          //     ScaffoldMessenger.of(context).showSnackBar(
-                          //       const SnackBar(
-                          //         content: Text('Failed to delete group'),
-                          //         backgroundColor: Colors.red,
-                          //       ),
-                          //     );
-                          //   }
-                          // },
+                      // onPressed: () async {
+                      //   bool success = await deleteGroup(groupId);
+                      //   if (success) {
+                      //     setState(() {
+                      //       groupNames.removeAt(index);
+                      //       groupNameSet.remove(groupName.toLowerCase());
+                      //     });
+                      //     ScaffoldMessenger.of(context).showSnackBar(
+                      //       const SnackBar(
+                      //         content: Text('Group Deleted'),
+                      //         backgroundColor: Colors.green,
+                      //       ),
+                      //     );
+                      //   } else {
+                      //     ScaffoldMessenger.of(context).showSnackBar(
+                      //       const SnackBar(
+                      //         content: Text('Failed to delete group'),
+                      //         backgroundColor: Colors.red,
+                      //       ),
+                      //     );
+                      //   }
+                      // },
                       //     icon: const Icon(
                       //       Icons.delete,
                       //       color: primary1,
@@ -455,8 +454,6 @@ class _GroupsScreenState extends State<GroupsScreen> {
                 groupname = s;
               },
             ),
-        
-        
           ),
           actions: [
             Row(
@@ -464,50 +461,60 @@ class _GroupsScreenState extends State<GroupsScreen> {
                 const SizedBox(
                   width: 10,
                 ),
-                Container(
-                  width: 95,
-                  height: 40,
-                  decoration: const BoxDecoration(
-                      color: primary1,
-                      shape: BoxShape.rectangle,
-                      borderRadius: BorderRadius.all(Radius.circular(34))),
-                  child:  Center(
-                      child: Text(
-                    'Confirm',
-                    style: normalTextSemiBold.copyWith(color: Colors.white)
-                  )),
+                GestureDetector(
+                  onTap: () async {
+                    if (groupname.isNotEmpty) {
+                      Navigator.of(context).pop(groupname);
+                    }
+                  },
+                  child: Container(
+                    width: 95,
+                    height: 40,
+                    decoration: const BoxDecoration(
+                        color: primary1,
+                        shape: BoxShape.rectangle,
+                        borderRadius: BorderRadius.all(Radius.circular(34))),
+                    child: Center(
+                        child: Text('Confirm',
+                            style: normalTextSemiBold.copyWith(
+                                color: Colors.white))),
+                  ),
                 ),
                 const SizedBox(
                   width: 20,
                 ),
-                Container(
-                  width: 95,
-                  height: 40,
-                  decoration:  BoxDecoration(
-                      color: primary1.withOpacity(0.1),
-                      shape: BoxShape.rectangle,
-                      borderRadius: BorderRadius.all(Radius.circular(34))),
-                       child:  Center(
-                      child: Text(
-                    'Cancel',
-                    style: normalTextSemiBold.copyWith(color: primary1)
-                  )),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.of(context).pop('');
+                  },
+                  child: Container(
+                    width: 95,
+                    height: 40,
+                    decoration: BoxDecoration(
+                        color: primary1.withOpacity(0.1),
+                        shape: BoxShape.rectangle,
+                        borderRadius: BorderRadius.all(Radius.circular(34))),
+                    child: Center(
+                        child: Text('Cancel',
+                            style:
+                                normalTextSemiBold.copyWith(color: primary1))),
+                  ),
                 )
               ],
             ),
 
             // ElevatedButton(
             //   onPressed: () async {
-            //     if (groupname.isNotEmpty) {
-            //       Navigator.of(context).pop(groupname);
-            //     }
-            //   },
+            //   if (groupname.isNotEmpty) {
+            //     Navigator.of(context).pop(groupname);
+            //   }
+            // },
             //   child: const Text('CONFIRM'),
             // ),
             // ElevatedButton(
-            //   onPressed: () {
-            //     Navigator.of(context).pop('');
-            //   },
+            // onPressed: () {
+            //   Navigator.of(context).pop('');
+            // },
             //   child: const Text('CANCEL'),
             // ),
           ],
