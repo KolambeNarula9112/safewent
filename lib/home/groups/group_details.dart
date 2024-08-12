@@ -6,6 +6,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:softwent/api/api_calls.dart';
+import 'package:softwent/home/groups/contacts.dart';
 import 'package:softwent/home/groups/mapscreen.dart';
 import 'package:softwent/models/contacts/verifyContacts.dart';
 import 'package:softwent/styles/styles.dart';
@@ -128,11 +129,9 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                   .map((item) => RegisteredNumbers.fromJson(item))
                   .toList();
         });
-        // ScaffoldMessenger.of(context).showSnackBar(
-        //   SnackBar(
-        //       content:
-        //           Text('Registered contacts: ${registeredNumbers.join(', ')}')),
-        // );
+        // Print registered numbers
+        print(
+            'Registereds Numbers: ${registeredNumbers.map((e) => e.toJson()).toList()}');
       } else {
         print('Validation failed: ${responseData['message']}');
         ScaffoldMessenger.of(context).showSnackBar(
@@ -336,35 +335,6 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                                 );
                               }
                             }
-                            // if (response.statusCode == 200) {
-                            //   final responseData = jsonDecode(response.body);
-                            //   if (responseData['success'] == true) {
-                            //     setState(() {
-                            //       registeredContacts
-                            //           .addAll(selectedContacts.value);
-                            //       addedMembers = [];
-                            //       addedMembers.addAll(selectedContacts.value);
-                            //     });
-                            //     print(
-                            //         'Added members: ${addedMembers.map((c) => c.displayName).join(', ')}');
-                            //     ScaffoldMessenger.of(context).showSnackBar(
-                            //       SnackBar(
-                            //           content: Text(
-                            //               'Members added to group successfully')),
-                            //     );
-                            //   } else {
-                            //     ScaffoldMessenger.of(context).showSnackBar(
-                            //       SnackBar(
-                            //           content: Text(
-                            //               'Failed to add members: ${responseData['message']}')),
-                            //     );
-                            //   }
-                            // } else {
-                            //   ScaffoldMessenger.of(context).showSnackBar(
-                            //     SnackBar(
-                            //         content: Text('Failed to add members')),
-                            //   );
-                            // }
 
                             Navigator.pop(context, selectedContacts.value);
                             updateGroupMembers();
@@ -433,17 +403,17 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
         ),
         actions: [
           IconButton(
-                onPressed: () {
+            onPressed: () {
               // Show the popup menu when the icon is pressed
               showMenu(
                 context: context,
                 position: RelativeRect.fromLTRB(100, 80, 0, 0),
-                items: [
+                items: const [
                   PopupMenuItem<int>(
                     value: 0,
                     child: Row(
                       children: [
-                        Icon(Icons.edit, color: Colors.black),
+                        Icon(Icons.edit_outlined, color: Colors.black),
                         SizedBox(width: 8),
                         Text('Edit Group'),
                       ],
@@ -453,7 +423,8 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                     value: 1,
                     child: Row(
                       children: [
-                        Icon(Icons.delete, color: Colors.red),
+                        Icon(Icons.delete_outline_outlined,
+                            color: Colors.black),
                         SizedBox(width: 8),
                         Text('Delete Group'),
                       ],
@@ -463,13 +434,18 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                     value: 2,
                     child: Row(
                       children: [
-                        Icon(Icons.exit_to_app, color: Colors.black),
+                        Icon(Icons.logout, color: Colors.black),
                         SizedBox(width: 8),
                         Text('Leave Group'),
                       ],
                     ),
                   ),
                 ],
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                constraints: const BoxConstraints(
+                    minWidth: 90, maxWidth: 150, maxHeight: 145, minHeight: 50),
               ).then((value) {
                 // Handle the selected value
                 if (value != null) {
@@ -480,27 +456,6 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
             icon: const Icon(Icons.more_vert_sharp, size: 24),
           ),
         ],
-        // actions: [
-        //   Padding(
-        //     padding: const EdgeInsets.only(right: 16.0),
-        //     child: CircleAvatar(
-        //       radius: 20,
-        //       backgroundColor: primary1,
-        //       child: IconButton(
-        //         onPressed: () {
-        //           print("map page nav");
-        //           Navigator.push(
-        //           context,
-        //           MaterialPageRoute(
-        //             builder: (context) => MapScreen(),
-        //           ),
-        //         );
-        //         },
-        //         icon: const Icon(Icons.check, color: Colors.white),
-        //       ),
-        //     ),
-        //   ),
-        // ],
       ),
       body: Column(
         children: [
@@ -582,7 +537,26 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                 radius: 22,
                 backgroundColor: primary1,
                 child: IconButton(
-                  onPressed: showAddContactDialog,
+                  onPressed: () {
+                    print(
+                        'Navigating to AddContactPage with the following parameters:');
+                    print('Contacts: ${contacts.length}');
+                    print('Registered Numbers: ${registeredNumbers.length}');
+                    print('Added Members: ${addedMembers.length}');
+                    print(
+                        'Selected Contacts: ${selectedContacts.value.length}');
+                    print('Group ID: ${widget.groupId}');
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => AddContactPage(
+                                  contacts: [],
+                                  registeredNumbers: [RegisteredNumbers()],
+                                  addedMembers: Set.from(addedMembers),
+                                  selectedContacts: selectedContacts,
+                                  groupId: widget.groupId,
+                                )));
+                  }, //showAddContactDialog,
                   icon: Transform.translate(
                     offset: const Offset(-3, -5),
                     child: const Icon(

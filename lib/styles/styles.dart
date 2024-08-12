@@ -84,7 +84,14 @@ const TextStyle heading4 = TextStyle(
     color: Color(0xFF17191C),
     fontFamily: 'Manrope',
 );
-
+const TextStyle largeeTextSemiBold = TextStyle(
+    fontSize: 22,
+    // height: 26,
+    letterSpacing: 0,
+    fontWeight: FontWeight.w500,
+    color: Color(0xFF17191C),
+    fontFamily: 'ManropeSemiBold',
+);
 const TextStyle heading5 = TextStyle(
     fontSize: 20,
     // height: 26,

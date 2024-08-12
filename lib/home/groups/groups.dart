@@ -210,28 +210,28 @@ class _GroupsScreenState extends State<GroupsScreen> {
                       //   height: 20,
                       //   margin: EdgeInsets.only(right: 10, bottom: 15),
                       //   child: IconButton(
-                      //     onPressed: () async {
-                      //       bool success = await deleteGroup(groupId);
-                      //       if (success) {
-                      //         setState(() {
-                      //           groupNames.removeAt(index);
-                      //           groupNameSet.remove(groupName.toLowerCase());
-                      //         });
-                      //         ScaffoldMessenger.of(context).showSnackBar(
-                      //           const SnackBar(
-                      //             content: Text('Group Deleted'),
-                      //             backgroundColor: Colors.green,
-                      //           ),
-                      //         );
-                      //       } else {
-                      //         ScaffoldMessenger.of(context).showSnackBar(
-                      //           const SnackBar(
-                      //             content: Text('Failed to delete group'),
-                      //             backgroundColor: Colors.red,
-                      //           ),
-                      //         );
-                      //       }
-                      //     },
+                          // onPressed: () async {
+                          //   bool success = await deleteGroup(groupId);
+                          //   if (success) {
+                          //     setState(() {
+                          //       groupNames.removeAt(index);
+                          //       groupNameSet.remove(groupName.toLowerCase());
+                          //     });
+                          //     ScaffoldMessenger.of(context).showSnackBar(
+                          //       const SnackBar(
+                          //         content: Text('Group Deleted'),
+                          //         backgroundColor: Colors.green,
+                          //       ),
+                          //     );
+                          //   } else {
+                          //     ScaffoldMessenger.of(context).showSnackBar(
+                          //       const SnackBar(
+                          //         content: Text('Failed to delete group'),
+                          //         backgroundColor: Colors.red,
+                          //       ),
+                          //     );
+                          //   }
+                          // },
                       //     icon: const Icon(
                       //       Icons.delete,
                       //       color: primary1,

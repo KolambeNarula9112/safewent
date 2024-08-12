@@ -1,218 +1,349 @@
-// import 'package:fast_contacts/fast_contacts.dart';
-// import 'package:flutter/material.dart';
-// import 'package:flutter/services.dart';
-// import 'package:permission_handler/permission_handler.dart';
-// import 'package:responsive_sizer/responsive_sizer.dart';
-// import 'package:softwent/models/user_contacts_model.dart';
-// import 'dart:typed_data' as td;
-// import '../../styles/styles.dart';
+import 'dart:convert';
+import 'package:fast_contacts/fast_contacts.dart';
+import 'package:flutter/material.dart';
+import 'package:softwent/api/api_calls.dart';
+import 'package:softwent/constants/constants.dart';
+import 'package:softwent/models/contacts/verifyContacts.dart';
+import 'package:http/http.dart' as http;
+import 'package:softwent/styles/styles.dart';
 
-// class AddContactsScreen extends StatefulWidget {
-//   const AddContactsScreen({Key? key}) : super(key: key);
+class AddContactPage extends StatefulWidget {
+  final List<Contact> contacts;
+  List<RegisteredNumbers> registeredNumbers;
+  final Set<Contact> addedMembers;
+  final ValueNotifier<Set<Contact>> selectedContacts;
+  final String groupId;
 
-//   @override
-//   State<AddContactsScreen> createState() => _AddContactsScreenState();
-// }
+  AddContactPage({
+    Key? key,
+    required this.contacts,
+    required this.registeredNumbers,
+    required this.addedMembers,
+    required this.selectedContacts,
+    required this.groupId,
+  }) : super(key: key);
 
-// class _AddContactsScreenState extends State<AddContactsScreen> {
-//   TextEditingController searchFor = TextEditingController();
+  @override
+  _AddContactPageState createState() => _AddContactPageState();
+}
 
-//   late List<Contact> allContacts, searchedContacts, selectedContacts;
-//   bool contactsFetched = false;
+class _AddContactPageState extends State<AddContactPage> {
+  late List<Contact> filteredContacts;
+  List<dynamic> groupMembers = [];
 
-//   @override
-//   void initState() {
-//     // TODO: implement initState
-//     loadContacts();
-//     super.initState();
-//   }
+  @override
+  void initState() {
+    super.initState();
+
+    // Filter contacts to show only those that are registered
+    filteredContacts = widget.contacts.where((contact) {
+      // Check if the contact has a phone number
+      if (contact.phones.isEmpty) {
+        print('Contact ${contact.displayName} has no phone numbers.');
+        return false;
+      }
+
+      String contactNumber =
+          contact.phones[0].number.replaceAll('+91 ', '').replaceAll(' ', '');
+      print('Contact Number: $contactNumber');
+
+      // Check if the contact's phone number matches any registered number
+      bool isRegistered = widget.registeredNumbers.any((nummm) {
+        String registeredNumber = nummm.phone!.replaceAll(' ', '');
+        print('Comparing with Registered Number: $registeredNumber');
+        return registeredNumber == contactNumber;
+      });
+
+      // Check if the contact is not already added
+      bool isNotAdded = !widget.addedMembers.contains(contact);
+
+      return isRegistered && isNotAdded;
+    }).toList();
+
+    // Debugging the filtered contacts
+    print('Filtered Contacts: ${filteredContacts.length}');
+    for (var contact in filteredContacts) {
+      print(
+          'Contact: ${contact.displayName}, Phone: ${contact.phones.isNotEmpty ? contact.phones[0].number : 'No Number'}');
+    }
+    print('Registered Numbers: ${widget.registeredNumbers.length}');
+    for (var number in widget.registeredNumbers) {
+      print('Registered Number: ${number.phone}');
+    }
+
+    getGroupsMembers();
+  }
+
+  Future<void> getGroupsMembers() async {
+    String userId = Constants.userIDVal;
+    print('User ID: $userId');
+
+    String groupmembers = 'api/groupmembers/${widget.groupId}';
+    print('----------Groups URL: $groupmembers');
+
+    APICalls apiCalls = APICalls(path: groupmembers, body: {});
+
+    await apiCalls.getData().then((response) {
+      print('API response: $response');
+      groupMembers = [];
+      if (response != null &&
+          response['body'].containsKey('success') &&
+          response['body']['success'] == true &&
+          response['body'].containsKey('data') &&
+          response['body']['data'] is List) {
+        setState(() {
+          List tempGroupMembers =
+              List<Map<String, dynamic>>.from(response['body']['data']);
+          List<String> uniqueUsers = [];
+          for (var item in tempGroupMembers) {
+            if (!uniqueUsers.contains(item['userid']['_id'])) {
+              uniqueUsers.add(item['userid']['_id']);
+              groupMembers.add(item);
+            }
+          }
+          print('Group members data: $groupMembers');
+        });
+      } else {
+        print('API response does not contain success or data');
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Failed to fetch groups'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }).catchError((error) {
+      print("Error fetching groups: $error");
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.keyboard_arrow_left, color: Colors.black),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        title: Text(
+          "Add Members",
+          style: largeeTextSemiBold.copyWith(color: primary1),
+        ),
+        actions: [
+          IconButton(
+            onPressed: () {},
+            icon: const Icon(Icons.search, size: 28),
+          ),
+        ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.only(left: 30),
+        child: Column(
+          crossAxisAlignment:
+              CrossAxisAlignment.start, // Align items to the start
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // CircleAvatar
+                const CircleAvatar(
+                  radius: 25,
+                  backgroundColor: Colors.blue,
+                ),
+                // Positioned cross icon
+                Positioned(
+                  right: -5,
+                  bottom: 2,
+                  child: GestureDetector(
+                    onTap: () {
+                      // Handle cross icon tap
+                      print('Cross icon tapped');
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.white,
+                          width: 2,
+                        ),
+                      ),
+                      child: const CircleAvatar(
+                        radius: 8,
+                        backgroundColor: Colors.black,
+                        child: Icon(
+                          Icons.close,
+                          size: 12,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Text(
+              "Nameeee",
+              style: extraSmallTextMedium.copyWith(
+                  color: Colors.black.withOpacity(0.5)),
+            ),
+            const SizedBox(height: 2),
+            Divider(
+              color: Colors.grey.withOpacity(0.2),
+              thickness: 1,
+              endIndent: 32,
+            ),
+            Expanded(
+              child: ListView.builder(
+                itemCount: 10, // Replace with your actual item count
+                itemBuilder: (context, index) {
+                  return ListTile(
+                    dense: true,
+
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 0),
+                    leading: const CircleAvatar(
+                      backgroundColor: Colors.blue,
+                      child: Icon(Icons.person, color: Colors.white),
+                    ),
+                    title: Text("Member $index",style: smallTextSemiBold,),
+                    subtitle: Text("Subtitle $index",style: extraSmallTextRegular.copyWith(color: Colors.black.withOpacity(0.5)),),
+                    onTap: () {
+                      // Handle item tap
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 //   @override
 //   Widget build(BuildContext context) {
 //     return Scaffold(
 //       appBar: AppBar(
-//         backgroundColor: white,
-//         elevation: 0,
-//         leading: IconButton(
-//           icon: const Icon(
-//             Icons.keyboard_arrow_left,
-//             color: black,
-//           ),
-//           onPressed: () {
-//             Navigator.pop(context);
-//           },
-//         ),
-//         leadingWidth: 5.w,
-//         title: const Text(
-//           'Contacts',
-//           style: heading5,
-//         ),
+//         title: const Text('Registered Contacts'),
 //         actions: [
-//           Padding(
-//             padding: EdgeInsets.only(right: 5.w),
-//             child: CircleAvatar(
-//               radius: 20,
-//               backgroundColor: primary1,
-//               child: IconButton(
-//                 onPressed: () {
-//                   // selectedContacts = UserContactsModel(contact: []);
-//                   // for (int i = 0; i < allContacts.contact.length; i++) {
-//                   //   if (isContactSelected[i]) {
-//                   //     selectedContacts.contact.add(allContacts.contact[i]);
-//                   //   }
-//                   // }
+//           IconButton(
+//             icon: const Icon(Icons.check),
+//             onPressed: () async {
+//               List<Map<String, dynamic>> members =
+//                   widget.selectedContacts.value.map((contact) {
+//                 String userId = Constants.userIDVal;
+//                 for (var nummm in widget.registeredNumbers) {
+//                   if (nummm.phone ==
+//                       contact.phones[0].number.replaceAll('+91 ', '')) {
+//                     userId = nummm.sId!;
+//                   }
+//                 }
 
-//                   Navigator.of(context).pop(selectedContacts);
+//                 return {
+//                   "userid": userId,
+//                   "shareLocationInGroup": false,
+//                 };
+//               }).toList();
+
+//               Map<String, dynamic> body = {
+//                 "groupid": widget.groupId,
+//                 "members": members,
+//               };
+
+//               // Debugging the request body
+//               print('Request Body: $body');
+
+//               final response = await http.post(
+//                 Uri.parse('http://safewent.com:8000/api/groupmembers'),
+//                 headers: {
+//                   'Content-Type': 'application/json',
+//                   'Authorization': 'Bearer ${Constants.tokenVal}',
 //                 },
-//                 icon: const Icon(
-//                   Icons.check,
-//                   color: white,
-//                 ),
-//               ),
-//             ),
+//                 body: jsonEncode(body),
+//               );
+
+//               // Debugging the response
+//               print('Response Status: ${response.statusCode}');
+//               print('Response Body: ${response.body}');
+
+//               if (response.statusCode == 200) {
+//                 final responseData = jsonDecode(response.body);
+//                 if (responseData['success'] == true) {
+//                   setState(() {
+//                     widget.addedMembers.addAll(widget.selectedContacts.value);
+//                   });
+//                   ScaffoldMessenger.of(context).showSnackBar(
+//                     SnackBar(
+//                         content: Text('Members added to group successfully')),
+//                   );
+//                 } else {
+//                   ScaffoldMessenger.of(context).showSnackBar(
+//                     SnackBar(
+//                         content: Text(
+//                             'Failed to add members: ${responseData['message']}')),
+//                   );
+//                 }
+//               }
+
+//               Navigator.pop(context, widget.selectedContacts.value);
+//             },
 //           ),
 //         ],
 //       ),
-//       body: contactsFetched
-//           ? SingleChildScrollView(
-//               child: Column(
-//                 children: [
-//                   SizedBox(
-//                     height: 6.h,
-//                     width: 90.w,
-//                     child: TextField(
-//                       controller: searchFor,
-//                       style: smallTextMedium,
-//                       decoration: InputDecoration(
-//                           focusedBorder: const OutlineInputBorder(
-//                               borderSide: BorderSide(color: gray9, width: 2.0),
-//                               borderRadius:
-//                                   BorderRadius.all(Radius.circular(32))),
-//                           enabledBorder: const OutlineInputBorder(
-//                               borderSide: BorderSide(color: gray9, width: 2.0),
-//                               borderRadius:
-//                                   BorderRadius.all(Radius.circular(32))),
-//                           hintStyle: smallTextRegular.copyWith(color: gray3),
-//                           hintText: 'Search Products',
-//                           suffixIcon: Icon(Icons.search)
-//                           // icon: const Icon(Icons.search),
+//        body: FutureBuilder<List<Contact>>(
+//       future: Future.value(filteredContacts),
+//       builder: (context, snapshot) {
+//         if (snapshot.hasData && snapshot.data!.isNotEmpty) {
+//           return Column(
+//             children: [
+//               Expanded(
+//                 child: ValueListenableBuilder<Set<Contact>>(
+//                   valueListenable: widget.selectedContacts,
+//                   builder: (context, value, child) {
+//                     return ListView.builder(
+//                       itemCount: snapshot.data!.length,
+//                       itemBuilder: (context, i) {
+//                         final contact = snapshot.data![i];
+//                         bool isSelected = value.contains(contact);
+                        
+//                         // Debug print to check the display name
+//                         print('Displaying Contact: ${contact.displayName}');
+                        
+//                         return ListTile(
+//                           leading: Checkbox(
+//                             value: isSelected,
+//                             onChanged: (bool? value) {
+//                               if (value == true) {
+//                                 widget.selectedContacts.value.add(contact);
+//                               } else {
+//                                 widget.selectedContacts.value.remove(contact);
+//                               }
+//                               widget.selectedContacts.notifyListeners();
+//                             },
 //                           ),
-//                       keyboardType: TextInputType.emailAddress,
-//                       onChanged: (searchTxt) {
-//                         searchedContacts = [];
-//                         for (int i = 0; i < allContacts.length; i++) {
-//                           if (allContacts[i].displayName.contains(searchTxt)) {
-//                             searchedContacts.add(allContacts[i]);
-//                           }
-//                         }
+//                           title: Text(contact.displayName.isNotEmpty ? contact.displayName : 'Unnamed Contact'),
+//                           subtitle: Text(contact.phones.isNotEmpty
+//                               ? contact.phones.first.number
+//                               : 'No Number'),
+//                         );
 //                       },
-//                       // onSubmitted: (s) {
-//                       //   searchFor.text = s;
-//                       // },
-//                     ),
-//                   ),
-//                   for (int i = 0; i < searchedContacts.length; i++)
-//                     ListTile(
-//                       leading: _ContactImage(contact: searchedContacts[i]),
-//                       title: Text(
-//                         searchedContacts[i].displayName,
-//                         style: smallTextSemiBold,
-//                       ),
-//                       subtitle: Text(
-//                         searchedContacts[i].phones.isNotEmpty
-//                             ? searchedContacts[i].phones[0].number
-//                             : '',
-//                         style: extraSmallTextSemiBold.copyWith(color: gray3),
-//                       ),
-//                       trailing: IconButton(
-//                         icon: Checkbox(
-//                           value: selectedContacts.contains(searchedContacts[i]),
-//                           activeColor: primary1,
-//                           onChanged: (bool? value) {
-//                             if (value != null && value) {
-//                               selectedContacts.add(searchedContacts[i]);
-//                             } else {
-//                               selectedContacts.remove(searchedContacts[i]);
-//                             }
-//                             if (this.mounted) setState(() {});
-//                             // setState(() {
-//                             //   if (value != null) {
-//                             //     isContactSelected[i] = value;
-//                             //   }
-//                             // });
-//                           },
-//                         ),
-//                         onPressed: () {},
-//                       ),
-//                     )
-//                 ],
+//                     );
+//                   },
+//                 ),
 //               ),
-//             )
-//           : const Center(
-//               child: CircularProgressIndicator(),
-//             ),
-//     );
-//   }
-
-//   Future<void> loadContacts() async {
-//     await Permission.contacts.request();
-//     allContacts = [];
-//     try {
-//       allContacts = await FastContacts.getAllContacts();
-//       searchedContacts = allContacts;
-//       selectedContacts = [];
-//       // for (var c in phoneContacts) {
-//       //   allContacts.add(UserContact(
-//       //     name: c.displayName,
-//       //     phone: c.phones.isNotEmpty ? c.phones[0].number : '',
-//       //   ));
-//       // }
-//       // allContacts = UserContactsModel(contact: contacts);
-//       // isContactSelected = List.generate(allContacts.contact.length, (index) {
-//       //   return false;
-//       // });
-//       setState(() {
-//         contactsFetched = true;
-//       });
-//     } on PlatformException catch (e) {
-//       print('GET CONTACTS EXCEPTION: $e');
-//     }
-//     // return UserContactsModel(contact: contacts);
-//   }
-// }
-
-// class _ContactImage extends StatefulWidget {
-//   const _ContactImage({
-//     Key? key,
-//     required this.contact,
-//   }) : super(key: key);
-
-//   final Contact contact;
-
-//   @override
-//   __ContactImageState createState() => __ContactImageState();
-// }
-
-// class __ContactImageState extends State<_ContactImage> {
-//   late Future<td.Uint8List?> _imageFuture;
-
-//   @override
-//   void initState() {
-//     super.initState();
-//     _imageFuture = FastContacts.getContactImage(widget.contact.id);
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return FutureBuilder<td.Uint8List?>(
-//       future: _imageFuture,
-//       builder: (context, snapshot) => Container(
-//         width: 56,
-//         height: 56,
-//         child: snapshot.hasData
-//             ? Image.memory(snapshot.data!, gaplessPlayback: true)
-//             : Icon(Icons.account_box_rounded),
-//       ),
-//     );
-//   }
-// }
+//             ],
+//           );
+//         } else {
+//           return const Center(
+//             child: CircularProgressIndicator(),
+//           );
+//         }
+//       },
+//     ),
+//   );
+// }}
