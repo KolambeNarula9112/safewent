@@ -7,7 +7,6 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:softwent/api/api_calls.dart';
 import 'package:softwent/home/groups/contacts.dart';
-import 'package:softwent/home/groups/mapscreen.dart';
 import 'package:softwent/models/contacts/verifyContacts.dart';
 import 'package:softwent/styles/styles.dart';
 import '../../api/api_urls.dart';

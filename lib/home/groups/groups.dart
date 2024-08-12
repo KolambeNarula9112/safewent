@@ -5,6 +5,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:softwent/api/api_calls.dart';
 import 'package:softwent/home/groups/group_details.dart';
+import 'package:softwent/home/groups/mapscreen.dart';
 import '../../api/api_urls.dart';
 import '../../constants/constants.dart';
 import '../../constants/utils.dart';
@@ -182,15 +183,23 @@ class _GroupsScreenState extends State<GroupsScreen> {
                           child: Center(
                             child: IconButton(
                               onPressed: () {
-                                Navigator.push(
+                                  Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) => GroupDetailsScreen(
-                                      groupName: groupName,
-                                      groupId: groupId,
-                                    ),
+                                    builder: (context) =>  MapScreen(   groupName: groupName,
+                                      groupId: groupId,)
                                   ),
                                 );
+                               
+                                // Navigator.push(
+                                //   context,
+                                //   MaterialPageRoute(
+                                //     builder: (context) => GroupDetailsScreen(
+                                //       groupName: groupName,
+                                //       groupId: groupId,
+                                //     ),
+                                //   ),
+                                // );
                               },
                               icon: Transform.translate(
                                 offset: const Offset(-6, -7),

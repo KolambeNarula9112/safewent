@@ -5,19 +5,34 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:share/share.dart';
 import 'package:softwent/main.dart';
 
+import '../../styles/styles.dart';
 
 class MapScreen extends StatefulWidget {
+  final String groupName;
+  final String groupId;
+
+  const MapScreen({Key? key, required this.groupName, required this.groupId})
+      : super(key: key);
+
   @override
-  _MapScreenState createState() => _MapScreenState();
+  State<MapScreen> createState() => _MapScreenState();
 }
+// class MapScreen extends StatefulWidget {
+//     late final String groupName;
+//   late final String groupId;
+//   @override
+//   _MapScreenState createState() => _MapScreenState();
+// }
 
 class _MapScreenState extends State<MapScreen> {
   Timer? _timer;
   Timer? _movingPointerTimer;
   Position? _currentPosition;
   GoogleMapController? _mapController;
+  bool buttonTapped = false;
   String _locationMessage = "";
-  LatLng _movingPosition = LatLng(37.7749, -122.4194); // Initial position for the moving marker
+  LatLng _movingPosition =
+      LatLng(37.7749, -122.4194); // Initial position for the moving marker
   Set<Marker> _markers = {}; // Set to hold markers
 
   @override
@@ -115,7 +130,8 @@ class _MapScreenState extends State<MapScreen> {
         );
 
         // Update the marker position
-        _markers.removeWhere((marker) => marker.markerId.value == 'moving_marker'); // Remove the old marker
+        _markers.removeWhere((marker) =>
+            marker.markerId.value == 'moving_marker'); // Remove the old marker
         _markers.add(Marker(
           markerId: MarkerId('moving_marker'),
           position: _movingPosition,
@@ -127,7 +143,8 @@ class _MapScreenState extends State<MapScreen> {
 
   void _shareLocation() {
     if (_currentPosition != null) {
-      String text = 'Check out my current location: Lat: ${_currentPosition!.latitude}, Lng: ${_currentPosition!.longitude}';
+      String text =
+          'Check out my current location: Lat: ${_currentPosition!.latitude}, Lng: ${_currentPosition!.longitude}';
       Share.share(text);
       _sendLocationToServer(); // Send location to WebSocket
     } else {
@@ -139,58 +156,295 @@ class _MapScreenState extends State<MapScreen> {
     if (_currentPosition != null) {
       final locationMessage =
           'Lat: ${_currentPosition!.latitude}, Lng: ${_currentPosition!.longitude}';
-      WebSocketService().socket.emit('location-update', locationMessage); // Emit the message to the server
+      WebSocketService().socket.emit(
+          'location-update', locationMessage); // Emit the message to the server
     }
   }
-   
+
+  void onSelected(BuildContext context, int item) {
+    switch (item) {
+      case 0:
+        print('Edit Group clicked');
+        break;
+      case 1:
+        print('Delete Group clicked');
+        break;
+      case 2:
+        print('Leave Group clicked');
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('Real-Time Location'),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.keyboard_arrow_left, color: Colors.black),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        actions: [
+          IconButton(
+            onPressed: () {
+              setState(() {
+                buttonTapped = true;
+              });
+              showMenu(
+                context: context,
+                position: const RelativeRect.fromLTRB(100, 80, 0, 0),
+                items: [
+                  const PopupMenuItem<int>(
+                    value: 0,
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.edit_outlined, color: Colors.black),
+                            SizedBox(width: 8),
+                            Text('Edit Group'),
+                          ],
+                        ),
+                        Divider(),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem<int>(
+                    value: 1,
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.delete_outline_outlined,
+                                color: Colors.black),
+                            SizedBox(width: 8),
+                            Text('Delete Group'),
+                          ],
+                        ),
+                        Divider(),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem<int>(
+                    value: 2,
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: Row(
+                            children: [
+                              Image.asset('assets/images/leavee.png'),
+                              const SizedBox(width: 8),
+                              const Text('Leave Group'),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                constraints: const BoxConstraints(
+                  minWidth: 90,
+                  maxWidth: 150,
+                  maxHeight: 145,
+                  minHeight: 50,
+                ),
+                color: Colors.white,
+              ).then((value) {
+                // Handle the selected value
+                if (value != null) {
+                  onSelected(context, value);
+                }
+                
+              setState(() {
+                buttonTapped = false;
+              });
+              });
+            },
+            icon: const Icon(Icons.more_vert_sharp, size: 24),
+          ),
+        ],
       ),
       body: _currentPosition == null
           ? const Center(child: CircularProgressIndicator())
-          : Stack(
-              children: [
-                GoogleMap(
-                  onMapCreated: _onMapCreated,
-                  initialCameraPosition: CameraPosition(
-                    target: LatLng(_currentPosition!.latitude,
-                        _currentPosition!.longitude),
-                    zoom: 14.0,
-                  ),
-                  myLocationEnabled: true,
-                  myLocationButtonEnabled: true,
-                  markers: _markers, // Pass the set of markers to the map
-                ),
-                Positioned(
-                  bottom: 20,
-                  right: 20,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: <Widget>[
-                      Text(_locationMessage),
-                      ElevatedButton(
-                        onPressed: _shareLocation,
-                        child: const Text("Share Location"),
+          : Opacity(
+            opacity: buttonTapped?  0.5: 1.0,
+            child: Stack(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(
+                        top: 150, bottom: 140, left: 20, right: 20),
+                    child: GoogleMap(
+                      onMapCreated: _onMapCreated,
+                      initialCameraPosition: CameraPosition(
+                        target: LatLng(_currentPosition!.latitude,
+                            _currentPosition!.longitude),
+                        zoom: 14.0,
                       ),
-                      // Display WebSocket messages
-                     StreamBuilder<String>(
-                        stream: WebSocketService().coords.stream, // Use the stream from WebSocketService
-                        builder: (context, snapshot) {
-                          if (snapshot.connectionState == ConnectionState.waiting) {
-                            return CircularProgressIndicator();
-                          }
-                          return Text(
-                              snapshot.hasData ? '${snapshot.data}' : '');
-                        },
-                      ),
-                    ],
+                      myLocationEnabled: true,
+                      myLocationButtonEnabled: true,
+                      markers: _markers,
+                    ),
                   ),
-                ),
-              ],
-            ),
+                  Positioned(
+                    top: 10,
+                    left: 20,
+                    right: 20,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.only(left: 8),
+                              child: CircleAvatar(
+                                radius: 20,
+                              ),
+                            ),
+                            const SizedBox(
+                              width: 10,
+                            ),
+                            Text(
+                              widget.groupName,
+                              style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight
+                                      .bold), // Replace with your normalTextMedium style
+                            ),
+                          ],
+                        ),
+                        const SizedBox(
+                          height: 5,
+                        ),
+                        Divider(
+                          color: Colors.grey.withOpacity(0.2),
+                          thickness: 1,
+                          indent: 18,
+                          endIndent: 18,
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.only(left: 18),
+                          child: Row(
+                            children: [
+                              Icon(Icons.location_on_outlined, size: 14),
+                              SizedBox(
+                                width: 3,
+                              ),
+                              Text(
+                                "Location Share",
+                                style: TextStyle(
+                                    fontSize:
+                                        14), // Replace with your smallTextMedium style
+                              )
+                            ],
+                          ),
+                        ),
+                        const SizedBox(
+                          height: 10,
+                        ),
+                        Row(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(left: 6, right: 5),
+                              child: CircleAvatar(
+                                radius: 18,
+                                backgroundColor:
+                                    primary1, // Replace with primary1
+                                child: IconButton(
+                                  onPressed: () {},
+                                  icon: Transform.translate(
+                                    offset: const Offset(-7, -7),
+                                    child: const Icon(
+                                      Icons.add,
+                                      color: Colors.white,
+                                      size: 35,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const CircleAvatar(
+                              radius: 18,
+                              backgroundColor:
+                                  Colors.green, // Replace with primary10
+                            ),
+                            const CircleAvatar(
+                              radius: 18,
+                              backgroundColor:
+                                  Colors.green, // Replace with primary10
+                            ),
+                            const CircleAvatar(
+                              radius: 18,
+                              backgroundColor:
+                                  Colors.green, // Replace with primary10
+                            ),
+                            const Spacer(),
+                            const Align(
+                              widthFactor: 0.5,
+                              child: CircleAvatar(
+                                radius: 18,
+                                backgroundColor: Colors.amber,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            const Align(
+                              widthFactor: 0.5,
+                              child: CircleAvatar(
+                                radius: 18,
+                                backgroundColor: Colors.red,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            const Align(
+                              widthFactor: 0.5,
+                              child: CircleAvatar(
+                                radius: 18,
+                                backgroundColor: Colors.amber,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  Positioned(
+                    bottom: 140,
+                    left: 20,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: <Widget>[
+                        Text(_locationMessage),
+                        ElevatedButton(
+                          onPressed: _shareLocation,
+                          child: const Text("Share Location"),
+                        ),
+                        // Display WebSocket messages
+                        StreamBuilder<String>(
+                          stream: WebSocketService()
+                              .coords
+                              .stream, // Use the stream from WebSocketService
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return CircularProgressIndicator();
+                            }
+                            return Text(
+                                snapshot.hasData ? '${snapshot.data}' : '');
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+          ),
     );
   }
 }
