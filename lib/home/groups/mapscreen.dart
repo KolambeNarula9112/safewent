@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:share/share.dart';
+import 'package:softwent/home/groups/group_details.dart';
 import 'package:softwent/main.dart';
 
 import '../../styles/styles.dart';
@@ -316,7 +317,7 @@ class _MapScreenState extends State<MapScreen> {
                               style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight
-                                      .bold), // Replace with your normalTextMedium style
+                                      .bold),
                             ),
                           ],
                         ),
@@ -341,7 +342,7 @@ class _MapScreenState extends State<MapScreen> {
                                 "Location Share",
                                 style: TextStyle(
                                     fontSize:
-                                        14), // Replace with your smallTextMedium style
+                                        14), 
                               )
                             ],
                           ),
@@ -356,9 +357,19 @@ class _MapScreenState extends State<MapScreen> {
                               child: CircleAvatar(
                                 radius: 18,
                                 backgroundColor:
-                                    primary1, // Replace with primary1
+                                    primary1, 
                                 child: IconButton(
-                                  onPressed: () {},
+                                  onPressed: () {
+                                       Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => GroupDetailsScreen(
+                                      groupName: widget.groupName,
+                                      groupId: widget.groupId,
+                                    ),
+                                  ),
+                                );
+                                  },
                                   icon: Transform.translate(
                                     offset: const Offset(-7, -7),
                                     child: const Icon(

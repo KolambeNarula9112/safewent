@@ -34,6 +34,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
   List<Contact> addedMembers = [];
   List<dynamic> groupMembers = [];
   bool isSwitched = false;
+  bool buttonTapped = false;
 
   @override
   void initState() {
@@ -403,6 +404,9 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
         actions: [
           IconButton(
             onPressed: () {
+              setState(() {
+                buttonTapped = true;
+              });
               // Show the popup menu when the icon is pressed
               showMenu(
                 context: context,
@@ -450,234 +454,240 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                 if (value != null) {
                   onSelected(context, value);
                 }
+                setState(() {
+                  buttonTapped=false;
+                });
               });
             },
             icon: const Icon(Icons.more_vert_sharp, size: 24),
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Container(
-            width: MediaQuery.of(context).size.width * 0.85,
-            margin: const EdgeInsets.symmetric(horizontal: 16.0),
-            padding: const EdgeInsets.symmetric(
-              vertical: 16.0,
-            ),
-            decoration: BoxDecoration(
-              border: Border(
-                  bottom: BorderSide(
-                      color: Colors.black.withOpacity(0.2), width: 1)),
-            ),
-            child: Column(
-              children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: Colors.red,
-                      radius: 40,
-                    ),
-                    Positioned(
-                      right: -30,
-                      bottom: -2,
-                      child: ElevatedButton(
-                        onPressed: () {},
-                        style: ElevatedButton.styleFrom(
-                          minimumSize: const Size(35, 35),
-                          backgroundColor: Colors.black,
-                          shape: const CircleBorder(),
-                        ),
-                        child: Image.asset(
-                          'assets/images/edit.png',
-                          height: 18,
-                          width: 18,
+      body: Opacity(
+         opacity: buttonTapped?  0.5: 1.0,
+        child: Column(
+          children: [
+            Container(
+              width: MediaQuery.of(context).size.width * 0.85,
+              margin: const EdgeInsets.symmetric(horizontal: 16.0),
+              padding: const EdgeInsets.symmetric(
+                vertical: 16.0,
+              ),
+              decoration: BoxDecoration(
+                border: Border(
+                    bottom: BorderSide(
+                        color: Colors.black.withOpacity(0.2), width: 1)),
+              ),
+              child: Column(
+                children: [
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      const CircleAvatar(
+                        backgroundColor: Colors.red,
+                        radius: 40,
+                      ),
+                      Positioned(
+                        right: -30,
+                        bottom: -2,
+                        child: ElevatedButton(
+                          onPressed: () {},
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: const Size(35, 35),
+                            backgroundColor: Colors.black,
+                            shape: const CircleBorder(),
+                          ),
+                          child: Image.asset(
+                            'assets/images/edit.png',
+                            height: 18,
+                            width: 18,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10.0),
-                Text(widget.groupName, style: mediumTextMedium),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12.0),
-          Padding(
-            padding: const EdgeInsets.only(left: 30),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Text(
-                  "${groupMembers.length} members",
-                  // "1 members",
-                  style: smallTextSemiBold.copyWith(
-                    color: Colors.black.withOpacity(0.4),
+                    ],
                   ),
-                ),
-                const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.only(right: 17),
-                  child: Icon(
-                    Icons.search,
-                    size: 24,
-                    color: Colors.black.withOpacity(
-                      0.5,
+                  const SizedBox(height: 10.0),
+                  Text(widget.groupName, style: mediumTextMedium),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12.0),
+            Padding(
+              padding: const EdgeInsets.only(left: 30),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text(
+                    "${groupMembers.length} members",
+                    // "1 members",
+                    style: smallTextSemiBold.copyWith(
+                      color: Colors.black.withOpacity(0.4),
                     ),
                   ),
-                ),
-              ],
+                  const Spacer(),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 17),
+                    child: Icon(
+                      Icons.search,
+                      size: 24,
+                      color: Colors.black.withOpacity(
+                        0.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          ListTile(
-            leading: Padding(
-              padding: const EdgeInsets.only(left: 3, top: 15),
-              child: CircleAvatar(
-                radius: 22,
-                backgroundColor: primary1,
-                child: IconButton(
-                  onPressed: () {
-                    print(
-                        'Navigating to AddContactPage with the following parameters:');
-                    print('Contacts: ${contacts.length}');
-                    print('Registered Numbers: ${registeredNumbers.length}');
-                    print('Added Members: ${addedMembers.length}');
-                    print(
-                        'Selected Contacts: ${selectedContacts.value.length}');
-                    print('Group ID: ${widget.groupId}');
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => AddContactPage(
-                                  contacts: [],
-                                  registeredNumbers: [RegisteredNumbers()],
-                                  addedMembers: Set.from(addedMembers),
-                                  selectedContacts: selectedContacts,
-                                  groupId: widget.groupId,
-                                )));
-                  }, //showAddContactDialog,
-                  icon: Transform.translate(
-                    offset: const Offset(-3, -5),
-                    child: const Icon(
-                      Icons.add,
-                      color: Colors.white,
-                      size: 35,
+            ListTile(
+              leading: Padding(
+                padding: const EdgeInsets.only(left: 3, top: 15),
+                child: CircleAvatar(
+                  radius: 22,
+                  backgroundColor: primary1,
+                  child: IconButton(
+                    onPressed: () {
+                      print(
+                          'Navigating to AddContactPage with the following parameters:');
+                      print('Contacts: ${contacts.length}');
+                      print('Registered Numbers: ${registeredNumbers.length}');
+                      print('Added Members: ${addedMembers.length}');
+                      print(
+                          'Selected Contacts: ${selectedContacts.value.length}');
+                      print('Group ID: ${widget.groupId}');
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => AddContactPage(
+                                    contacts: [],
+                                    registeredNumbers: [RegisteredNumbers()],
+                                    addedMembers: Set.from(addedMembers),
+                                    selectedContacts: selectedContacts,
+                                    groupId: widget.groupId,
+                                  )));
+                    }, //showAddContactDialog,
+                    icon: Transform.translate(
+                      offset: const Offset(-3, -5),
+                      child: const Icon(
+                        Icons.add,
+                        color: Colors.white,
+                        size: 35,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            title: const Padding(
-              padding: EdgeInsets.only(top: 15),
-              child: Text(
-                'Add Members',
-                style: mediumTextMedium,
+              title: const Padding(
+                padding: EdgeInsets.only(top: 15),
+                child: Text(
+                  'Add Members',
+                  style: mediumTextMedium,
+                ),
               ),
             ),
-          ),
-          Flexible(
-            child: isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : groupMembers.isNotEmpty
-                    ? Container(
-                        height: 290,
-                        child: ListView.builder(
-                          itemCount: groupMembers.length,
-                          itemBuilder: (context, index) {
-                            final member = groupMembers[index];
-                            return Padding(
-                              padding: const EdgeInsets.only(left: 3),
-                              child: Container(
-                                child: ListTile(
-                                  leading: CircleAvatar(
-                                    radius: 22,
-                                    backgroundImage:
-                                        member['userid']['profilePic'] != null
-                                            ? NetworkImage(
-                                                member['userid']['profilePic'])
-                                            : null,
-                                    backgroundColor: Colors.grey,
-                                    child: member['userid']['profilePic'] ==
-                                            null
-                                        ? Text(
-                                            member['userid']['name'] != null
-                                                ? member['userid']['name'][0]
-                                                : '',
-                                            style: const TextStyle(
-                                                color: Colors.white),
-                                          )
-                                        : null,
-                                  ),
-                                  title: Text(
-                                    member['userid']['name']?.toString() ??
-                                        'No User ID',
-                                    style: smallTextSemiBold,
-                                  ),
-                                  subtitle: Text(
-                                    member['userid']['phone']?.toString() ??
-                                        'No User ID',
-                                    style: extraSmallTextMedium.copyWith(
-                                        color: Colors.black.withOpacity(0.5)),
+            Flexible(
+              child: isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : groupMembers.isNotEmpty
+                      ? Container(
+                          height: 290,
+                          child: ListView.builder(
+                            itemCount: groupMembers.length,
+                            itemBuilder: (context, index) {
+                              final member = groupMembers[index];
+                              return Padding(
+                                padding: const EdgeInsets.only(left: 3),
+                                child: Container(
+                                  child: ListTile(
+                                    leading: CircleAvatar(
+                                      radius: 22,
+                                      backgroundImage:
+                                          member['userid']['profilePic'] != null
+                                              ? NetworkImage(
+                                                  member['userid']['profilePic'])
+                                              : null,
+                                      backgroundColor: Colors.grey,
+                                      child: member['userid']['profilePic'] ==
+                                              null
+                                          ? Text(
+                                              member['userid']['name'] != null
+                                                  ? member['userid']['name'][0]
+                                                  : '',
+                                              style: const TextStyle(
+                                                  color: Colors.white),
+                                            )
+                                          : null,
+                                    ),
+                                    title: Text(
+                                      member['userid']['name']?.toString() ??
+                                          'No User ID',
+                                      style: smallTextSemiBold,
+                                    ),
+                                    subtitle: Text(
+                                      member['userid']['phone']?.toString() ??
+                                          'No User ID',
+                                      style: extraSmallTextMedium.copyWith(
+                                          color: Colors.black.withOpacity(0.5)),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            );
-                          },
+                              );
+                            },
+                          ),
+                        )
+                      : const Center(child: Text('No group members found')),
+            ),
+            Column(
+              children: [
+                Divider(
+                  color: Colors.black.withOpacity(0.2),
+                  endIndent: 30,
+                  indent: 30,
+                ),
+                const SizedBox(height: 5),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 30.0),
+                    child: Row(
+                      children: [
+                        Image.asset(
+                          'assets/images/delete.png',
+                          width: 25,
+                          height: 25,
                         ),
-                      )
-                    : const Center(child: Text('No group members found')),
-          ),
-          Column(
-            children: [
-              Divider(
-                color: Colors.black.withOpacity(0.2),
-                endIndent: 30,
-                indent: 30,
-              ),
-              const SizedBox(height: 5),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 30.0),
-                  child: Row(
-                    children: [
-                      Image.asset(
-                        'assets/images/delete.png',
-                        width: 25,
-                        height: 25,
-                      ),
-                      const SizedBox(width: 10),
-                      Text('Delete Group',
-                          style: normalTextMedium.copyWith(
-                              color: Colors.black.withOpacity(0.5))),
-                    ],
+                        const SizedBox(width: 10),
+                        Text('Delete Group',
+                            style: normalTextMedium.copyWith(
+                                color: Colors.black.withOpacity(0.5))),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(
-                height: 18,
-              ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 30.0),
-                  child: Row(
-                    children: [
-                      Image.asset(
-                        'assets/images/leave.png',
-                        width: 25,
-                        height: 25,
-                      ),
-                      const SizedBox(width: 10),
-                      Text('Leave Group',
-                          style: normalTextMedium.copyWith(color: leave)),
-                    ],
+                const SizedBox(
+                  height: 18,
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 30.0),
+                    child: Row(
+                      children: [
+                        Image.asset(
+                          'assets/images/leave.png',
+                          width: 25,
+                          height: 25,
+                        ),
+                        const SizedBox(width: 10),
+                        Text('Leave Group',
+                            style: normalTextMedium.copyWith(color: leave)),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
-          )
-        ],
+              ],
+            )
+          ],
+        ),
       ),
     );
   }
