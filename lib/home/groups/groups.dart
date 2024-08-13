@@ -144,7 +144,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   itemCount: groupNames.length,
                   shrinkWrap: true,
                   itemBuilder: (context, index) {
-                    print('Group name type: ${groupNames[index].runtimeType}');
+                    debugPrint('Group name type: ${groupNames[index].runtimeType}');
 
                     String groupName =
                         groupNames[index]['group']['name'] ?? 'Unknown Group';
@@ -295,15 +295,15 @@ class _GroupsScreenState extends State<GroupsScreen> {
 
   Future<void> getGroups() async {
     String userId = Constants.userIDVal;
-    print('User ID: $userId');
+    debugPrint('User ID: $userId');
 
     String groupsUrl = 'api/groups/$userId';
-    print('----------Groups URL: $groupsUrl');
-    print("---------userId:$userId");
+    debugPrint('----------Groups URL: $groupsUrl');
+    debugPrint("---------userId:$userId");
 
     APICalls apiCalls = APICalls(path: groupsUrl, body: {});
     await apiCalls.getData().then((response) {
-      print('API response: $response');
+      debugPrint('API response: $response');
       groupNames = [];
       groupNameSet.clear();
       if (response != null &&
@@ -318,14 +318,14 @@ class _GroupsScreenState extends State<GroupsScreen> {
               groupNameSet.add(groupName.toLowerCase());
             }
           }
-          print('Group names: $groupNames');
+          debugPrint('Group names: $groupNames');
           for (var group in groupNames) {
             String groupId = group['group']['_id'];
-            print('Group ID: $groupId Type: ${groupId.runtimeType}');
+            debugPrint('Group ID: $groupId Type: ${groupId.runtimeType}');
           }
         });
       } else {
-        print('API response does not contain data');
+        debugPrint('API response does not contain data');
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Failed to fetch groups'),
@@ -334,7 +334,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
         );
       }
     }).catchError((error) {
-      print("Error fetching groups: $error");
+      debugPrint("Error fetching groups: $error");
     });
   }
 
@@ -434,7 +434,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
   // Future<bool> addGrouppost(String groupname) async {
   //   bool groupAdded = false;
   //   APICalls apiCalls = APICalls(path: groupURL, body: {"name": groupname});
-  //   print("Added Group Name: $groupname");
+  //   debugPrint("Added Group Name: $groupname");
 
   //   try {
   //     var response = await apiCalls.postData();
@@ -443,12 +443,12 @@ class _GroupsScreenState extends State<GroupsScreen> {
   //         response.containsKey('success') &&
   //         response['success'] == true) {
   //       groupAdded = true;
-  //       print("Group added successfully: $groupname");
+  //       debugPrint("Group added successfully: $groupname");
   //     } else {
-  //       print("Failed to add group. Response: $response");
+  //       debugPrint("Failed to add group. Response: $response");
   //     }
   //   } catch (error) {
-  //     print("POST REQUEST ERROR: $error");
+  //     debugPrint("POST REQUEST ERROR: $error");
   //   }
 
   //   return groupAdded;
@@ -460,7 +460,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
   Future<bool> addGrouppost(String groupname) async {
     bool groupAdded = false;
     APICalls apiCalls = APICalls(path: groupURL, body: {"name": groupname});
-    print("Added Group Name: $groupname");
+    debugPrint("Added Group Name: $groupname");
 
     try {
       var response = await apiCalls.postData();
@@ -469,7 +469,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
           response.containsKey('success') &&
           response['success'] == true) {
         groupAdded = true;
-        print("Group added successfully: $groupname");
+        debugPrint("Group added successfully: $groupname");
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -477,7 +477,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
             backgroundColor: Colors.red,
           ),
         );
-        print("Failed to add group. Response: $response");
+        debugPrint("Failed to add group. Response: $response");
       }
     } catch (error) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -486,7 +486,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
           backgroundColor: Colors.red,
         ),
       );
-      print("POST REQUEST ERROR: $error");
+      debugPrint("POST REQUEST ERROR: $error");
     }
 
     return groupAdded;

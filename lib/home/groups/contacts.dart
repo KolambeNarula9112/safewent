@@ -212,6 +212,12 @@ class _AddContactPageState extends State<AddContactPage> {
     });
   }
 
+  String _getSelectedContactNames() {
+    return selectedContacts.value
+        .map((contact) => contact.displayName ?? 'No Name')
+        .join(', ');
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -237,59 +243,65 @@ class _AddContactPageState extends State<AddContactPage> {
         ],
       ),
       body: Padding(
-        padding: const EdgeInsets.only(left: 30),
+        padding: const EdgeInsets.only(left: 30, top: 5),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                // CircleAvatar
-                const CircleAvatar(
-                  radius: 25,
-                  backgroundColor: Colors.blue,
-                ),
-                // Positioned cross icon
-                Positioned(
-                  right: -5,
-                  bottom: 2,
-                  child: GestureDetector(
-                    onTap: () {
-                      // Handle cross icon tap
-                      print('Cross icon tapped');
-                    },
-                    child: Container(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: Colors.white,
-                          width: 2,
+            // Display selected contacts
+            SizedBox(
+              height: 60,
+              child: ValueListenableBuilder<Set<Contact>>(
+                valueListenable: selectedContacts,
+                builder: (context, value, child) {
+                  return ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: value.map((contact) {
+                      return Container(
+                        margin: const EdgeInsets.only(right: 8),
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            CircleAvatar(
+                              radius: 25,
+                              backgroundColor: Colors.blue,
+                              child: Text(
+                                contact.displayName![0],
+                                style: const TextStyle(
+                                    color: Colors.white, fontSize: 20),
+                              ),
+                            ),
+                            Positioned(
+                              right: -7,
+                              bottom: 8,
+                              child: GestureDetector(
+                                onTap: () {
+                                  setState(() {
+                                    selectedContacts.value.remove(contact);
+                                  });
+                                  selectedContacts.notifyListeners();
+                                },
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                        color: Colors.white, width: 2),
+                                  ),
+                                  child: const CircleAvatar(
+                                    radius: 8,
+                                    backgroundColor: Colors.black,
+                                    child: Icon(Icons.close,
+                                        size: 14, color: Colors.white),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      child: const CircleAvatar(
-                        radius: 8,
-                        backgroundColor: Colors.black,
-                        child: Icon(
-                          Icons.close,
-                          size: 12,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Text(
-              "Nameeee",
-              style: extraSmallTextMedium.copyWith(
-                  color: Colors.black.withOpacity(0.5)),
-            ),
-            const SizedBox(height: 2),
-            Divider(
-              color: Colors.grey.withOpacity(0.2),
-              thickness: 1,
-              endIndent: 32,
+                      );
+                    }).toList(),
+                  );
+                },
+              ),
             ),
             const SizedBox(height: 20),
             Text(
@@ -308,16 +320,57 @@ class _AddContactPageState extends State<AddContactPage> {
                       bool isSelected = value.contains(contact);
 
                       return ListTile(
-                        leading: Checkbox(
-                          value: isSelected,
-                          onChanged: (bool? value) {
-                            if (value == true) {
-                              selectedContacts.value.add(contact);
-                            } else {
+                        contentPadding:const EdgeInsets.only(left:4),
+                        leading: GestureDetector(
+                          onTap: () {
+                            if (isSelected) {
                               selectedContacts.value.remove(contact);
+                            } else {
+                              selectedContacts.value.add(contact);
                             }
                             selectedContacts.notifyListeners();
                           },
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              CircleAvatar(
+                                radius: 25,
+                                backgroundColor: Colors.blue,
+                                // backgroundColor:
+                                //     isSelected ? Colors.blue : Colors.grey,
+                                // child: Icon(
+                                //   isSelected ? Icons.check : Icons.person,
+                                //   color: Colors.white,
+                                // ),
+                              ),
+                              if (isSelected)
+                                Positioned(
+                                  right: -7,
+                                  bottom: -7,
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      setState(() {
+                                        selectedContacts.value.remove(contact);
+                                      });
+                                      selectedContacts.notifyListeners();
+                                    },
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                            color: Colors.white, width: 2),
+                                      ),
+                                      child: const CircleAvatar(
+                                        radius: 10,
+                                        backgroundColor: Colors.black,
+                                        child: Icon(Icons.close,
+                                            size: 14, color: Colors.white),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                         title: Text(contact.displayName ?? 'No Name'),
                         subtitle: Text(contact.phones.isNotEmpty
@@ -332,59 +385,59 @@ class _AddContactPageState extends State<AddContactPage> {
           ],
         ),
       ),
-   floatingActionButton: FloatingActionButton(
-  elevation: 0,
-  backgroundColor: primary1,
-  onPressed: () async {
-    List<Map<String, dynamic>> members = selectedContacts.value.map((contact) {
-      String userId = Constants.userIDVal;
-      for (var nummm in registeredNumbers) {
-        if (nummm.phone == contact.phones[0].number.replaceAll('+91 ', '')) {
-          userId = nummm.sId!;
-        }
-      }
+      floatingActionButton: FloatingActionButton(
+        elevation: 0,
+        backgroundColor: primary1,
+        onPressed: () async {
+          List<Map<String, dynamic>> members =
+              selectedContacts.value.map((contact) {
+            String userId = Constants.userIDVal;
+            for (var nummm in widget.registeredNumbers) {
+              if (nummm.phone ==
+                  contact.phones[0].number.replaceAll('+91 ', '')) {
+                userId = nummm.sId!;
+              }
+            }
 
-      return {
-        "userid": userId,
-        "shareLocationInGroup": false,
-      };
-    }).toList();
+            return {
+              "userid": userId,
+              "shareLocationInGroup": false,
+            };
+          }).toList();
 
-    Map<String, dynamic> body = {
-      "groupid": widget.groupId,
-      "members": members,
-    };
+          Map<String, dynamic> body = {
+            "groupid": widget.groupId,
+            "members": members,
+          };
 
-    final response = await http.post(
-      Uri.parse('http://safewent.com:8000/api/groupmembers'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ${Constants.tokenVal}',
-      },
-      body: jsonEncode(body),
-    );
+          final response = await http.post(
+            Uri.parse('http://safewent.com:8000/api/groupmembers'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ${Constants.tokenVal}',
+            },
+            body: jsonEncode(body),
+          );
 
-    if (response.statusCode == 200) {
-      final responseData = jsonDecode(response.body);
-      if (responseData['success'] == true) {
-        // Return the selected contacts to the previous screen
-        Navigator.pop(context, selectedContacts.value);
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to add members: ${responseData['message']}')),
-        );
-      }
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to add members')),
-      );
-    }
-  },
-  child: Icon(
-    Icons.add,
-    color: Colors.white,
-  ),
-),
+          if (response.statusCode == 200) {
+            final responseData = jsonDecode(response.body);
+            if (responseData['success'] == true) {
+              Navigator.pop(context, selectedContacts.value);
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                    content: Text(
+                        'Failed to add members: ${responseData['message']}')),
+              );
+            }
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Failed to add members')),
+            );
+          }
+        },
+        child: const Icon(Icons.add, color: Colors.white),
+      ),
     );
   }
 }
