@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:softwent/home/store/order_details/order_placed.dart';
 import 'package:http/http.dart' as http;

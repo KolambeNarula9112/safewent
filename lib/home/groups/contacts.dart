@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:fast_contacts/fast_contacts.dart';
 import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:softwent/api/api_calls.dart';
 import 'package:softwent/constants/constants.dart';
 import 'package:softwent/models/contacts/verifyContacts.dart';
@@ -28,39 +29,21 @@ class AddContactPage extends StatefulWidget {
 }
 
 class _AddContactPageState extends State<AddContactPage> {
-  late List<Contact> filteredContacts;
+  List<Contact> filteredContacts = [];
+  final ValueNotifier<Set<Contact>> selectedContacts = ValueNotifier({});
   List<dynamic> groupMembers = [];
+  List<Contact> contacts = [];
+  bool isLoading = true;
+  List<String> phoneNumbers = [];
+  List<RegisteredNumbers> registeredNumbers = [];
+  List<Contact> registeredContacts = [];
+  List<Contact> addedMembers = [];
 
   @override
   void initState() {
     super.initState();
+    requestPermissions();
 
-    // Filter contacts to show only those that are registered
-    filteredContacts = widget.contacts.where((contact) {
-      // Check if the contact has a phone number
-      if (contact.phones.isEmpty) {
-        print('Contact ${contact.displayName} has no phone numbers.');
-        return false;
-      }
-
-      String contactNumber =
-          contact.phones[0].number.replaceAll('+91 ', '').replaceAll(' ', '');
-      print('Contact Number: $contactNumber');
-
-      // Check if the contact's phone number matches any registered number
-      bool isRegistered = widget.registeredNumbers.any((nummm) {
-        String registeredNumber = nummm.phone!.replaceAll(' ', '');
-        print('Comparing with Registered Number: $registeredNumber');
-        return registeredNumber == contactNumber;
-      });
-
-      // Check if the contact is not already added
-      bool isNotAdded = !widget.addedMembers.contains(contact);
-
-      return isRegistered && isNotAdded;
-    }).toList();
-
-    // Debugging the filtered contacts
     print('Filtered Contacts: ${filteredContacts.length}');
     for (var contact in filteredContacts) {
       print(
@@ -72,6 +55,118 @@ class _AddContactPageState extends State<AddContactPage> {
     }
 
     getGroupsMembers();
+  }
+
+  void updateGroupMembers() async {
+    await getGroupsMembers();
+  }
+
+  Future<void> requestPermissions() async {
+    print('Requesting contacts permission');
+    if (await Permission.contacts.request().isGranted) {
+      print('Contacts permission granted');
+      fetchContacts();
+    } else {
+      print('Contacts permission denied');
+      setState(() {
+        isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+            content: Text('Contacts permission is required to fetch contacts')),
+      );
+    }
+  }
+
+  Future<void> fetchContacts() async {
+    print('Fetching contacts');
+    try {
+      final fetchedContacts = await FastContacts.getAllContacts();
+      print('Contacts fetched: ${fetchedContacts.length}');
+
+      // Filter contacts based on phone numbers
+      var filteredContacts = _filterContacts(fetchedContacts);
+      print('Filtered contacts: ${filteredContacts.length}');
+
+      await _validateContacts(filteredContacts);
+
+      // Further filter based on registered numbers
+      filteredContacts = filteredContacts.where((contact) {
+        bool numberFound = false;
+        for (var nummm in registeredNumbers) {
+          if (nummm.phone == contact.phones[0].number.replaceAll('+91 ', '')) {
+            numberFound = true;
+            break;
+          }
+        }
+        return !widget.addedMembers.contains(contact) && numberFound;
+      }).toList();
+
+      // Add the debugging print statement here
+      print(
+          'Filtered Contacts: ${filteredContacts.map((c) => c.displayName).toList()}');
+
+      print('Further Filtered Contacts: ${filteredContacts.length}');
+
+      setState(() {
+        this.filteredContacts = filteredContacts; // Update the state here
+        isLoading = false;
+      });
+    } catch (e) {
+      print('Error fetching contacts: $e');
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
+
+  List<Contact> _filterContacts(List<Contact> contacts) {
+    print('Filtering contacts');
+    return contacts.where((contact) {
+      return contact.phones.isNotEmpty &&
+          contact.phones.first.number.startsWith('+91');
+    }).toList();
+  }
+
+  Future<void> _validateContacts(List<Contact> contacts) async {
+    print('Validating contacts');
+    final numbers = contacts
+        .where((contact) => contact.phones.isNotEmpty)
+        .map((contact) => contact.phones.first.number)
+        .toList();
+
+    final response = await http.post(
+      Uri.parse('http://safewent.com:8000/api/validate-contact'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({"numbers": numbers}),
+    );
+
+    if (response.statusCode == 200) {
+      print('Validation response received');
+      final responseData = jsonDecode(response.body);
+      if (responseData['success'] == true) {
+        print('Validation successful');
+        setState(() {
+          registeredNumbers =
+              (responseData['registeredNumbers'] as List<dynamic>)
+                  .map((item) => RegisteredNumbers.fromJson(item))
+                  .toList();
+        });
+        // Print registered numbers
+        print(
+            'Registereds Numbers: ${registeredNumbers.map((e) => e.toJson()).toList()}');
+      } else {
+        print('Validation failed: ${responseData['message']}');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(responseData['message'])),
+        );
+      }
+    } else {
+      print('Error validating contacts: ${response.statusCode}');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to validate contacts')),
+      );
+    }
   }
 
   Future<void> getGroupsMembers() async {
@@ -144,8 +239,7 @@ class _AddContactPageState extends State<AddContactPage> {
       body: Padding(
         padding: const EdgeInsets.only(left: 30),
         child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start, // Align items to the start
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Stack(
               clipBehavior: Clip.none,
@@ -197,22 +291,39 @@ class _AddContactPageState extends State<AddContactPage> {
               thickness: 1,
               endIndent: 32,
             ),
+            const SizedBox(height: 20),
+            Text(
+              "Registered Numbers:",
+              style: smallTextSemiBold.copyWith(color: Colors.black),
+            ),
+            const SizedBox(height: 10),
             Expanded(
-              child: ListView.builder(
-                itemCount: 10, // Replace with your actual item count
-                itemBuilder: (context, index) {
-                  return ListTile(
-                    dense: true,
+              child: ValueListenableBuilder<Set<Contact>>(
+                valueListenable: selectedContacts,
+                builder: (context, value, child) {
+                  return ListView.builder(
+                    itemCount: filteredContacts.length,
+                    itemBuilder: (context, i) {
+                      final contact = filteredContacts[i];
+                      bool isSelected = value.contains(contact);
 
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 0),
-                    leading: const CircleAvatar(
-                      backgroundColor: Colors.blue,
-                      child: Icon(Icons.person, color: Colors.white),
-                    ),
-                    title: Text("Member $index",style: smallTextSemiBold,),
-                    subtitle: Text("Subtitle $index",style: extraSmallTextRegular.copyWith(color: Colors.black.withOpacity(0.5)),),
-                    onTap: () {
-                      // Handle item tap
+                      return ListTile(
+                        leading: Checkbox(
+                          value: isSelected,
+                          onChanged: (bool? value) {
+                            if (value == true) {
+                              selectedContacts.value.add(contact);
+                            } else {
+                              selectedContacts.value.remove(contact);
+                            }
+                            selectedContacts.notifyListeners();
+                          },
+                        ),
+                        title: Text(contact.displayName ?? 'No Name'),
+                        subtitle: Text(contact.phones.isNotEmpty
+                            ? contact.phones.first.number
+                            : 'No Number'),
+                      );
                     },
                   );
                 },
@@ -221,129 +332,59 @@ class _AddContactPageState extends State<AddContactPage> {
           ],
         ),
       ),
+   floatingActionButton: FloatingActionButton(
+  elevation: 0,
+  backgroundColor: primary1,
+  onPressed: () async {
+    List<Map<String, dynamic>> members = selectedContacts.value.map((contact) {
+      String userId = Constants.userIDVal;
+      for (var nummm in registeredNumbers) {
+        if (nummm.phone == contact.phones[0].number.replaceAll('+91 ', '')) {
+          userId = nummm.sId!;
+        }
+      }
+
+      return {
+        "userid": userId,
+        "shareLocationInGroup": false,
+      };
+    }).toList();
+
+    Map<String, dynamic> body = {
+      "groupid": widget.groupId,
+      "members": members,
+    };
+
+    final response = await http.post(
+      Uri.parse('http://safewent.com:8000/api/groupmembers'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ${Constants.tokenVal}',
+      },
+      body: jsonEncode(body),
+    );
+
+    if (response.statusCode == 200) {
+      final responseData = jsonDecode(response.body);
+      if (responseData['success'] == true) {
+        // Return the selected contacts to the previous screen
+        Navigator.pop(context, selectedContacts.value);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to add members: ${responseData['message']}')),
+        );
+      }
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to add members')),
+      );
+    }
+  },
+  child: Icon(
+    Icons.add,
+    color: Colors.white,
+  ),
+),
     );
   }
 }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       appBar: AppBar(
-//         title: const Text('Registered Contacts'),
-//         actions: [
-//           IconButton(
-//             icon: const Icon(Icons.check),
-//             onPressed: () async {
-//               List<Map<String, dynamic>> members =
-//                   widget.selectedContacts.value.map((contact) {
-//                 String userId = Constants.userIDVal;
-//                 for (var nummm in widget.registeredNumbers) {
-//                   if (nummm.phone ==
-//                       contact.phones[0].number.replaceAll('+91 ', '')) {
-//                     userId = nummm.sId!;
-//                   }
-//                 }
-
-//                 return {
-//                   "userid": userId,
-//                   "shareLocationInGroup": false,
-//                 };
-//               }).toList();
-
-//               Map<String, dynamic> body = {
-//                 "groupid": widget.groupId,
-//                 "members": members,
-//               };
-
-//               // Debugging the request body
-//               print('Request Body: $body');
-
-//               final response = await http.post(
-//                 Uri.parse('http://safewent.com:8000/api/groupmembers'),
-//                 headers: {
-//                   'Content-Type': 'application/json',
-//                   'Authorization': 'Bearer ${Constants.tokenVal}',
-//                 },
-//                 body: jsonEncode(body),
-//               );
-
-//               // Debugging the response
-//               print('Response Status: ${response.statusCode}');
-//               print('Response Body: ${response.body}');
-
-//               if (response.statusCode == 200) {
-//                 final responseData = jsonDecode(response.body);
-//                 if (responseData['success'] == true) {
-//                   setState(() {
-//                     widget.addedMembers.addAll(widget.selectedContacts.value);
-//                   });
-//                   ScaffoldMessenger.of(context).showSnackBar(
-//                     SnackBar(
-//                         content: Text('Members added to group successfully')),
-//                   );
-//                 } else {
-//                   ScaffoldMessenger.of(context).showSnackBar(
-//                     SnackBar(
-//                         content: Text(
-//                             'Failed to add members: ${responseData['message']}')),
-//                   );
-//                 }
-//               }
-
-//               Navigator.pop(context, widget.selectedContacts.value);
-//             },
-//           ),
-//         ],
-//       ),
-//        body: FutureBuilder<List<Contact>>(
-//       future: Future.value(filteredContacts),
-//       builder: (context, snapshot) {
-//         if (snapshot.hasData && snapshot.data!.isNotEmpty) {
-//           return Column(
-//             children: [
-//               Expanded(
-//                 child: ValueListenableBuilder<Set<Contact>>(
-//                   valueListenable: widget.selectedContacts,
-//                   builder: (context, value, child) {
-//                     return ListView.builder(
-//                       itemCount: snapshot.data!.length,
-//                       itemBuilder: (context, i) {
-//                         final contact = snapshot.data![i];
-//                         bool isSelected = value.contains(contact);
-                        
-//                         // Debug print to check the display name
-//                         print('Displaying Contact: ${contact.displayName}');
-                        
-//                         return ListTile(
-//                           leading: Checkbox(
-//                             value: isSelected,
-//                             onChanged: (bool? value) {
-//                               if (value == true) {
-//                                 widget.selectedContacts.value.add(contact);
-//                               } else {
-//                                 widget.selectedContacts.value.remove(contact);
-//                               }
-//                               widget.selectedContacts.notifyListeners();
-//                             },
-//                           ),
-//                           title: Text(contact.displayName.isNotEmpty ? contact.displayName : 'Unnamed Contact'),
-//                           subtitle: Text(contact.phones.isNotEmpty
-//                               ? contact.phones.first.number
-//                               : 'No Number'),
-//                         );
-//                       },
-//                     );
-//                   },
-//                 ),
-//               ),
-//             ],
-//           );
-//         } else {
-//           return const Center(
-//             child: CircularProgressIndicator(),
-//           );
-//         }
-//       },
-//     ),
-//   );
-// }}
