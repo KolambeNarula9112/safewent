@@ -7,6 +7,7 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:softwent/api/api_calls.dart';
 import 'package:softwent/home/groups/contacts.dart';
+import 'package:softwent/home/groups/groups.dart';
 import 'package:softwent/models/contacts/verifyContacts.dart';
 import 'package:softwent/styles/styles.dart';
 import '../../api/api_urls.dart';
@@ -35,6 +36,9 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
   List<dynamic> groupMembers = [];
   bool isSwitched = false;
   bool buttonTapped = false;
+  List<Map<String, dynamic>> groupNames = [];
+  Set<String> groupNameSet = {};
+  bool isDeleting = false;
 
   @override
   void initState() {
@@ -46,105 +50,6 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
   void updateGroupMembers() async {
     await getGroupsMembers();
   }
-
-  // Future<void> requestPermissions() async {
-  //   print('Requesting contacts permission');
-  //   if (await Permission.contacts.request().isGranted) {
-  //     print('Contacts permission granted');
-  //     fetchContacts();
-  //   } else {
-  //     print('Contacts permission denied');
-  //     setState(() {
-  //       isLoading = false;
-  //     });
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       SnackBar(
-  //           content: Text('Contacts permission is required to fetch contacts')),
-  //     );
-  //   }
-  // }
-
-  // Future<void> fetchContacts() async {
-  //   print('Fetching contacts');
-  //   try {
-  //     final fetchedContacts = await FastContacts.getAllContacts();
-  //     print('Contacts fetched: ${fetchedContacts}');
-  //     final filteredContacts = _filterContacts(fetchedContacts);
-  //     print('Filtered contacts: ${filteredContacts.length}');
-  //     setState(() {
-  //       contacts = filteredContacts;
-  //       isLoading = false;
-  //     });
-  //     await _validateContacts(filteredContacts);
-  //     // extractPhoneNumbers(filteredContacts);
-  //   } catch (e) {
-  //     print('Error fetching contacts: $e');
-  //     setState(() {
-  //       isLoading = false;
-  //     });
-  //   }
-  // }
-
-  // List<Contact> _filterContacts(List<Contact> contacts) {
-  //   print('Filtering contacts');
-  //   return contacts.where((contact) {
-  //     return contact.phones.isNotEmpty &&
-  //         contact.phones.first.number.startsWith('+91');
-  //   }).toList();
-  // }
-
-  // void extractPhoneNumbers(List<Contact> contacts) {
-  //   print('Extracting phone numbers');
-  //   final numbers = contacts
-  //       .where((contact) => contact.phones.isNotEmpty)
-  //       .map((contact) => contact.phones.first.number)
-  //       .toList();
-  //   setState(() {
-  //     phoneNumbers = numbers;
-  //   });
-  //   print('Extracted phone numbers: $phoneNumbers');
-  // }
-
-  // Future<void> _validateContacts(List<Contact> contacts) async {
-  //   print('Validating contacts');
-  //   final numbers = contacts
-  //       .where((contact) => contact.phones.isNotEmpty)
-  //       .map((contact) => contact.phones.first.number)
-  //       .toList();
-
-  //   final response = await http.post(
-  //     Uri.parse('http://safewent.com:8000/api/validate-contact'),
-  //     headers: {'Content-Type': 'application/json'},
-  //     body: jsonEncode({"numbers": numbers}),
-  //   );
-
-  //   if (response.statusCode == 200) {
-  //     print('Validation response received');
-  //     final responseData = jsonDecode(response.body);
-  //     if (responseData['success'] == true) {
-  //       print('Validation successful');
-  //       setState(() {
-  //         registeredNumbers =
-  //             (responseData['registeredNumbers'] as List<dynamic>)
-  //                 .map((item) => RegisteredNumbers.fromJson(item))
-  //                 .toList();
-  //       });
-  //       // Print registered numbers
-  //       print(
-  //           'Registereds Numbers: ${registeredNumbers.map((e) => e.toJson()).toList()}');
-  //     } else {
-  //       print('Validation failed: ${responseData['message']}');
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         SnackBar(content: Text(responseData['message'])),
-  //       );
-  //     }
-  //   } else {
-  //     print('Error validating contacts: ${response.statusCode}');
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       SnackBar(content: Text('Failed to validate contacts')),
-  //     );
-  //   }
-  // }
 
   Future<void> getGroupsMembers() async {
     String userId = Constants.userIDVal;
@@ -190,191 +95,6 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
     });
   }
 
-  // void showAddContactDialog() async {
-  //   print('Showing add contact dialog ${contacts.length}');
-  //   // contacts.removeWhere((element) => !registeredNumbers
-  //   //     .contains(element.phones[0].number.replaceAll('+91 ', '')));
-  //   final filteredContacts = contacts.where((contact) {
-  //     bool numberFound = false;
-  //     for (var nummm in registeredNumbers) {
-  //       if (nummm.phone == contact.phones[0].number.replaceAll('+91 ', '')) {
-  //         numberFound = true;
-  //         break;
-  //       }
-  //     }
-
-  //     return !addedMembers.contains(contact) && numberFound;
-  //     // registeredNumbers
-  //     //     .contains(contact.phones[0].number.replaceAll('+91 ', ''));
-  //   }).toList();
-
-  //   print('Showing add contact dialog ${contacts.length}');
-  //   final updatedSelectedContacts = await showDialog<Set<Contact>>(
-  //     context: context,
-  //     builder: (BuildContext context) {
-  //       return Dialog(
-  //         shape: RoundedRectangleBorder(
-  //           borderRadius: BorderRadius.circular(10.0),
-  //         ),
-  //         child: Container(
-  //           width: MediaQuery.of(context).size.width * 0.9,
-  //           height: MediaQuery.of(context).size.height * 0.6,
-  //           padding: const EdgeInsets.only(
-  //             top: 20,
-  //             left: 10,
-  //             right: 10,
-  //           ),
-  //           child: Column(
-  //             crossAxisAlignment: CrossAxisAlignment.start,
-  //             children: [
-  //               const Center(
-  //                 child: Text(
-  //                   'Registered Contacts',
-  //                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-  //                 ),
-  //               ),
-  //               const SizedBox(height: 16),
-  //               Expanded(
-  //                 child: ValueListenableBuilder<Set<Contact>>(
-  //                   valueListenable: selectedContacts,
-  //                   builder: (context, value, child) {
-  //                     return ListView.builder(
-  //                       itemCount: filteredContacts.length,
-  //                       itemBuilder: (context, i) {
-  //                         final contact = filteredContacts[i];
-  //                         bool isSelected = value.contains(contact);
-  //                         return ListTile(
-  //                           leading: Checkbox(
-  //                             value: isSelected,
-  //                             onChanged: (bool? value) {
-  //                               if (value == true) {
-  //                                 selectedContacts.value.add(contact);
-  //                               } else {
-  //                                 selectedContacts.value.remove(contact);
-  //                               }
-  //                               selectedContacts.notifyListeners();
-  //                             },
-  //                           ),
-  //                           title: Text(contact.displayName ?? 'No Name'),
-  //                           subtitle: Text(contact.phones.isNotEmpty
-  //                               ? contact.phones.first.number
-  //                               : 'No Number'),
-  //                         );
-  //                       },
-  //                     );
-  //                   },
-  //                 ),
-  //               ),
-  //               Align(
-  //                 alignment: Alignment.bottomRight,
-  //                 child: Padding(
-  //                   padding:
-  //                       const EdgeInsets.only(left: 25, right: 25, bottom: 10),
-  //                   child: Row(
-  //                     children: [
-  //                       ElevatedButton(
-  //                         style: ButtonStyle(
-  //                           backgroundColor:
-  //                               MaterialStateProperty.all<Color>(primary1),
-  //                         ),
-  //                         onPressed: () async {
-  //                           List<Map<String, dynamic>> members =
-  //                               selectedContacts.value.map((contact) {
-  //                             String userId = Constants.userIDVal;
-  //                             for (var nummm in registeredNumbers) {
-  //                               if (nummm.phone ==
-  //                                   contact.phones[0].number
-  //                                       .replaceAll('+91 ', '')) {
-  //                                 userId = nummm.sId!;
-  //                               }
-  //                             }
-
-  //                             print("User ID: ${contact.phones} //");
-
-  //                             return {
-  //                               "userid": userId,
-  //                               "shareLocationInGroup": false,
-  //                             };
-  //                           }).toList();
-
-  //                           Map<String, dynamic> body = {
-  //                             "groupid": widget.groupId,
-  //                             "members": members,
-  //                           };
-  //                           print('Request Body: $body'); // Debugging line
-  //                           final response = await http.post(
-  //                             Uri.parse(
-  //                                 'http://safewent.com:8000/api/groupmembers'),
-  //                             headers: {
-  //                               'Content-Type': 'application/json',
-  //                               'Authorization': 'Bearer ${Constants.tokenVal}',
-  //                             },
-  //                             body: jsonEncode(body),
-  //                           );
-  //                           print(
-  //                               'Response Status: ${response.statusCode}'); // Debugging line
-  //                           print(
-  //                               'Response Body: ${response.body}'); // Debugging line
-  //                           if (response.statusCode == 200) {
-  //                             final responseData = jsonDecode(response.body);
-  //                             if (responseData['success'] == true) {
-  //                               setState(() {
-  //                                 registeredContacts
-  //                                     .addAll(selectedContacts.value);
-  //                                 addedMembers.addAll(selectedContacts.value);
-  //                               });
-  //                               ScaffoldMessenger.of(context).showSnackBar(
-  //                                 SnackBar(
-  //                                     content: Text(
-  //                                         'Members added to group successfully')),
-  //                               );
-  //                             } else {
-  //                               ScaffoldMessenger.of(context).showSnackBar(
-  //                                 SnackBar(
-  //                                     content: Text(
-  //                                         'Failed to add members: ${responseData['message']}')),
-  //                               );
-  //                             }
-  //                           }
-
-  //                           Navigator.pop(context, selectedContacts.value);
-  //                           updateGroupMembers();
-  //                         },
-  //                         child: const Text(
-  //                           'Add',
-  //                           style: TextStyle(color: white),
-  //                         ),
-  //                       ),
-  //                       const Spacer(),
-  //                       ElevatedButton(
-  //                         style: ButtonStyle(
-  //                           backgroundColor:
-  //                               MaterialStateProperty.all<Color>(primary1),
-  //                         ),
-  //                         onPressed: () {
-  //                           print('Closing add contact dialog');
-  //                           Navigator.pop(context, selectedContacts.value);
-  //                         },
-  //                         child: const Text('Close',
-  //                             style: TextStyle(color: white)),
-  //                       ),
-  //                     ],
-  //                   ),
-  //                 ),
-  //               ),
-  //             ],
-  //           ),
-  //         ),
-  //       );
-  //     },
-  //   );
-
-  //   if (updatedSelectedContacts != null) {
-  //     print('Updated selected contacts: $updatedSelectedContacts');
-  //     selectedContacts.value = updatedSelectedContacts;
-  //   }
-  // }
-
   void onSelected(BuildContext context, int item) {
     switch (item) {
       case 0:
@@ -387,6 +107,93 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
         print('Leave Group clicked');
         break;
     }
+  }
+
+  // Future<bool> deleteGroup(String groupId) async {
+  //   bool groupDeleted = false;
+  //   APICalls apiCalls = APICalls(path: '$deletegroup/$groupId', body: {});
+
+  //   final response = await apiCalls.deleteData();
+  //   if (response != null && response.containsKey('success')) {
+  //     if (response['success'] == true) {
+  //       groupDeleted = true;
+  //       print('Group Deleted successfully:$groupId');
+  //     } else {
+  //       print('Failed to delete group: ${response['message']}');
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(content: Text(response['message'])),
+  //       );
+  //     }
+  //   } else {
+  //     print('Error deleting group');
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(content: Text('Failed to delete group')),
+  //     );
+  //   }
+  //   return groupDeleted;
+  // }
+  Future<bool> deleteGroup(String groupId) async {
+    bool groupDeleted = false;
+    APICalls apiCalls = APICalls(path: '$deletegroup/$groupId', body: {});
+
+    final response = await apiCalls.deleteData();
+    if (response != null && response.containsKey('success')) {
+      if (response['success'] == true) {
+        groupDeleted = true;
+        print('Group Deleted successfully:$groupId');
+      } else {
+        print('Failed to delete group: ${response['message']}');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(response['message'])),
+        );
+      }
+    } else {
+      print('Error deleting group');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to delete group')),
+      );
+    }
+    return groupDeleted;
+  }
+
+  Future<bool> deleteGroupAndNavigate() async {
+    bool success = await deleteGroup(widget.groupId);
+
+    if (success) {
+      // Show a loading indicator before navigating
+      setState(() {
+        isLoading = true;
+      });
+showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        content: Row(
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(width: 20),
+            Text("Loading..."),
+          ],
+        ),
+      );
+    },
+  );
+      // await Future.delayed(const Duration(seconds: 2)); // Simulate loading time
+
+      // Pop the current screen and then the previous screen
+      Navigator.of(context).pop(); // Pop the current screen
+      Navigator.of(context).pop(); // Pop the previous screen
+       Navigator.of(context).pop();
+
+      // Navigate to the GroupsScreen
+    }
+
+    setState(() {
+      isLoading = false; // Stop loading
+    });
+
+    return success;
   }
 
   @override
@@ -563,18 +370,18 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                       // Check if any contacts were added
                       if (addedContacts != null && addedContacts.isNotEmpty) {
                         setState(() {
-                          for(var cont in addedContacts) {
-                             if(!phoneNumbers.contains(cont.phones[0].number)) {
-                                phoneNumbers.add(cont.phones[0].number);
-                                groupMembers.add({
-                                  'userid': {
-                                    'name': cont.displayName,
-                                    'phone': cont.phones.isNotEmpty
-                                     ? cont.phones[0].number
-                                     : 'No Number',
-                                      }
-                                });
-                              } 
+                          for (var cont in addedContacts) {
+                            if (!phoneNumbers.contains(cont.phones[0].number)) {
+                              phoneNumbers.add(cont.phones[0].number);
+                              groupMembers.add({
+                                'userid': {
+                                  'name': cont.displayName,
+                                  'phone': cont.phones.isNotEmpty
+                                      ? cont.phones[0].number
+                                      : 'No Number',
+                                }
+                              });
+                            }
                           }
                         });
                       }
@@ -667,9 +474,38 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                           height: 25,
                         ),
                         const SizedBox(width: 10),
-                        Text('Delete Group',
-                            style: normalTextMedium.copyWith(
-                                color: Colors.black.withOpacity(0.5))),
+                        GestureDetector(
+                          onTap: () async {
+                            bool success =
+                                await deleteGroupAndNavigate(); // Now it correctly returns a bool
+
+                            if (success) {
+                              setState(() {
+                                groupNameSet
+                                    .remove(widget.groupId.toLowerCase());
+                                groupNameSet
+                                    .remove(widget.groupName.toLowerCase());
+                              });
+
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Group Deleted'),
+                                  backgroundColor: Colors.green,
+                                ),
+                              );
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Failed to delete group'),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          },
+                          child: Text('Delete Group',
+                              style: normalTextMedium.copyWith(
+                                  color: Colors.black.withOpacity(0.5))),
+                        ),
                       ],
                     ),
                   ),
