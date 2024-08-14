@@ -12,6 +12,7 @@ import 'package:softwent/models/contacts/verifyContacts.dart';
 import 'package:softwent/styles/styles.dart';
 import '../../api/api_urls.dart';
 import '../../constants/constants.dart';
+import '../home.dart';
 
 class GroupDetailsScreen extends StatefulWidget {
   final String groupName;
@@ -109,29 +110,6 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
     }
   }
 
-  // Future<bool> deleteGroup(String groupId) async {
-  //   bool groupDeleted = false;
-  //   APICalls apiCalls = APICalls(path: '$deletegroup/$groupId', body: {});
-
-  //   final response = await apiCalls.deleteData();
-  //   if (response != null && response.containsKey('success')) {
-  //     if (response['success'] == true) {
-  //       groupDeleted = true;
-  //       print('Group Deleted successfully:$groupId');
-  //     } else {
-  //       print('Failed to delete group: ${response['message']}');
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         SnackBar(content: Text(response['message'])),
-  //       );
-  //     }
-  //   } else {
-  //     print('Error deleting group');
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       const SnackBar(content: Text('Failed to delete group')),
-  //     );
-  //   }
-  //   return groupDeleted;
-  // }
   Future<bool> deleteGroup(String groupId) async {
     bool groupDeleted = false;
     APICalls apiCalls = APICalls(path: '$deletegroup/$groupId', body: {});
@@ -156,45 +134,48 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
     return groupDeleted;
   }
 
-  Future<bool> deleteGroupAndNavigate() async {
-    bool success = await deleteGroup(widget.groupId);
+ Future<bool> deleteGroupAndNavigate() async {
+  bool success = await deleteGroup(widget.groupId);
 
-    if (success) {
-      // Show a loading indicator before navigating
-      setState(() {
-        isLoading = true;
-      });
-showDialog(
-    context: context,
-    barrierDismissible: false,
-    builder: (BuildContext context) {
-      return AlertDialog(
-        content: Row(
-          children: [
-            CircularProgressIndicator(),
-            SizedBox(width: 20),
-            Text("Loading..."),
-          ],
-        ),
-      );
-    },
-  );
-      // await Future.delayed(const Duration(seconds: 2)); // Simulate loading time
-
-      // Pop the current screen and then the previous screen
-      Navigator.of(context).pop(); // Pop the current screen
-      Navigator.of(context).pop(); // Pop the previous screen
-       Navigator.of(context).pop();
-
-      // Navigate to the GroupsScreen
-    }
-
+  if (success) {
     setState(() {
-      isLoading = false; // Stop loading
+      isLoading = true;
     });
 
-    return success;
+    // Show loading indicator
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          content: Row(
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(width: 20),
+              Text("Loading..."),
+            ],
+          ),
+        );
+      },
+    );
+
+    // Wait for 2 seconds to simulate loading (if necessary)
+    await Future.delayed(const Duration(seconds: 2)); 
+
+    // Navigate to a specific screen instead of popping multiple times
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (context) => Home(initialIndex: 1,), // Replace with the desired screen
+      ),
+    );
   }
+
+  setState(() {
+    isLoading = false; 
+  });
+
+  return success;
+}
 
   @override
   Widget build(BuildContext context) {
@@ -218,9 +199,9 @@ showDialog(
               // Show the popup menu when the icon is pressed
               showMenu(
                 context: context,
-                position: RelativeRect.fromLTRB(100, 80, 0, 0),
-                items: const [
-                  PopupMenuItem<int>(
+                position: const RelativeRect.fromLTRB(100, 80, 0, 0),
+                items: [
+                  const PopupMenuItem<int>(
                     value: 0,
                     child: Row(
                       children: [
@@ -232,16 +213,43 @@ showDialog(
                   ),
                   PopupMenuItem<int>(
                     value: 1,
-                    child: Row(
-                      children: [
-                        Icon(Icons.delete_outline_outlined,
-                            color: Colors.black),
-                        SizedBox(width: 8),
-                        Text('Delete Group'),
-                      ],
+                    child: GestureDetector(
+                      onTap: () async {
+                        debugPrint("######################################################");
+                        bool success = await deleteGroupAndNavigate();
+
+                        if (success) {
+                          setState(() {
+                            groupNameSet.remove(widget.groupId.toLowerCase());
+                            groupNameSet.remove(widget.groupName.toLowerCase());
+                          });
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Group Deleted'),
+                              backgroundColor: Colors.green,
+                            ),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Failed to delete group'),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
+                      },
+                      child: const Row(
+                        children: [
+                          Icon(Icons.delete_outline_outlined,
+                              color: Colors.black),
+                          SizedBox(width: 8),
+                          Text('Delete Group'),
+                        ],
+                      ),
                     ),
                   ),
-                  PopupMenuItem<int>(
+                  const PopupMenuItem<int>(
                     value: 2,
                     child: Row(
                       children: [
@@ -476,6 +484,7 @@ showDialog(
                         const SizedBox(width: 10),
                         GestureDetector(
                           onTap: () async {
+                            debugPrint("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
                             bool success =
                                 await deleteGroupAndNavigate(); // Now it correctly returns a bool
 

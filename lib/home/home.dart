@@ -21,7 +21,8 @@ import '../main.dart';
 import '../styles/styles.dart';
 
 class Home extends StatefulWidget {
-  const Home({Key? key}) : super(key: key);
+  final int initialIndex;
+    const Home({Key? key, this.initialIndex = 0}) : super(key: key);
 
   @override
   State<Home> createState() => _HomeState();
@@ -53,6 +54,7 @@ class _HomeState extends State<Home> {
   void initState() {
     fetchCart();
     // fetchWishlist();
+    homeIndex=widget.initialIndex;
     setUpFirebaseMessage();
     super.initState();
   }
@@ -182,6 +184,7 @@ class _HomeState extends State<Home> {
       //   ],
       // ),
       bottomNavigationBar: CurvedNavigationBar(
+        index: homeIndex,
         animationDuration: const Duration(milliseconds: 250),
         backgroundColor: Colors.transparent,
         buttonBackgroundColor: primary1,

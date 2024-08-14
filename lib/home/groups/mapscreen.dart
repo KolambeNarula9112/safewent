@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:share/share.dart';
+import 'package:softwent/api/api_calls.dart';
+import 'package:softwent/api/api_urls.dart';
 import 'package:softwent/home/groups/group_details.dart';
+import 'package:softwent/home/home.dart';
 import 'package:softwent/main.dart';
 
 import '../../styles/styles.dart';
@@ -35,6 +38,9 @@ class _MapScreenState extends State<MapScreen> {
   LatLng _movingPosition =
       LatLng(37.7749, -122.4194); // Initial position for the moving marker
   Set<Marker> _markers = {}; // Set to hold markers
+  bool isLoading = true;
+  List<Map<String, dynamic>> groupNames = [];
+  Set<String> groupNameSet = {};
 
   @override
   void initState() {
@@ -176,6 +182,71 @@ class _MapScreenState extends State<MapScreen> {
     }
   }
 
+  Future<bool> deleteGroup(String groupId) async {
+    bool groupDeleted = false;
+    APICalls apiCalls = APICalls(path: '$deletegroup/$groupId', body: {});
+
+    final response = await apiCalls.deleteData();
+    if (response != null && response.containsKey('success')) {
+      if (response['success'] == true) {
+        groupDeleted = true;
+        print('Group Deleted successfully:$groupId');
+      } else {
+        print('Failed to delete group: ${response['message']}');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(response['message'])),
+        );
+      }
+    } else {
+      print('Error deleting group');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to delete group')),
+      );
+    }
+    return groupDeleted;
+  }
+
+  Future<bool> deleteGroupAndNavigate() async {
+    bool success = await deleteGroup(widget.groupId);
+
+    if (success) {
+      // Show a loading indicator before navigating
+      setState(() {
+        isLoading = true;
+      });
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            content: Row(
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(width: 20),
+                Text("Loading..."),
+              ],
+            ),
+          );
+        },
+      );
+      // await Future.delayed(const Duration(seconds: 2)); // Simulate loading time
+
+      // Pop the current screen and then the previous screen
+     Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (context) => Home(initialIndex: 1,), // Replace with the desired screen
+      ),
+    );
+      // Navigate to the GroupsScreen
+    }
+
+    setState(() {
+      isLoading = false; // Stop loading
+    });
+
+    return success;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -214,17 +285,47 @@ class _MapScreenState extends State<MapScreen> {
                       ],
                     ),
                   ),
-                  const PopupMenuItem<int>(
+                  PopupMenuItem<int>(
                     value: 1,
                     child: Column(
                       children: [
-                        Row(
-                          children: [
-                            Icon(Icons.delete_outline_outlined,
-                                color: Colors.black),
-                            SizedBox(width: 8),
-                            Text('Delete Group'),
-                          ],
+                        GestureDetector(
+                          onTap: () async {
+                            print("delete");
+                            bool success =
+                                await deleteGroupAndNavigate(); // Now it correctly returns a bool
+
+                            if (success) {
+                              setState(() {
+                                groupNameSet
+                                    .remove(widget.groupId.toLowerCase());
+                                groupNameSet
+                                    .remove(widget.groupName.toLowerCase());
+                              });
+
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Group Deleted'),
+                                  backgroundColor: Colors.green,
+                                ),
+                              );
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Failed to delete group'),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          },
+                          child: Row(
+                            children: [
+                              Icon(Icons.delete_outline_outlined,
+                                  color: Colors.black),
+                              SizedBox(width: 8),
+                              Text('Delete Group'),
+                            ],
+                          ),
                         ),
                         Divider(),
                       ],
@@ -263,10 +364,10 @@ class _MapScreenState extends State<MapScreen> {
                 if (value != null) {
                   onSelected(context, value);
                 }
-                
-              setState(() {
-                buttonTapped = false;
-              });
+
+                setState(() {
+                  buttonTapped = false;
+                });
               });
             },
             icon: const Icon(Icons.more_vert_sharp, size: 24),
@@ -276,8 +377,8 @@ class _MapScreenState extends State<MapScreen> {
       body: _currentPosition == null
           ? const Center(child: CircularProgressIndicator())
           : Opacity(
-            opacity: buttonTapped?  0.5: 1.0,
-            child: Stack(
+              opacity: buttonTapped ? 0.5 : 1.0,
+              child: Stack(
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(
@@ -315,9 +416,7 @@ class _MapScreenState extends State<MapScreen> {
                             Text(
                               widget.groupName,
                               style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight
-                                      .bold),
+                                  fontSize: 16, fontWeight: FontWeight.bold),
                             ),
                           ],
                         ),
@@ -340,9 +439,7 @@ class _MapScreenState extends State<MapScreen> {
                               ),
                               Text(
                                 "Location Share",
-                                style: TextStyle(
-                                    fontSize:
-                                        14), 
+                                style: TextStyle(fontSize: 14),
                               )
                             ],
                           ),
@@ -356,19 +453,19 @@ class _MapScreenState extends State<MapScreen> {
                               padding: const EdgeInsets.only(left: 6, right: 5),
                               child: CircleAvatar(
                                 radius: 18,
-                                backgroundColor:
-                                    primary1, 
+                                backgroundColor: primary1,
                                 child: IconButton(
                                   onPressed: () {
-                                       Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => GroupDetailsScreen(
-                                      groupName: widget.groupName,
-                                      groupId: widget.groupId,
-                                    ),
-                                  ),
-                                );
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            GroupDetailsScreen(
+                                          groupName: widget.groupName,
+                                          groupId: widget.groupId,
+                                        ),
+                                      ),
+                                    );
                                   },
                                   icon: Transform.translate(
                                     offset: const Offset(-7, -7),
@@ -455,7 +552,7 @@ class _MapScreenState extends State<MapScreen> {
                   ),
                 ],
               ),
-          ),
+            ),
     );
   }
 }
